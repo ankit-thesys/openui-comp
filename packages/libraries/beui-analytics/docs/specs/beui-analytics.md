@@ -12,11 +12,14 @@ OpenUI Lang positional arguments follow the order below.
 
 | Node | Arguments, in order | Behavior |
 | --- | --- | --- |
-| Dashboard | title, children | Root. Children can be any of the six nodes below. A container query places panels side by side when space permits. |
+| Dashboard | title, children | Root. Children can be any registered child below. A container query places panels side by side when space permits. |
 | Metric | title, value, format, comparison?, trend? | Accepts a number or null. Formats are number and percent. Percent values are fractions. A null value shows the empty state. The sparkline takes ordered samples. |
 | LineChart | title, categories, series, unit | Renders ordered periods. Each series has a name and values aligned with the categories. A null sample leaves a gap. |
 | BarChart | title, categories, series, unit | Compares categories using the same series contract. The unit appears with the chart. |
 | FunnelChart | title, stages, unit | Stages contain a unique label and a nonnegative count in journey order. Shows stage counts and overall conversion. |
+| DonutChart | title, items | Shows signup share by channel. Items supply a label and value. |
+| Treemap | title, items | Compares traffic totals using interactive tiles. |
+| SankeyChart | title, links | Shows channel-to-outcome flows. Each link has a source, target and count. |
 | DataTable | title, columns, rows | Each row supplies text or numeric cells in column order. Column headers sort the underlying values. |
 | FilterBar | no arguments | Renders the host's controlled date range and category selector. Completed range selections and category changes notify the host. |
 
@@ -26,7 +29,12 @@ The package exports the registered library and filter provider. The chat entry p
 
 The host owns the query, filters, and numeric results. The reference app aggregates local daily records by inclusive dates and category. The comparison uses the preceding period of equal duration. Opening a past answer restores its filter snapshot. A dashboard filter updates all visible views and supplies context for the next chat turn. Historical answers retain their original values.
 
-Explicit requests for a chart or dimension select the matching view. For ambiguous requests, the demo sends recent conversation context to the on-device model to select a supported analytical view. A local inference then streams prose using computed evidence for that view. The host constructs the corresponding OpenUI Lang calls using the actual aggregate values. Unrelated requests receive a scope explanation. Stop cancels the network request and terminates the model process. Model failures expose a retry action.
+The server sends aggregate evidence and up to five prior exchanges to the Anthropic Messages API. Claude selects zero or more views and writes the narrative in one streamed tool response. The host supplies the measured values to OpenUI. Stop aborts the upstream request. A provider failure exposes a retry action.
+
+## Component gallery and theme
+
+The sidebar opens the dashboard, chat, and a gallery with 30 working examples across charts, agent UI, controls, and blocks. The gallery uses upstream example data independently of the analytics filters. Dashboard and chat share the same filtered signup dataset. The theme follows the system by default and supports explicit light and dark selection. Source typography, colors, radii, component styles, and motion come from beUI Current.
+
 
 ## Visual and accessibility behavior
 
@@ -34,7 +42,7 @@ Public beUI source supplies the controls, chart interactions, table, and motion.
 
 ## Demo acceptance
 
-1. Submit a signup conversion question with the beUI composer. Verify the locally generated reply, metric, and three funnel stages.
+1. Submit a signup conversion question with the beUI composer. Verify the Claude reply, metric, and three funnel stages.
 2. Ask which channel drove the decline. Inspect the comparison bars and the underlying channel counts.
 3. Open the dashboard. Confirm the rate is the same as in the answer.
 4. Select Paid search and switch periods. The metric, funnel, bars, and table must agree.

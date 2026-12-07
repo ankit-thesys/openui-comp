@@ -1,21 +1,17 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
 import { createLibrary, defineComponent } from "@openuidev/react-lang";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod/v4";
-import { AnimatedNumber } from "./vendor/components/motion/animated-number";
-import { Card, CardTitle } from "./vendor/components/motion/card";
-import { Sparkline } from "./vendor/components/charts/sparkline";
-import { LineChart as Lines } from "./vendor/components/charts/line-chart";
 import { BarChart as Bars } from "./vendor/components/charts/bar-chart";
+import { DonutChart as Donut } from "./vendor/components/charts/donut-chart";
 import { FunnelChart as Funnel } from "./vendor/components/charts/funnel-chart";
-import { Table } from "./vendor/components/motion/table";
+import { LineChart as Lines } from "./vendor/components/charts/line-chart";
+import { SankeyChart as Sankey } from "./vendor/components/charts/sankey-chart";
+import { Sparkline } from "./vendor/components/charts/sparkline";
+import { Treemap as Tree } from "./vendor/components/charts/treemap";
+import { AnimatedNumber } from "./vendor/components/motion/animated-number";
+import { Card, CardContent, CardHeader, CardTitle } from "./vendor/components/motion/card";
 import {
   DateRangePickerDropdown,
   type DateRange,
@@ -23,11 +19,12 @@ import {
 } from "./vendor/components/motion/date-range-picker";
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "./vendor/components/motion/select";
+import { Table } from "./vendor/components/motion/table";
 
 export interface AnalyticsFilters {
   range: Required<DateRange>;
@@ -46,10 +43,7 @@ export const AnalyticsFilterProvider = FilterContext.Provider;
 function Filters() {
   const host = useContext(FilterContext);
   const [draft, setDraft] = useState<DateRange | null>(null);
-  useEffect(
-    () => setDraft(null),
-    [host?.value.range.from, host?.value.range.to],
-  );
+  useEffect(() => setDraft(null), [host?.value.range.from, host?.value.range.to]);
   if (!host) return null;
   return (
     <div className="ba-filters">
@@ -94,8 +88,10 @@ function Filters() {
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card className="ba-panel">
-      <CardTitle as="h3">{title}</CardTitle>
-      {children}
+      <CardHeader>
+        <CardTitle as="h3">{title}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">{children}</CardContent>
     </Card>
   );
 }
@@ -136,14 +132,7 @@ const Metric = defineComponent({
             duration={0.45}
           />
           {p.comparison && <p className="ba-comparison">{p.comparison}</p>}
-          {!!p.trend?.length && (
-            <Sparkline
-              data={p.trend}
-              label={p.title + " trend"}
-              height={40}
-              color="var(--ba-accent)"
-            />
-          )}
+          {!!p.trend?.length && <Sparkline data={p.trend} label={p.title + " trend"} height={40} />}
         </>
       )}
     </Panel>
@@ -152,19 +141,11 @@ const Metric = defineComponent({
 const seriesSchema = z.object({
   title: z.string(),
   categories: z.array(z.string()),
-  series: z.array(
-    z.object({ name: z.string(), values: z.array(z.number().nullable()) }),
-  ),
+  series: z.array(z.object({ name: z.string(), values: z.array(z.number().nullable()) })),
   unit: z.string(),
 });
-const palette = ["var(--ba-accent)", "#337986", "#aa6648", "#7b609a"];
-function SeriesPanel({
-  kind,
-  p,
-}: {
-  kind: "line" | "bar";
-  p: z.infer<typeof seriesSchema>;
-}) {
+const palette = ["#2563eb", "#38bdf8", "#0d9488", "#fbbf24"];
+function SeriesPanel({ kind, p }: { kind: "line" | "bar"; p: z.infer<typeof seriesSchema> }) {
   const Plot = kind === "line" ? Lines : Bars;
   const series = (p.series ?? [])
     .filter((s) => s?.name && Array.isArray(s.values))
@@ -199,9 +180,7 @@ const FunnelChart = defineComponent({
   description: "An ordered sequence of nonnegative stage counts.",
   props: z.object({
     title: z.string(),
-    stages: z.array(
-      z.object({ label: z.string(), value: z.number().nonnegative() }),
-    ),
+    stages: z.array(z.object({ label: z.string(), value: z.number().nonnegative() })),
     unit: z.string(),
   }),
   component: ({ props: p }) => (
@@ -213,10 +192,9 @@ const FunnelChart = defineComponent({
           unit={p.unit}
           stages={p.stages
             .filter((s) => s?.label)
-            .map((s, i) => ({
+            .map((s) => ({
               ...s,
               id: s.label,
-              color: palette[i % palette.length],
             }))}
         />
       ) : (
@@ -224,6 +202,72 @@ const FunnelChart = defineComponent({
       )}
     </Panel>
   ),
+});
+const shareSchema = z.object({
+  title: z.string(),
+  items: z.array(z.object({ label: z.string(), value: z.number().nonnegative() })),
+});
+const DonutChart = defineComponent({
+  name: "DonutChart",
+  description: "Part-to-whole breakdown of a metric",
+  props: shareSchema.clone(),
+  component: ({ props: p }) => (
+    <Panel title={p.title}>
+      {p.items?.length ? (
+        <Donut
+          label={p.title}
+          segments={p.items.map((x, i) => ({
+            id: x.label,
+            name: x.label,
+            value: x.value,
+            color: palette[i % palette.length],
+          }))}
+        />
+      ) : (
+        empty
+      )}
+    </Panel>
+  ),
+});
+const Treemap = defineComponent({
+  name: "Treemap",
+  description: "Relative sizes of named totals as interactive tiles",
+  props: shareSchema.clone(),
+  component: ({ props: p }) => (
+    <Panel title={p.title}>
+      {p.items?.length ? (
+        <Tree
+          label={p.title}
+          data={p.items.map((x, i) => ({ ...x, id: x.label, color: palette[i % palette.length] }))}
+        />
+      ) : (
+        empty
+      )}
+    </Panel>
+  ),
+});
+const SankeyChart = defineComponent({
+  name: "SankeyChart",
+  description: "Weighted flows between named nodes",
+  props: z.object({
+    title: z.string(),
+    links: z.array(
+      z.object({ source: z.string(), target: z.string(), value: z.number().nonnegative() }),
+    ),
+  }),
+  component: ({ props: p }) => {
+    const links = p.links ?? [];
+    const ids = [...new Set(links.flatMap((l) => [l.source, l.target]))];
+    return (
+      <Panel title={p.title}>
+        {links.length ? (
+          <Sankey label={p.title} nodes={ids.map((id) => ({ id, label: id }))} links={links} />
+        ) : (
+          empty
+        )}
+      </Panel>
+    );
+  },
 });
 const DataTable = defineComponent({
   name: "DataTable",
@@ -261,8 +305,7 @@ const FilterBar = defineComponent({
 });
 const Dashboard = defineComponent({
   name: "Dashboard",
-  description:
-    "Responsive collection of metric, chart, filter and table panels.",
+  description: "Responsive collection of metric, chart, filter and table panels.",
   props: z.object({
     title: z.string(),
     children: z.array(
@@ -271,6 +314,9 @@ const Dashboard = defineComponent({
         LineChart.ref,
         BarChart.ref,
         FunnelChart.ref,
+        DonutChart.ref,
+        Treemap.ref,
+        SankeyChart.ref,
         DataTable.ref,
         FilterBar.ref,
       ]),
@@ -291,6 +337,9 @@ export const library = createLibrary({
     LineChart,
     BarChart,
     FunnelChart,
+    DonutChart,
+    Treemap,
+    SankeyChart,
     DataTable,
     FilterBar,
   ],

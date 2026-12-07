@@ -26,13 +26,10 @@ function samples() {
     channels.map((channel, i) => {
       const date = iso(Date.parse(asOf) - (68 - day) * dayMs);
       const visits = Math.round(
-        [530, 420, 215, 170][i] *
-          (1 + 0.14 * Math.sin(day * 0.6 + i) + day * 0.002),
+        [530, 420, 215, 170][i] * (1 + 0.14 * Math.sin(day * 0.6 + i) + day * 0.002),
       );
       const signups = Math.round(
-        visits *
-          ([0.34, 0.3, 0.42, 0.32][i] -
-            (i === 1 && date >= "2026-12-01" ? 0.12 : 0)),
+        visits * ([0.34, 0.3, 0.42, 0.32][i] - (i === 1 && date >= "2026-12-01" ? 0.12 : 0)),
       );
       const activated = Math.round(
         signups * ([0.69, 0.53, 0.75, 0.68][i] + 0.025 * Math.cos(day + i)),
@@ -48,8 +45,7 @@ const sum = (rows: Row[], key: "visits" | "signups" | "activated") =>
 export function report(filters: AnalyticsFilters) {
   const { from, to } = filters.range;
   const scoped = records.filter(
-    (r) =>
-      filters.category === "All channels" || r.channel === filters.category,
+    (r) => filters.category === "All channels" || r.channel === filters.category,
   );
   const range = (start: string, end: string) =>
     scoped.filter((r) => r.date >= start && r.date <= end);
@@ -66,9 +62,7 @@ export function report(filters: AnalyticsFilters) {
   const rate = visits ? signups / visits : null;
   const priorVisits = sum(prior, "visits");
   const delta =
-    rate !== null && priorVisits
-      ? (rate - sum(prior, "signups") / priorVisits) * 100
-      : null;
+    rate !== null && priorVisits ? (rate - sum(prior, "signups") / priorVisits) * 100 : null;
   const dates = [...new Set(selected.map((r) => r.date))];
   const trend = dates.map((date) => {
     const rows = selected.filter((r) => r.date === date);
@@ -95,11 +89,7 @@ export function report(filters: AnalyticsFilters) {
   const comparison =
     delta === null
       ? ""
-      : (delta > 0 ? "+" : "") +
-        delta.toFixed(1) +
-        " pp vs. previous " +
-        durationDays +
-        " days";
+      : (delta > 0 ? "+" : "") + delta.toFixed(1) + " pp vs. previous " + durationDays + " days";
   const facts = {
     period: from + " to " + to,
     category: filters.category,
@@ -138,9 +128,7 @@ export function report(filters: AnalyticsFilters) {
       return {
         channel: g.channel,
         rate: percent(current),
-        change: previousVisits
-          ? (current - sum(previous, "signups") / previousVisits) * 100
-          : null,
+        change: previousVisits ? (current - sum(previous, "signups") / previousVisits) * 100 : null,
       };
     })
     .sort((a, b) => (a.change ?? Infinity) - (b.change ?? Infinity));
@@ -175,15 +163,12 @@ export function report(filters: AnalyticsFilters) {
   };
   return { rate, comparison, trend, dates, grouped, stages, facts, evidence };
 }
-export type View = "funnel" | "channels" | "trend" | "details" | "unsupported";
+export const views = ["funnel", "channels", "trend", "details", "share", "volume", "flow"] as const;
+export type View = (typeof views)[number];
 function call(name: string, ...args: unknown[]) {
   return name + "(" + args.map((a) => JSON.stringify(a)).join(", ") + ")";
 }
-export function program(
-  views: View[],
-  filters: AnalyticsFilters,
-  expanded = false,
-) {
+export function program(views: View[], filters: AnalyticsFilters, expanded = false) {
   const r = report(filters),
     nodes = new Map<string, string>();
   if (expanded) nodes.set("controls", "FilterBar()");
@@ -191,19 +176,9 @@ export function program(
     if (view === "funnel") {
       nodes.set(
         "metric",
-        call(
-          "Metric",
-          "Visit to signup",
-          r.rate,
-          "percent",
-          r.comparison,
-          r.trend,
-        ),
+        call("Metric", "Visit to signup", r.rate, "percent", r.comparison, r.trend),
       );
-      nodes.set(
-        "funnel",
-        call("FunnelChart", "Conversion by stage", r.stages, "people"),
-      );
+      nodes.set("funnel", call("FunnelChart", "Conversion by stage", r.stages, "people"));
     }
     if (view === "channels") {
       nodes.set(
@@ -215,9 +190,7 @@ export function program(
           [
             {
               name: "Signup rate (%)",
-              values: r.grouped.map((g) =>
-                Number(((100 * g.signups) / g.visits).toFixed(1)),
-              ),
+              values: r.grouped.map((g) => Number(((100 * g.signups) / g.visits).toFixed(1))),
             },
           ],
           "Percent of visitors",
@@ -232,6 +205,30 @@ export function program(
           "Channel detail",
           ["Channel", "Visits", "Signups", "Activated"],
           r.grouped.map((g) => [g.channel, g.visits, g.signups, g.activated]),
+        ),
+      );
+    }
+    if (view === "share" || view === "volume") {
+      const share = view === "share";
+      nodes.set(
+        view,
+        call(
+          share ? "DonutChart" : "Treemap",
+          share ? "Share of signups" : "Traffic by channel",
+          r.grouped.map((g) => ({ label: g.channel, value: share ? g.signups : g.visits })),
+        ),
+      );
+    }
+    if (view === "flow") {
+      nodes.set(
+        "flow",
+        call(
+          "SankeyChart",
+          "Signup outcomes by channel",
+          r.grouped.flatMap((g) => [
+            { source: g.channel, target: "Activated", value: g.activated },
+            { source: g.channel, target: "Awaiting activation", value: g.signups - g.activated },
+          ]),
         ),
       );
     }
@@ -253,15 +250,16 @@ export function program(
       );
     }
   }
-  const title = expanded
-    ? "Acquisition overview"
-    : views[0] === "funnel"
-      ? "Signup conversion"
-      : views[0] === "channels"
-        ? "Channel performance"
-        : views[0] === "trend"
-          ? "Conversion trend"
-          : "Acquisition detail";
+  const titles: Record<View, string> = {
+    funnel: "Signup conversion",
+    channels: "Channel performance",
+    trend: "Conversion trend",
+    details: "Acquisition detail",
+    share: "Signup mix",
+    volume: "Traffic distribution",
+    flow: "Activation flow",
+  };
+  const title = expanded ? "Acquisition overview" : (titles[views[0]] ?? "Analytics");
   return (
     "root = Dashboard(" +
     JSON.stringify(title) +

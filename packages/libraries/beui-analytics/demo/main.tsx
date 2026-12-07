@@ -1,378 +1,298 @@
+import { Renderer } from "@openuidev/react-lang";
+import { ArrowUpRight, Bot, MessageSquare, PanelLeft } from "lucide-react";
+import { ThemeProvider } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Renderer } from "@openuidev/react-lang";
-import {
-  Activity,
-  ArrowUpRight,
-  ChartNoAxesColumn,
-  ChevronLeft,
-  CircleDot,
-  Grid2X2,
-  Layers3,
-  MessagesSquare,
-  TrendingUp,
-} from "lucide-react";
-import {
-  AnalyticsFilterProvider,
-  library,
-  type AnalyticsFilters,
-} from "../src";
+import { AnalyticsFilterProvider, library, type AnalyticsFilters } from "../src";
 import {
   ChatApp,
   Message,
-  MessageContent,
   MessageBubble,
   MessageBubbleContent,
+  MessageContent,
   MessageScroller,
   PromptInput,
   StreamingResponse,
 } from "../src/chat";
-import { Sparkline } from "../src/vendor/components/charts/sparkline";
-import {
-  defaults,
-  channels,
-  presets,
-  program,
-  report,
-  type View,
-} from "./data";
 import "../src/styles.css";
+import { AnimatedSidebarTrigger } from "../src/vendor/components/motion/animated-sidebar";
+import { Button } from "../src/vendor/components/motion/button";
+import { ThemeToggle } from "../src/vendor/components/motion/theme-toggle";
+import { channels, defaults, presets, program, views, type View } from "./data";
+import { Gallery } from "./Gallery";
+import { Nav, type Page } from "./Nav";
 import "./screen.css";
 
 type Turn = {
   id: number;
   question: string;
-  view?: View;
+  views: View[];
   insight: string;
   filters: AnalyticsFilters;
   status: "running" | "complete" | "stopped" | "error";
   error?: string;
 };
 const suggestions = [
-  "Where did signup conversion drop this month?",
-  "Compare signup rates by channel",
-  "Show me the daily conversion trend",
+  "Where did signup conversion drop?",
+  "Show the signup mix as a donut and traffic as a treemap.",
+  "Show activation flows by channel.",
 ];
-const possibleViews = new Set<View>([
-  "funnel",
-  "channels",
-  "trend",
-  "details",
-  "unsupported",
-]);
-const initial = report(defaults);
-function Welcome({ ask }: { ask: (s: string) => void }) {
-  return (
-    <section className="welcome">
-      <div className="welcome-symbol">
-        <Layers3 size={29} />
-      </div>
-      <p className="eyebrow">Acquisition workspace</p>
-      <h1>
-        Explore your
-        <br />
-        <em>signup data.</em>
-      </h1>
-      <p className="welcome-description">
-        Ask about conversion, acquisition channels, or daily trends.
-      </p>
-      <div className="starters">
-        {suggestions.map((q, i) => {
-          const Icon = [Activity, ChartNoAxesColumn, TrendingUp][i];
-          return (
-            <button key={q} onClick={() => ask(q)}>
-              <Icon size={17} />
-              <span>{q}</span>
-              <ArrowUpRight size={15} />
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
 function App() {
+  const [page, setPage] = useState<Page>("Dashboard");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
-  const [expanded, setExpanded] = useState<View[] | null>(null);
+  const [shown, setShown] = useState<View[]>([...views]);
   const [filters, setFilters] = useState(defaults);
-  const controller = useRef<AbortController | null>(null);
+  const active = useRef<AbortController | null>(null);
   const serial = useRef(0);
   const busy = turns.some((t) => t.status === "running");
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => () => active.current?.abort(), []);
   const update = (id: number, patch: Partial<Turn>) =>
     setTurns((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+  function newChat() {
+    active.current?.abort();
+    active.current = null;
+    setTurns([]);
+    setDraft("");
+    setPage("Chat");
+  }
   async function ask(question: string) {
-    if (controller.current || !question.trim()) return;
-    const abort = new AbortController();
-    controller.current = abort;
+    if (active.current || !question.trim()) return;
+    const controller = new AbortController();
+    active.current = controller;
     const id = ++serial.current;
     const history = turns
       .filter((t) => t.status === "complete")
       .slice(-5)
       .map((t) => ({ question: t.question, answer: t.insight }));
     setDraft("");
-    setExpanded(null);
+    setPage("Chat");
     setTurns((prev) => [
       ...prev,
-      { id, question, insight: "", status: "running", filters },
+      { id, question, views: [], insight: "", status: "running", filters },
     ]);
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: abort.signal,
+        signal: controller.signal,
         body: JSON.stringify({ question, history, filters }),
       });
       if (!res.ok || !res.body)
-        throw new Error("Could not start the local chat.");
+        throw new Error((await res.json().catch(() => ({}))).error || "Could not start chat.");
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "",
-        answered = false;
+        complete = false;
       for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += value;
+        const part = await reader.read();
+        if (part.done) break;
+        buffer += part.value;
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
         for (const line of lines) {
           if (!line.trim()) continue;
-          const p = JSON.parse(line);
-          if (p.error) throw new Error(p.error);
-          if (possibleViews.has(p.view)) {
-            answered = true;
-            update(id, { view: p.view, insight: p.insight ?? "" });
+          const packet = JSON.parse(line);
+          if (packet.error) throw new Error(packet.error);
+          if (Array.isArray(packet.views) && typeof packet.insight === "string") {
+            update(id, {
+              views: packet.views.filter((v: View) => views.includes(v)),
+              insight: packet.insight,
+            });
+            complete ||= packet.done === true;
           }
         }
       }
-      if (!answered)
-        throw new Error("The model did not return a view. Try again.");
+      if (!complete) throw new Error("The response ended early. Please retry.");
       update(id, { status: "complete" });
     } catch (error) {
       update(
         id,
-        abort.signal.aborted
+        controller.signal.aborted
           ? { status: "stopped" }
-          : {
-              status: "error",
-              error: error instanceof Error ? error.message : "Chat failed.",
-            },
+          : { status: "error", error: error instanceof Error ? error.message : "Chat failed." },
       );
     } finally {
-      if (controller.current === abort) controller.current = null;
+      if (active.current === controller) active.current = null;
     }
   }
-  function openDashboard(through = Infinity) {
-    const selected = turns.filter(
-      (t) =>
-        t.id <= through &&
-        t.status === "complete" &&
-        t.view &&
-        t.view !== "unsupported",
-    );
-    const views = selected.map((t) => t.view!);
-    if (through !== Infinity) setFilters(selected.at(-1)?.filters ?? defaults);
-    setExpanded(
-      views.length ? [...new Set(views)] : ["funnel", "trend", "channels"],
-    );
+  function openTurn(t: Turn) {
+    setShown([
+      ...new Set(
+        turns.filter((x) => x.id <= t.id && x.status === "complete").flatMap((x) => x.views),
+      ),
+    ]);
+    setFilters(t.filters);
+    setPage("Dashboard");
   }
   return (
-    <ChatApp className="app-shell" open={false}>
-      <div className="workspace">
-        <header className="topbar">
-          <div className="brand">
-            <span className="brand-mark">
-              <Layers3 size={20} />
-            </span>{" "}
-            Fieldwork
-          </div>
-          <span className="crumb">Acquisition analytics</span>
-          <div className="mode-switch" aria-label="Workspace view">
-            <button aria-pressed={!expanded} onClick={() => setExpanded(null)}>
-              <MessagesSquare size={15} />
-              Chat
-            </button>
-            <button aria-pressed={!!expanded} onClick={() => openDashboard()}>
-              <Grid2X2 size={14} />
-              Dashboard
-            </button>
+    <ChatApp sidebarWidth="15rem" className="demo-shell">
+      <Nav
+        page={page}
+        onNew={newChat}
+        onPage={(p) => {
+          if (p === "Dashboard") setShown([...views]);
+          setPage(p);
+        }}
+      />
+      <main className="demo-main">
+        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4">
+          <AnimatedSidebarTrigger aria-label="Toggle sidebar">
+            <PanelLeft size={16} />
+          </AnimatedSidebarTrigger>
+          <p className="text-sm font-medium">{page}</p>
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle aria-label="Toggle theme" />
+            {page !== "Chat" && (
+              <Button size="sm" variant="secondary" onClick={() => setPage("Chat")}>
+                <MessageSquare size={14} />
+                Ask Claude
+              </Button>
+            )}
           </div>
         </header>
-        {expanded ? (
-          <main className="expanded">
-            <div className="board-intro">
-              <button onClick={() => setExpanded(null)}>
-                <ChevronLeft size={15} />
-                Back to chat
-              </button>
-              <span>Sample data · through Dec 8, 2026</span>
+        {page === "Components" ? (
+          <div className="demo-scroll">
+            <div className="demo-page">
+              <Gallery />
             </div>
-            <AnalyticsFilterProvider
-              value={{
-                value: filters,
-                onChange: setFilters,
-                categories: ["All channels", ...channels],
-                categoryLabel: "Acquisition channel",
-                presets,
-              }}
-            >
-              <Renderer
-                library={library}
-                response={program(expanded, filters, true)}
-              />
-            </AnalyticsFilterProvider>
-          </main>
+          </div>
+        ) : page === "Dashboard" ? (
+          <div className="demo-scroll">
+            <div className="demo-page">
+              <p className="mb-1 text-sm text-muted-foreground">
+                Synthetic signup events · through Dec 8, 2026
+              </p>
+              <AnalyticsFilterProvider
+                value={{
+                  value: filters,
+                  onChange: setFilters,
+                  categories: ["All channels", ...channels],
+                  categoryLabel: "Acquisition channel",
+                  presets,
+                }}
+              >
+                <Renderer library={library} response={program(shown, filters, true)} />
+              </AnalyticsFilterProvider>
+            </div>
+          </div>
         ) : (
-          <main className="chat-view">
-            <div className="thread">
-              {turns.length === 0 ? (
-                <Welcome ask={ask} />
-              ) : (
-                <MessageScroller
-                  className="transcript"
-                  viewportClassName="transcript-scroll"
-                  contentClassName="transcript-content"
-                  busy={busy}
-                  smooth={false}
-                >
-                  {turns.map((t) => (
-                    <div key={t.id} className="turn">
-                      <Message from="user">
-                        <MessageContent>
-                          <MessageBubble>
-                            <MessageBubbleContent>
-                              {t.question}
-                            </MessageBubbleContent>
-                          </MessageBubble>
-                        </MessageContent>
-                      </Message>
-                      <Message from="assistant" className="answer">
-                        <MessageContent className="answer-content">
-                          <div className="sender">
-                            <Layers3 size={15} />
-                            Fieldwork
-                          </div>
-                          <StreamingResponse
-                            status={
-                              t.status === "running"
-                                ? "streaming"
-                                : t.status === "error"
-                                  ? "error"
-                                  : "complete"
-                            }
-                            showActions={t.status === "complete"}
-                            sources={
-                              t.status === "complete" &&
-                              t.view !== "unsupported"
-                                ? [
-                                    {
-                                      id: "sample",
-                                      title:
-                                        "Signup event sample · " +
-                                        t.filters.range.from +
-                                        " to " +
-                                        t.filters.range.to,
-                                      domain: "Local synthetic dataset",
-                                    },
-                                  ]
-                                : undefined
-                            }
-                          >
-                            {t.error ||
-                              t.insight ||
-                              (t.status === "running"
-                                ? "Reading the signup data…"
-                                : t.status === "stopped"
-                                  ? "Response stopped."
-                                  : "")}
-                          </StreamingResponse>
-                          {t.view && t.view !== "unsupported" && (
-                            <Renderer
-                              library={library}
-                              response={program([t.view], t.filters)}
-                            />
-                          )}
-                          {t.status === "complete" &&
-                            t.view &&
-                            t.view !== "unsupported" && (
-                              <button
-                                className="open-board"
-                                onClick={() => openDashboard(t.id)}
-                              >
-                                <Grid2X2 size={14} />
-                                Open as dashboard
-                                <ArrowUpRight size={14} />
-                              </button>
-                            )}
-                          {t.status === "error" && (
-                            <button
-                              className="open-board"
-                              onClick={() => ask(t.question)}
-                            >
-                              Retry
-                            </button>
-                          )}
-                        </MessageContent>
-                      </Message>
-                    </div>
+          <div className="chat-column">
+            {turns.length === 0 ? (
+              <div className="flex flex-1 flex-col items-start justify-center gap-4 overflow-auto p-6">
+                <Bot className="size-7" />
+                <div>
+                  <h1 className="text-2xl font-semibold">Ask about acquisition</h1>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Explore visits, signups, and activation with Claude.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {suggestions.map((q) => (
+                    <Button key={q} variant="outline" size="sm" onClick={() => ask(q)}>
+                      {q}
+                    </Button>
                   ))}
-                </MessageScroller>
-              )}
-              <div className="composer">
-                <PromptInput
-                  value={draft}
-                  onValueChange={setDraft}
-                  onSubmit={ask}
-                  loading={busy}
-                  onStop={() => controller.current?.abort()}
-                  placeholder="Ask about your signup data…"
-                  minRows={1}
-                  maxLength={1200}
-                />
-                <small>
-                  <CircleDot size={11} /> On-device model <span>·</span>{" "}
-                  Synthetic signup events
-                </small>
+                </div>
               </div>
-            </div>
-            <aside className="snapshot">
-              <p className="eyebrow">Dataset overview</p>
-              <h2>Signup events</h2>
-              <p className="as-of">December 1–8, 2026</p>
-              <hr />
-              <p className="stat-label">Visits</p>
-              <strong>{initial.facts.visits.toLocaleString("en-US")}</strong>
-              <Sparkline
-                data={initial.trend}
-                label="Daily signup rate"
-                color="var(--ba-accent)"
-                height={49}
-              />
-              <p className="as-of">Daily signup rate</p>
-              <hr />
-              <p className="stat-label">Acquisition channels</p>
-              <div className="channel-list">
-                {channels.map((c, i) => (
-                  <div key={c}>
-                    <i
-                      style={{
-                        background: [
-                          "#ac623b",
-                          "#d19461",
-                          "#68918c",
-                          "#a69582",
-                        ][i],
-                      }}
-                    />
-                    {c}
+            ) : (
+              <MessageScroller
+                className="min-h-0 flex-1"
+                contentClassName="space-y-7 px-4 py-6"
+                busy={busy}
+              >
+                {turns.map((t) => (
+                  <div key={t.id} className="space-y-4">
+                    <Message from="user">
+                      <MessageContent>
+                        <MessageBubble>
+                          <MessageBubbleContent>{t.question}</MessageBubbleContent>
+                        </MessageBubble>
+                      </MessageContent>
+                    </Message>
+                    <Message from="assistant">
+                      <MessageContent className="answer-content">
+                        <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                          <Bot size={14} />
+                          Claude
+                        </p>
+                        <StreamingResponse
+                          status={
+                            t.status === "running"
+                              ? "streaming"
+                              : t.status === "error"
+                                ? "error"
+                                : "complete"
+                          }
+                          showActions={t.status === "complete"}
+                          sources={
+                            t.status === "complete" && t.views.length
+                              ? [
+                                  {
+                                    id: "signup",
+                                    title:
+                                      "Signup events · " +
+                                      t.filters.range.from +
+                                      " to " +
+                                      t.filters.range.to,
+                                    domain: "Synthetic dataset",
+                                  },
+                                ]
+                              : undefined
+                          }
+                        >
+                          {t.error ||
+                            t.insight ||
+                            (t.status === "running"
+                              ? "Analyzing signup data…"
+                              : "Response stopped.")}
+                        </StreamingResponse>
+                        {t.views.length > 0 && (
+                          <Renderer library={library} response={program(t.views, t.filters)} />
+                        )}
+                        {t.status === "complete" && t.views.length > 0 && (
+                          <Button
+                            className="self-start"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openTurn(t)}
+                          >
+                            Open as dashboard
+                            <ArrowUpRight size={14} />
+                          </Button>
+                        )}
+                        {t.status === "error" && (
+                          <Button className="self-start" size="sm" onClick={() => ask(t.question)}>
+                            Retry
+                          </Button>
+                        )}
+                      </MessageContent>
+                    </Message>
                   </div>
                 ))}
-              </div>
-            </aside>
-          </main>
+              </MessageScroller>
+            )}
+            <div className="px-4 pb-4 pt-2">
+              <PromptInput
+                value={draft}
+                onValueChange={setDraft}
+                onSubmit={ask}
+                loading={busy}
+                onStop={() => active.current?.abort()}
+                placeholder="Ask about your signup data…"
+                maxLength={1200}
+              />
+              <p className="mt-2 text-center text-xs text-muted-foreground">
+                Anthropic · synthetic signup data
+              </p>
+            </div>
+          </div>
         )}
-      </div>
+      </main>
     </ChatApp>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <ThemeProvider attribute="class" defaultTheme="system" storageKey="beui-analytics-theme">
+    <App />
+  </ThemeProvider>,
+);
