@@ -46,8 +46,14 @@ do {
     }
     try send("")
     let facts = try JSONSerialization.data(withJSONObject: evidence?[view] ?? "No observations.", options: [.fragmentsAllowed,.sortedKeys])
+    let task = switch view {
+    case "trend": "State the first and last daily rates with their dates. Use only these supplied measurements. Leave arithmetic and peak-to-trough interpretations out."
+    case "channels": "For channel comparisons identify the largest decline in percentage points when previous-period data exists."
+    case "funnel": "For dropoff questions identify the largest stage drop and its rate."
+    default: "Answer from the available observations."
+    }
     let analyst = LanguageModelSession(instructions: """
-    Give a concise answer in one or two plain English sentences. Use the computed observations provided. Preserve their stage names, units and direction of change. Do not infer causes. For channel comparisons identify the largest decline in percentage points. For dropoff questions identify the largest stage drop and its rate. Avoid markdown.
+    Give a concise answer in one or two plain English sentences. Use the computed observations provided. Preserve their stage names, units and direction of change. Do not infer causes. \(task) Avoid markdown.
     """)
     for try await update in analyst.streamResponse(to: "Latest question: \(request.question)\nComputed observations: \(String(decoding:facts,as:UTF8.self))", options: GenerationOptions(sampling: .greedy)) {
         try send(update.content)
