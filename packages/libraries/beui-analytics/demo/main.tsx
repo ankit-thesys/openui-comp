@@ -33,9 +33,9 @@ type Turn = {
   error?: string;
 };
 const suggestions = [
-  "Where did signup conversion drop?",
+  "Where do we lose the most people before activation?",
   "Show the signup mix as a donut and traffic as a treemap.",
-  "Show activation flows by channel.",
+  "Which channel’s signup rate fell most versus the previous period?",
 ];
 function App() {
   const [page, setPage] = useState<Page>("Dashboard");
