@@ -26,7 +26,7 @@ The package exports the registered library and filter provider. The chat entry p
 
 The host owns the query, filters, and numeric results. The reference app aggregates local daily records by inclusive dates and category. The comparison uses the preceding period of equal duration. Opening a past answer restores its filter snapshot. A dashboard filter updates all visible views and supplies context for the next chat turn. Historical answers retain their original values.
 
-The demo sends recent conversation context to an on-device model to select a supported analytical view. A second local inference streams prose using computed evidence for that view. The host constructs the corresponding OpenUI Lang calls using the actual aggregate values. Unrelated requests receive a scope explanation. Stop cancels the network request and terminates the model process. Model failures expose a retry action.
+Explicit requests for a chart or dimension select the matching view. For ambiguous requests, the demo sends recent conversation context to the on-device model to select a supported analytical view. A local inference then streams prose using computed evidence for that view. The host constructs the corresponding OpenUI Lang calls using the actual aggregate values. Unrelated requests receive a scope explanation. Stop cancels the network request and terminates the model process. Model failures expose a retry action.
 
 ## Visual and accessibility behavior
 

@@ -12,7 +12,7 @@ pnpm --filter @openuidev/beui-analytics model
 pnpm --filter @openuidev/beui-analytics dev
 ```
 
-Open the loopback URL printed by Vite. Ask “Where did signup conversion drop this month?” and then “Which acquisition channel drove that decline?” Choose **Open as dashboard** and change the filters. The demo data is synthetic. The model chooses a registered analytics view and writes the narrative. The host supplies its values and renders it through OpenUI.
+Open the loopback URL printed by Vite. Ask “Where did signup conversion drop this month?” and then “Which acquisition channel drove that decline?” Choose **Open as dashboard** and change the filters. The demo data is synthetic. Explicit chart or dimension requests select the corresponding view. The model resolves ambiguous requests and writes the narrative. The host supplies its values and renders it through OpenUI.
 
 ## Verify locally
 

@@ -24,8 +24,22 @@ do {
     Select a visualization for the latest analytics question. General signup conversion and stage dropoff questions use funnel. Requests to compare acquisition sources or channels use channels. Change over days uses trend. Raw counts in a table use details. Unrelated questions use unsupported. Use earlier questions to resolve follow-ups.
     """)
     let context = request.history.map { $0.question + "\n" + $0.answer }.joined(separator: "\n")
-    let selection = try await router.respond(to: "Earlier questions: \(context)\nLatest question: \(request.question)", generating: ViewKind.self, options: GenerationOptions(sampling: .greedy))
-    let view = String(describing: selection.content)
+    // Honor an explicitly requested chart or dimension before inferring an ambiguous follow-up.
+    let question = request.question.lowercased()
+    let cues: [(String, [String])] = [
+        ("details", ["data table", "as a table", "raw counts", "detail rows"]),
+        ("trend", ["line chart", "daily trend", "conversion trend", "over time", "day by day", "by day"]),
+        ("channels", ["bar chart", "by channel", "which channel", "acquisition channel"]),
+        ("funnel", ["funnel", "conversion by stage", "stage drop"])
+    ]
+    let requested = cues.filter { item in item.1.contains(where: question.contains) }
+    let view: String
+    if requested.count == 1 {
+        view = requested[0].0
+    } else {
+        let selection = try await router.respond(to: "Earlier questions: \(context)\nLatest question: \(request.question)", generating: ViewKind.self, options: GenerationOptions(sampling: .greedy))
+        view = String(describing: selection.content)
+    }
     func send(_ insight: String) throws {
         FileHandle.standardOutput.write(try JSONEncoder().encode(Packet(view: view, insight: insight)))
         FileHandle.standardOutput.write(Data([10]))
