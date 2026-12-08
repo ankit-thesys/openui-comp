@@ -1,5 +1,60 @@
 # @openuidev/server
 
+## 0.7.0
+
+### Minor Changes
+
+- [#1858](https://github.com/thesysdev/openui/pull/1858) [`4b7f6e0`](https://github.com/thesysdev/openui/commit/4b7f6e0941cbe7223a9b5c14320c4b6dad704694) Thanks [@AbhinRustagi](https://github.com/AbhinRustagi)! - Re-export `generateSystemPrompt` (and its `SystemPromptSpec`, `SystemPromptOptions`, `CloudPromptOptions` types) from `@openuidev/lang-core`, so servers can build the system prompt without installing lang-core themselves.
+
+### Patch Changes
+
+- [#1808](https://github.com/thesysdev/openui/pull/1808) [`1d0c9f5`](https://github.com/thesysdev/openui/commit/1d0c9f5625ea703e765ee4af41e7eebe65b52704) Thanks [@AbhinRustagi](https://github.com/AbhinRustagi)! - Input errors the SDK raises itself (`invalid_input`) now carry `status: 400`, so `error.status ?? 500` answers 400 rather than 500.
+- Updated dependencies [[`560f24d`](https://github.com/thesysdev/openui/commit/560f24ddd3161884d2c65f0011e9f852b6a20221), [`41b0cbf`](https://github.com/thesysdev/openui/commit/41b0cbf6e1f97e733041c43f3720cd1c5692e559), [`fd88769`](https://github.com/thesysdev/openui/commit/fd88769bc0af634e3c845918dd3c49187104d10a), [`026b3d6`](https://github.com/thesysdev/openui/commit/026b3d6e57e47c9cdc6fcfc1905210c863f10296), [`4cabaf6`](https://github.com/thesysdev/openui/commit/4cabaf6e3c8e572fb977062191d663e7b760e5fa), [`560f24d`](https://github.com/thesysdev/openui/commit/560f24ddd3161884d2c65f0011e9f852b6a20221)]:
+  - @openuidev/lang-core@1.3.0
+
+## 0.6.1
+
+### Patch Changes
+
+- [#1736](https://github.com/thesysdev/openui/pull/1736) [`72f3f77`](https://github.com/thesysdev/openui/commit/72f3f77e7bae97f77863ebf6347484408180acea) Thanks [@AbhinRustagi](https://github.com/AbhinRustagi)! - Dashboards ship their agent tools: `dashboards.tools()` returns `create_dashboard`, `edit_dashboard` and `get_dashboard`, ready for your agent (the AI SDK takes them as is; LangChain, Mastra and OpenAI Agents in one line). `{ stream: true }` makes each `execute` an async generator function, for frameworks that support tool streaming such as the AI SDK and LangChain. `signal` cancels the calls.
+
+## 0.6.0
+
+### Minor Changes
+
+- [#1720](https://github.com/thesysdev/openui/pull/1720) [`959a514`](https://github.com/thesysdev/openui/commit/959a514c328709e765407cd3d307560d267400f6) Thanks [@AbhinRustagi](https://github.com/AbhinRustagi)! - Add Autofix to `OpenUIClient`: `openui.chat.createAutofix({ library })` and `openui.ai.createAutofix({ library })` each return `{ fix, stream }`. They use the client's key, `baseUrl` and `fetch`. Deprecate the standalone `createAutofix` from `@openuidev/server/openai` and `@openuidev/server/vercel`; it still works. `openai` and `ai` are now optional peers, for these types.
+
+  Export `AutofixError` and the Autofix types from the root, `/openai` and `/vercel`. Each is one class across entries, so `instanceof AutofixError` works whichever entry you import it from.
+
+  Autofix with a missing or empty `apiKey` now fails before sending a request, with `AutofixError` code `missing_api_key`. Before, it sent `Bearer undefined` and failed with `http_error` 401.
+
+- [#1707](https://github.com/thesysdev/openui/pull/1707) [`072b9d7`](https://github.com/thesysdev/openui/commit/072b9d7b2a6fd828a8bbb907729cf0c412c46314) Thanks [@AbhinRustagi](https://github.com/AbhinRustagi)! - Add `openui.conversations` to manage conversations and their items with the API key: `list`, `create`, `get`, `update`, `delete`, and `items.list` / `create` / `get` / `update`. `create` names the owner with `userId` (and the client's `appId`), so the user's frontend token can read the conversation, and `list` takes `userId` to list only theirs. Calls by id act as your org: check a conversation's `userId` before trusting an id from the browser.
+
+  Add `openui.chat.conversations` and `openui.langgraph.conversations`: the same calls, with items in your SDK's messages, in and out. `items.create` takes Chat Completions or LangChain messages and resolves with the turn as stored, in the same format; `items.list` reads the whole thread back as them. For LangGraph, both return plain `{ role, content }` messages that `graph.invoke` takes, and `items.create` takes those too.
+
+  Deprecate `storeChatCompletionHistory`, `chatCompletionMessagesToItems`, `storeLangGraphHistory` and `langGraphMessagesToItems` in favour of those. They still work; `storeChatCompletionHistory` and `storeLangGraphHistory` now throw `OpenUIApiError` (with `code` and `status`) instead of a plain `Error`, and `@openuidev/server/langgraph` no longer loads `@langchain/core` at runtime.
+
+## 0.5.3
+
+### Patch Changes
+
+- [#1715](https://github.com/thesysdev/openui/pull/1715) [`8b5ad9c`](https://github.com/thesysdev/openui/commit/8b5ad9c5689390c58ffaf8a29dc319107e7c92de) Thanks [@AbhinRustagi](https://github.com/AbhinRustagi)! - Add `instructions` to `openui.defineDashboard()`: your business context as a plain string, such as what the business does, who reads the dashboards, your terms, calendar and units. It's the same for every user and goes with every dashboard create and edit. `promptOptions.preamble` keeps working.
+
+## 0.5.2
+
+### Patch Changes
+
+- [#1678](https://github.com/thesysdev/openui/pull/1678) [`701c650`](https://github.com/thesysdev/openui/commit/701c6503d21cd5a3f06905aeee11308edfa94aa0) Thanks [@Aditya-thesys](https://github.com/Aditya-thesys)! - Dashboards are built on `/v1/dashboard/chat/completions`, which needs an OpenUI Cloud that has it. While a dashboard is built, the model can call your data tools and save and run its own data scripts against them, so charts and tables match the data's real shape and every script has run once before the dashboard is saved. `create` and `edit` now return after these rounds, so they take longer and call your tools during the build.
+
+  `create` and `edit` take `{ stream: true }` and then yield two messages: one as soon as the dashboard has an id, so renderers can show it building, and one once it is saved or failed. Without it, they resolve once the dashboard starts generating, after the rounds (typically 20-45 s), and a plain `edit` won't report a failure after that. Both need a route timeout long enough for the rounds.
+
+  `defineDashboard` takes `reasoningEffort` (`"minimal" | "low" | "medium" | "high"`), sent as `reasoning_effort` with every round, for models that can think.
+
+  `defineDashboard` takes `maxToolRounds`: how many rounds of tool calls the model may make before it must write the dashboard (OpenUI Cloud's default: 20). With `0` the model calls none of your tools directly; it still saves and runs its data scripts, which call them.
+
+- Updated dependencies [[`cebe02b`](https://github.com/thesysdev/openui/commit/cebe02b1c38eb7177a69d49fd7cf10a5f8a20b66), [`cebe02b`](https://github.com/thesysdev/openui/commit/cebe02b1c38eb7177a69d49fd7cf10a5f8a20b66), [`681d0aa`](https://github.com/thesysdev/openui/commit/681d0aae34b7412e24e117953453241ab4788c6f)]:
+  - @openuidev/lang-core@1.2.0
+
 ## 0.5.1
 
 ### Patch Changes

@@ -1,5 +1,49 @@
 # @openuidev/lang-core
 
+## 1.3.0
+
+### Minor Changes
+
+- [#1800](https://github.com/thesysdev/openui/pull/1800) [`560f24d`](https://github.com/thesysdev/openui/commit/560f24ddd3161884d2c65f0011e9f852b6a20221) Thanks [@Aditya-thesys](https://github.com/Aditya-thesys)! - New entry `@openuidev/lang-core/runtime`: the renderer runtime (parsing, Cloud bundles, state, queries, mutations, actions and error collection for one rendered message) that the Vue, Svelte and Angular renderers are built on, with `rendersSame`, `createFieldValidator` and `reactive`.
+
+  `createRendererRuntime({ library, initialState, toolProvider, callbacks })` returns a runtime with `render(response, isStreaming)` (memoized `{ view, tree }`), `mount`, `commit`, `unmount`, `subscribe`, `retry`, `getParseResult`, `setRenderError` and `reportOnServer`. The entry resolves through `exports` (and `typesVersions` for types); tools that ignore `exports`, such as webpack 4 or Jest before 28, cannot load it.
+
+### Patch Changes
+
+- [#1800](https://github.com/thesysdev/openui/pull/1800) [`560f24d`](https://github.com/thesysdev/openui/commit/560f24ddd3161884d2c65f0011e9f852b6a20221) Thanks [@Aditya-thesys](https://github.com/Aditya-thesys)! - `library.extend`'s no-content-slot error says a content slot is a union of components (or an optional or array of one) and suggests `z.union`.
+
+- [#1841](https://github.com/thesysdev/openui/pull/1841) [`41b0cbf`](https://github.com/thesysdev/openui/commit/41b0cbf6e1f97e733041c43f3720cd1c5692e559) Thanks [@Aditya-thesys](https://github.com/Aditya-thesys)! - `library.extend` with slots or overrides works on every zod in the peer range (`^3.25.0 || ^4.0.0`); it called `z.util.mergeDefs`, which zod only has from 4.0.8.
+
+- [#1846](https://github.com/thesysdev/openui/pull/1846) [`fd88769`](https://github.com/thesysdev/openui/commit/fd88769bc0af634e3c845918dd3c49187104d10a) Thanks [@ankit-thesys](https://github.com/ankit-thesys)! - Renderer runtime: passing a new `initialState` to a mounted renderer no longer fires `onStateUpdate`. It used to fire once with a mixed snapshot: the new form values next to the old `$` bindings.
+
+- [#1856](https://github.com/thesysdev/openui/pull/1856) [`026b3d6`](https://github.com/thesysdev/openui/commit/026b3d6e57e47c9cdc6fcfc1905210c863f10296) Thanks [@AbhinRustagi](https://github.com/AbhinRustagi)! - Drop the `ci-info` dependency; CI detection for telemetry is now built in.
+
+- [#1806](https://github.com/thesysdev/openui/pull/1806) [`4cabaf6`](https://github.com/thesysdev/openui/commit/4cabaf6e3c8e572fb977062191d663e7b760e5fa) Thanks [@Aditya-thesys](https://github.com/Aditya-thesys)! - A `$defs` entry in `LibrarySpec` / `LibraryJSONSchema` may use any JSON Schema keyword (`oneOf`, `enum`, `allOf`, `id`), so a generated `spec.json` with such a named type imports as `LibrarySpec` without a cast.
+
+## 1.2.1
+
+### Patch Changes
+
+- [#1804](https://github.com/thesysdev/openui/pull/1804) [`c7d45b6`](https://github.com/thesysdev/openui/commit/c7d45b6923be9fc84ecb50c2c1a3e789051eb5ae) Thanks [@Aditya-thesys](https://github.com/Aditya-thesys)! - JSONSchemaDef.type accepts a type array, so a generated spec with a named union type-checks as LibrarySpec.
+
+## 1.2.0
+
+### Minor Changes
+
+- [#1544](https://github.com/thesysdev/openui/pull/1544) [`cebe02b`](https://github.com/thesysdev/openui/commit/cebe02b1c38eb7177a69d49fd7cf10a5f8a20b66) Thanks [@Aditya-thesys](https://github.com/Aditya-thesys)! - Show where a live artifact's numbers come from. `LiveArtifactRenderer` takes `enableProvenance`: the bar gets an inspect toggle (`ProvenanceToggle`), a click on a component or a number while inspecting selects it instead of acting, and `Provenance` shows your panel for it. By default it shows a Sources panel docked beside the dashboard, opened by the bar's "Sources" button: every query, and for a click its query, result and formula; pass `describeSource` to `Provenance` to name your tools, or children to use your own panel. `useArtifactProvenance()` returns the selection and the program's sources: each component's queries with their calls and results, the formula in between and its filters. Style inspect mode with `[data-openui-hover]`, `[data-openui-selected]` and `.openui-artifact-inspecting`.
+
+  In lang-core, a component written inside a statement gets an id, `componentId` (`lead.2`: the third component inside `lead`), and `dataSources` lists it. In react-lang, components may receive `bindSource`, which marks their root element (`bindSource()`) and a prop's element (`bindSource("value")`); `readSourceTarget(element)` finds the component and prop under a click, also for components that don't call `bindSource`. `useDataSources()` returns `DataSources`. `Renderer.DefaultContent` is what `Renderer` shows without children. In the dashboard library, `Kpi`, `Stat` and `Kpis` mark their value and comparison. `@openuidev/react-ui` now needs `@openuidev/react-lang` 1.2.0 or later, for these APIs: update both together (`pnpm add @openuidev/react-ui@^0.19 @openuidev/react-lang@^1.2`). `@openuidev/assistant-ui` accepts `@openuidev/react-ui` and `@openuidev/react-headless` 0.19.
+
+- [#1544](https://github.com/thesysdev/openui/pull/1544) [`cebe02b`](https://github.com/thesysdev/openui/commit/cebe02b1c38eb7177a69d49fd7cf10a5f8a20b66) Thanks [@Aditya-thesys](https://github.com/Aditya-thesys)! - Where a program's data comes from. `dataSources(parseResult)` in lang-core returns, for each component and each of its props, the queries it reads (chained queries included), the statements in between with their text, the `$variables` it uses and the components written in it. `useDataSources()` in react-lang adds each query's tool name and arguments, whether it is loading, and its result, and each `$variable`'s value, for a "where did this number come from" view. Other renderers can call `dataSources` and their query manager's `getCall(statementId)`.
+
+  `QueryManager` has a new method, `getCall(statementId)`: the tool name and arguments a query was last evaluated with. It is optional, so code that implements `QueryManager` itself still type-checks.
+
+  Printed expressions keep the parentheses that change their meaning, such as `"a " + ($c ? "x" : "y")`, `a - (b - c)` and `-(a + b)`.
+
+### Patch Changes
+
+- [#1691](https://github.com/thesysdev/openui/pull/1691) [`681d0aa`](https://github.com/thesysdev/openui/commit/681d0aae34b7412e24e117953453241ab4788c6f) Thanks [@Aditya-thesys](https://github.com/Aditya-thesys)! - `toJSONSchema()` now writes each `tagSchemaId`-named prop type once in `$defs` and refers to it with `$ref`, instead of repeating it in every prop. The schema is smaller and means the same; validation and prompts are unchanged. A name already used by a component, an action or a different schema falls back to writing the type out in place.
+
 ## 1.1.1
 
 No changes in this release.

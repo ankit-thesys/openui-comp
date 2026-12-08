@@ -75,13 +75,16 @@ starters do not attach Responses-only provider tools.
 ## Conversation storage
 
 The browser creates and reads conversations through `useOpenuiCloudStorage()`
-with a short-lived token from `/api/frontend-token`. The LangGraph `afterAgent` middleware uses
-`storeLangGraphHistory` from `@openuidev/server/langgraph` once after a successful
-run to save the complete new turn: user message, assistant messages, tool calls,
-and tool results. Persistence finishes before the stream ends. Replayed history
-is excluded; failed or stopped runs are not persisted.
+with a short-lived token from `/api/frontend-token`. The chat route checks the
+thread is this user's, then loads its earlier turns with
+`openui.langgraph.conversations.items.list` from `@openuidev/server`: only the
+browser's last message, the new question, is used. The LangGraph `afterAgent`
+middleware saves the complete new turn with `items.create` once after a
+successful run: user message, assistant messages, tool calls, and tool results.
+Persistence finishes before the stream ends; failed or stopped runs are not
+persisted.
 
-The model route still sends full history to stateless Chat Completions. The
+The model route sends the loaded history to stateless Chat Completions. The
 browser storage adapter does not write messages, so turns are not saved twice.
 Vercel AI SDK and Eve use their own generation paths; this LangGraph persistence
 hook does not apply to those overlays.
@@ -92,9 +95,11 @@ or resumable runs.
 ## Switching Models
 
 Use the model switcher in the chat header to choose a model for new messages. The starter keeps a
-small curated model list in `src/lib/models.tsx` and sends the selected `provider/model` id to
-`/api/chat`, which validates it against the same list. The built-in list includes Gemini, GPT,
-Claude Sonnet, and Claude Opus options; free Gemini variants are marked with a `Free` badge.
+hardcoded model list in `src/lib/models.tsx`, a curated subset of the
+[OpenUI Gateway models page](https://www.openui.com/cloud/gateway/models), and sends the selected
+`provider/model` id to `/api/chat`, which validates it against the same list. The list starts with
+the free Gemini models (marked with a `Free` badge), followed by OpenAI, Anthropic, and Google
+models. Edit the list to add or remove models.
 
 The built-in model ids are available on [models.dev's OpenRouter provider
 list](https://models.dev/providers/openrouter/).
