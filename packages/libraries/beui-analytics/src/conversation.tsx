@@ -6,7 +6,10 @@ import { Destination, Forecast, StayComparison } from "./destinations";
 import { experienceSchema, type Choice } from "./experience-state";
 import { ExperienceBlock } from "./experiences";
 import { withFieldDescriptions } from "./field-descriptions";
+import { Timeline } from "./timeline";
 import { Card, CardContent, CardHeader, CardTitle } from "./vendor/components/motion/card";
+export { TimelineSelectionProvider } from "./timeline";
+export { timelineSchema } from "./timeline-schema";
 const Brief = defineComponent({
   name: "Brief",
   description: "A short recommendation or plan with an ordered set of actionable details.",
@@ -75,6 +78,7 @@ const Conversation = defineComponent({
           Forecast.ref,
           StayComparison.ref,
           Brief.ref,
+          Timeline.ref,
         ]),
       )
       .describe("Blocks needed for this reply, in reading order."),
@@ -83,9 +87,16 @@ const Conversation = defineComponent({
 });
 export const conversationLibrary = createLibrary({
   root: "Conversation",
-  components: [Conversation, Activity, Examples, Destination, Forecast, StayComparison, Brief].map(
-    withFieldDescriptions,
-  ),
+  components: [
+    Conversation,
+    Activity,
+    Examples,
+    Destination,
+    Forecast,
+    StayComparison,
+    Brief,
+    Timeline,
+  ].map(withFieldDescriptions),
 });
 
 export const promptOptions = {
@@ -93,9 +104,12 @@ export const promptOptions = {
     "Help the person take their next step. Choose the smallest set of blocks that makes that step easier.",
   additionalRules: [
     "Use measurements and locations from tools. Preserve the user's earlier choices. Identify sample experiences as demos.",
-    "Use StayComparison when someone asks where to stay and Brief for an itinerary or a recommendation. Choose a Destination when the person needs to locate a place.",
+    "Use Timeline for dated milestones, an itinerary with known dates, or a sequence of historical events. Build its cards from the user’s events. Ask for missing dates when they matter. Use Brief for undated steps. On an edit, retain existing event IDs and dates unless the user changes them.",
+    "Use StayComparison when someone asks where to stay and Brief for an undated plan or a recommendation. Choose a Destination when the person needs to locate a place.",
   ],
   examples: [
+    'root = Conversation([release])\nrelease = Timeline("Release plan", [{id:"design",date:"2027-01-11",title:"Design review",detail:"Review the proposed design."},{id:"pilot",date:"2027-01-18",title:"Pilot opens",detail:"Open the pilot to participants."}])',
+    'root = Conversation([trip])\ntrip = Timeline("Porto itinerary", [{id:"arrival",date:"2027-03-12",title:"Arrive in Porto",detail:"Check in after arrival.",label:"Porto"},{id:"departure",date:"2027-03-15",title:"Return home",detail:"Allow time to reach the airport."}])',
     'root = Conversation([plan])\nplan = Brief("A quiet afternoon", ["Start at the reading room", "Leave time for the bookshop"])',
     'root = Conversation([issue])\nissue = Activity({step:"shelf"})',
     'root = Conversation([place])\nplace = Destination("Porto", "Porto, Portugal", 41.15, -8.61)',

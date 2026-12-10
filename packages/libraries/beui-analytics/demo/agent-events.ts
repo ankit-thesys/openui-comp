@@ -5,6 +5,7 @@ import type { Experience } from "../src/experience-state";
 export type Board = { title: string; views: View[]; filters: AnalyticsFilters };
 export type ToolName =
   | "lookup_destination"
+  | "render_timeline"
   | "compose_reply"
   | "query_signups"
   | "update_dashboard"

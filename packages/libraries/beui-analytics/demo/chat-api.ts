@@ -11,6 +11,7 @@ import {
   itinerary,
   type Experience,
 } from "../src/experience-state";
+import { timelineSchema } from "../src/timeline-schema";
 import { findComponents, uses } from "./component-guide";
 import { collections, selectExamples } from "./component-names";
 import { channels, program, views } from "./data";
@@ -69,6 +70,12 @@ const properties = {
 };
 const availableTools: Anthropic.Tool[] = [
   {
+    name: "render_timeline",
+    description:
+      "Create or revise an interactive timeline in this conversation using the person’s dated events. Return the full sequence on edits. Use when someone wants to plan or read a chronology.",
+    input_schema: z.toJSONSchema(timelineSchema) as Anthropic.Tool.InputSchema,
+  },
+  {
     name: "lookup_destination",
     description:
       "Locate a city or town on a map. Request the three-day forecast when relevant. Geocoding and weather come from Open-Meteo.",
@@ -115,7 +122,7 @@ const availableTools: Anthropic.Tool[] = [
   {
     name: "show_components",
     description:
-      "Show working previews inline. Pass component names, such as Bookshelf or Star Rating, or choose a collection to browse. Use all when the person asks for the entire library.",
+      "Show sample previews when the user explicitly asks to browse the component catalog. For a timeline of their events, call render_timeline. Pass component names, such as Bookshelf or Star Rating, or choose a collection to browse. Use all when the person asks for the entire library.",
     input_schema: {
       type: "object",
       properties: {
@@ -215,7 +222,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
     const system =
       instructions +
       (workspace === "Travel"
-        ? " You are helping plan a trip. Resolve places before quoting weather. When comparing neighborhoods or stays, show the tradeoffs in a StayComparison block. Use Brief for a day-by-day itinerary. Ask for the traveler’s dates or budget when needed. State when prices or availability are unknown."
+        ? " You are helping plan a trip. Resolve places before quoting weather. When comparing neighborhoods or stays, show the tradeoffs in a StayComparison block. Use Timeline for a dated itinerary and Brief for undated steps. Ask for the traveler’s dates or budget when needed. State when prices or availability are unknown."
         : "") +
       "\nCurrent workspace: " +
       JSON.stringify({
@@ -323,6 +330,25 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           });
           evidenceForReply = { error: "Location service unavailable. Offer to retry." };
         }
+      } else if (name === "render_timeline") {
+        const timeline = timelineSchema.parse(argsInput);
+        const chatProgram =
+          "root = Conversation([sequence])\nsequence = Timeline(" +
+          JSON.stringify(timeline.title) +
+          "," +
+          JSON.stringify(timeline.events) +
+          ")";
+        send({
+          type: "tool.result",
+          id,
+          name,
+          filters,
+          views: [],
+          program: "",
+          chatProgram,
+          summary: timeline.events.length + " milestones · " + timeline.title,
+        });
+        evidenceForReply = timeline;
       } else if (name === "compose_reply") {
         const { program: chatProgram } = z
           .object({ program: z.string().max(12000) })
@@ -521,7 +547,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
       );
       nextTools =
         name === "lookup_destination"
-          ? tools.filter((t) => t.name === "compose_reply")
+          ? tools.filter((t) => t.name === "compose_reply" || t.name === "render_timeline")
           : name === "find_components"
             ? tools.filter((t) => t.name === "show_components")
             : [];

@@ -2,7 +2,7 @@
   "root": "Conversation",
   "components": {
     "Conversation": {
-      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief)[])",
+      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Timeline)[])",
       "description": "Ordered interactive blocks for a single conversational turn.\nblocks — Blocks needed for this reply, in reading order."
     },
     "Activity": {
@@ -28,6 +28,10 @@
     "Brief": {
       "signature": "Brief(title: string, steps: string[])",
       "description": "A short recommendation or plan with an ordered set of actionable details.\ntitle — Specific recommendation or plan name.\nsteps — Concrete steps in the order someone would take them."
+    },
+    "Timeline": {
+      "signature": "Timeline(title: string, events: {id: string, date: string, title: string, detail: string, label?: string}[])",
+      "description": "An interactive chronological sequence of real or proposed milestones. Use for dated project plans, trips and histories. Each card can be selected by pointer or keyboard.\ntitle — Name of the project, trip or history represented by these events.\nevents — Dated milestones in chronological order. Keep separate events on the same date in their intended order.\nevents[].id — Unique stable identifier, such as beta-launch. Keep this ID if the date or wording changes.\nevents[].date — Calendar date in YYYY-MM-DD format. Use a supplied date, or a proposed date when the person asks you to schedule one.\nevents[].title — Short event name that fits on a card.\nevents[].detail — One sentence explaining what happens on this date. Base it on the conversation or tool results.\nevents[].label — Optional short context such as a city, owner or phase, when known."
     }
   },
   "schema": {
@@ -54,6 +58,9 @@
       },
       "Brief": {
         "$ref": "#/$defs/Brief"
+      },
+      "Timeline": {
+        "$ref": "#/$defs/Timeline"
       }
     },
     "required": [
@@ -63,7 +70,8 @@
       "Destination",
       "Forecast",
       "StayComparison",
-      "Brief"
+      "Brief",
+      "Timeline"
     ],
     "additionalProperties": false,
     "$defs": {
@@ -91,6 +99,9 @@
                 },
                 {
                   "$ref": "#/$defs/Brief"
+                },
+                {
+                  "$ref": "#/$defs/Timeline"
                 }
               ]
             }
@@ -470,6 +481,58 @@
         ],
         "additionalProperties": false,
         "description": "A short recommendation or plan with an ordered set of actionable details.\ntitle — Specific recommendation or plan name.\nsteps — Concrete steps in the order someone would take them."
+      },
+      "Timeline": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "events": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "title",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "events"
+        ],
+        "additionalProperties": false,
+        "description": "An interactive chronological sequence of real or proposed milestones. Use for dated project plans, trips and histories. Each card can be selected by pointer or keyboard.\ntitle — Name of the project, trip or history represented by these events.\nevents — Dated milestones in chronological order. Keep separate events on the same date in their intended order.\nevents[].id — Unique stable identifier, such as beta-launch. Keep this ID if the date or wording changes.\nevents[].date — Calendar date in YYYY-MM-DD format. Use a supplied date, or a proposed date when the person asks you to schedule one.\nevents[].title — Short event name that fits on a card.\nevents[].detail — One sentence explaining what happens on this date. Base it on the conversation or tool results.\nevents[].label — Optional short context such as a city, owner or phase, when known."
       }
     }
   }

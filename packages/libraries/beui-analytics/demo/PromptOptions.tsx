@@ -2,6 +2,10 @@ import { Button } from "../src/vendor/components/motion/button";
 import type { View } from "./data";
 
 const starters = [
+  [
+    "Plan a launch timeline",
+    "Turn our launch dates into a timeline: design review on January 11, 2027, pilot on January 18, and public launch on February 1.",
+  ],
   ["Pick a flight seat", "I'd like to pick a seat on a demo flight."],
   ["Browse the reading shelf", "Find me a magazine to read."],
   ["Play higher or lower", "Let's play higher or lower."],
