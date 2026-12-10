@@ -9,3 +9,5 @@ export {
 export { MessageScroller } from "./vendor/components/agents/message-scroller";
 export { PromptInput } from "./vendor/components/agents/prompt-input";
 export { StreamingResponse } from "./vendor/components/agents/streaming-response";
+
+export { AgentActivity, type AgentActivityItem } from "./vendor/components/agents/agent-activity";

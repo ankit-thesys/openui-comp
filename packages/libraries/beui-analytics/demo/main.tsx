@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AnalyticsFilterProvider, library, type AnalyticsFilters } from "../src";
 import {
+  AgentActivity,
   ChatApp,
   Message,
   MessageBubble,
@@ -13,14 +14,18 @@ import {
   MessageScroller,
   PromptInput,
   StreamingResponse,
+  type AgentActivityItem,
 } from "../src/chat";
 import "../src/styles.css";
 import { AnimatedSidebarTrigger } from "../src/vendor/components/motion/animated-sidebar";
 import { Button } from "../src/vendor/components/motion/button";
 import { ThemeToggle } from "../src/vendor/components/motion/theme-toggle";
-import { channels, defaults, presets, program, views, type View } from "./data";
+import type { AgentEvent, Board } from "./agent-events";
+import { loadBoard, saveBoard } from "./board";
+import { channels, presets, program, type View } from "./data";
 import { Gallery } from "./Gallery";
 import { Nav, type Page } from "./Nav";
+import { PromptOptions } from "./PromptOptions";
 import "./screen.css";
 
 type Turn = {
@@ -31,19 +36,18 @@ type Turn = {
   filters: AnalyticsFilters;
   status: "running" | "complete" | "stopped" | "error";
   error?: string;
+  activity: AgentActivityItem[];
+  phase: string;
+  program?: string;
+  board?: Board;
 };
-const suggestions = [
-  "Where do we lose the most people before activation?",
-  "Show the signup mix as a donut and traffic as a treemap.",
-  "Which channel’s signup rate fell most versus the previous period?",
-  "How did signup mix change by channel each day?",
-];
 function App() {
   const [page, setPage] = useState<Page>("Dashboard");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
-  const [shown, setShown] = useState<View[]>([...views]);
-  const [filters, setFilters] = useState(defaults);
+  const [board, setBoard] = useState(loadBoard);
+  const filters = board.filters;
+  useEffect(() => saveBoard(board), [board]);
   const active = useRef<AbortController | null>(null);
   const serial = useRef(0);
   const busy = turns.some((t) => t.status === "running");
@@ -65,25 +69,42 @@ function App() {
     const history = turns
       .filter((t) => t.status === "complete")
       .slice(-5)
-      .map((t) => ({ question: t.question, answer: t.insight }));
+      .map((t) => ({ question: t.question, answer: t.insight, filters: t.filters }));
     setDraft("");
     setPage("Chat");
     setTurns((prev) => [
       ...prev,
-      { id, question, views: [], insight: "", status: "running", filters },
+      {
+        id,
+        question,
+        views: [],
+        insight: "",
+        status: "running",
+        filters,
+        activity: [],
+        phase: "Connecting to Claude",
+      },
     ]);
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ question, history, filters }),
+        body: JSON.stringify({
+          question,
+          history,
+          filters,
+          board: { title: board.title, views: board.views },
+        }),
       });
       if (!res.ok || !res.body)
         throw new Error((await res.json().catch(() => ({}))).error || "Could not start chat.");
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "",
         complete = false;
+      let insight = "";
+      let pendingBoard: Board | undefined;
+      const activity: AgentActivityItem[] = [];
       for (;;) {
         const part = await reader.read();
         if (part.done) break;
@@ -92,19 +113,69 @@ function App() {
         buffer = lines.pop() ?? "";
         for (const line of lines) {
           if (!line.trim()) continue;
-          const packet = JSON.parse(line);
-          if (packet.error) throw new Error(packet.error);
-          if (Array.isArray(packet.views) && typeof packet.insight === "string") {
-            update(id, {
-              views: packet.views.filter((v: View) => views.includes(v)),
-              insight: packet.insight,
-            });
-            complete ||= packet.done === true;
+          if (controller.signal.aborted) throw new DOMException("Stopped", "AbortError");
+          const packet: AgentEvent = JSON.parse(line);
+          switch (packet.type) {
+            case "run.error":
+              throw Error(packet.error);
+            case "run.started":
+              activity.push({
+                id: "start",
+                type: "trace",
+                kind: "message",
+                label: "Request received",
+                detail: "Claude is selecting a tool.",
+              });
+              update(id, { activity: [...activity], phase: "Choosing an analytics tool" });
+              break;
+            case "tool.started":
+              activity.push({ id: packet.id, type: "tool", action: "run", target: packet.name });
+              update(id, {
+                activity: [...activity],
+                phase:
+                  packet.name === "update_dashboard"
+                    ? "Preparing dashboard"
+                    : "Querying signup events",
+              });
+              break;
+            case "tool.result":
+              pendingBoard = packet.board;
+              activity.push({
+                id: packet.id + "-result",
+                type: "trace",
+                kind: "read",
+                label: "Signup query result",
+                detail: packet.summary,
+              });
+              if (pendingBoard)
+                activity.push({
+                  id: "board",
+                  type: "trace",
+                  kind: "write",
+                  label: "Prepared " + pendingBoard.title,
+                  detail: pendingBoard.views.join(", "),
+                });
+              update(id, {
+                activity: [...activity],
+                views: packet.views,
+                filters: packet.filters,
+                program: packet.program,
+                phase: "Waiting for Claude’s answer",
+              });
+              break;
+            case "text.delta":
+              insight += packet.text;
+              update(id, { insight, phase: "Writing the answer" });
+              break;
+            case "run.completed":
+              complete = true;
+              if (pendingBoard) setBoard(pendingBoard);
+              update(id, { status: "complete", board: pendingBoard });
+              break;
           }
         }
       }
       if (!complete) throw new Error("The response ended early. Please retry.");
-      update(id, { status: "complete" });
     } catch (error) {
       update(
         id,
@@ -117,24 +188,19 @@ function App() {
     }
   }
   function openTurn(t: Turn) {
-    setShown([
-      ...new Set(
-        turns.filter((x) => x.id <= t.id && x.status === "complete").flatMap((x) => x.views),
-      ),
-    ]);
-    setFilters(t.filters);
+    const completed = turns.filter((x) => x.id <= t.id && x.status === "complete");
+    setBoard(
+      t.board ?? {
+        title: "Acquisition overview",
+        views: [...new Set(completed.flatMap((x) => x.views))],
+        filters: t.filters,
+      },
+    );
     setPage("Dashboard");
   }
   return (
     <ChatApp sidebarWidth="15rem" className="demo-shell">
-      <Nav
-        page={page}
-        onNew={newChat}
-        onPage={(p) => {
-          if (p === "Dashboard") setShown([...views]);
-          setPage(p);
-        }}
-      />
+      <Nav page={page} onNew={newChat} onPage={setPage} />
       <main className="demo-main">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4">
           <AnimatedSidebarTrigger aria-label="Toggle sidebar">
@@ -163,16 +229,22 @@ function App() {
               <p className="mb-1 text-sm text-muted-foreground">
                 Synthetic signup events · through Dec 8, 2026
               </p>
+              <div className="mb-5 mt-3">
+                <PromptOptions onAsk={ask} disabled={busy} />
+              </div>
               <AnalyticsFilterProvider
                 value={{
                   value: filters,
-                  onChange: setFilters,
+                  onChange: (filters) => setBoard((current) => ({ ...current, filters })),
                   categories: ["All channels", ...channels],
                   categoryLabel: "Acquisition channel",
                   presets,
                 }}
               >
-                <Renderer library={library} response={program(shown, filters, true)} />
+                <Renderer
+                  library={library}
+                  response={program(board.views, filters, true, board.title)}
+                />
               </AnalyticsFilterProvider>
             </div>
           </div>
@@ -187,13 +259,7 @@ function App() {
                     Explore visits, signups, and activation with Claude.
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {suggestions.map((q) => (
-                    <Button key={q} variant="outline" size="sm" onClick={() => ask(q)}>
-                      {q}
-                    </Button>
-                  ))}
-                </div>
+                <PromptOptions onAsk={ask} />
               </div>
             ) : (
               <MessageScroller
@@ -216,40 +282,56 @@ function App() {
                           <Bot size={14} />
                           Claude
                         </p>
-                        <StreamingResponse
-                          status={
-                            t.status === "running"
-                              ? "streaming"
-                              : t.status === "error"
-                                ? "error"
-                                : "complete"
+                        <AgentActivity
+                          items={t.activity}
+                          status={t.status === "running" ? "working" : "complete"}
+                          activeLabel={t.phase}
+                          summary={
+                            t.status === "error"
+                              ? "Run failed"
+                              : t.status === "stopped"
+                                ? "Run stopped"
+                                : t.board
+                                  ? "Dashboard updated · View activity"
+                                  : "View agent activity"
                           }
-                          showActions={t.status === "complete"}
-                          sources={
-                            t.status === "complete" && t.views.length
-                              ? [
-                                  {
-                                    id: "signup",
-                                    title:
-                                      "Signup events · " +
-                                      t.filters.range.from +
-                                      " to " +
-                                      t.filters.range.to,
-                                    domain: "Synthetic dataset",
-                                  },
-                                ]
-                              : undefined
-                          }
-                        >
-                          {t.error ||
-                            t.insight ||
-                            (t.status === "running"
-                              ? "Analyzing signup data…"
-                              : "Response stopped.")}
-                        </StreamingResponse>
-                        {t.views.length > 0 && (
-                          <Renderer library={library} response={program(t.views, t.filters)} />
+                          defaultOpen
+                          collapseOnComplete={false}
+                        />
+                        {(t.insight || t.error || t.status === "stopped") && (
+                          <StreamingResponse
+                            status={
+                              t.status === "running"
+                                ? "streaming"
+                                : t.status === "error"
+                                  ? "error"
+                                  : "complete"
+                            }
+                            showActions={t.status === "complete"}
+                            sources={
+                              t.status === "complete" && t.views.length
+                                ? [
+                                    {
+                                      id: "signup",
+                                      title:
+                                        "Signup events · " +
+                                        t.filters.range.from +
+                                        " to " +
+                                        t.filters.range.to,
+                                      domain: "Synthetic dataset",
+                                    },
+                                  ]
+                                : undefined
+                            }
+                          >
+                            {t.error ||
+                              t.insight ||
+                              (t.status === "running"
+                                ? "Analyzing signup data…"
+                                : "Response stopped.")}
+                          </StreamingResponse>
                         )}
+                        {t.program && <Renderer library={library} response={t.program} />}
                         {t.status === "complete" && t.views.length > 0 && (
                           <Button
                             className="self-start"
@@ -257,11 +339,14 @@ function App() {
                             size="sm"
                             onClick={() => openTurn(t)}
                           >
-                            Open as dashboard
+                            {t.board ? "View updated dashboard" : "Open as dashboard"}
                             <ArrowUpRight size={14} />
                           </Button>
                         )}
-                        {t.status === "error" && (
+                        {t.status === "complete" && t.id === turns.at(-1)?.id && (
+                          <PromptOptions onAsk={ask} previous={t.views} disabled={busy} />
+                        )}
+                        {(t.status === "error" || t.status === "stopped") && (
                           <Button className="self-start" size="sm" onClick={() => ask(t.question)}>
                             Retry
                           </Button>

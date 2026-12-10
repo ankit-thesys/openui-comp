@@ -200,7 +200,12 @@ export type View = (typeof views)[number];
 function call(name: string, ...args: unknown[]) {
   return name + "(" + args.map((a) => JSON.stringify(a)).join(", ") + ")";
 }
-export function program(views: View[], filters: AnalyticsFilters, expanded = false) {
+export function program(
+  views: View[],
+  filters: AnalyticsFilters,
+  expanded = false,
+  boardTitle = "Acquisition overview",
+) {
   const r = report(filters),
     nodes = new Map<string, string>();
   if (expanded) nodes.set("controls", "FilterBar()");
@@ -304,7 +309,7 @@ export function program(views: View[], filters: AnalyticsFilters, expanded = fal
     flow: "Activation flow",
     mix: "Signup mix over time",
   };
-  const title = expanded ? "Acquisition overview" : (titles[views[0]] ?? "Analytics");
+  const title = expanded ? boardTitle : (titles[views[0]] ?? "Analytics");
   return (
     "root = Dashboard(" +
     JSON.stringify(title) +

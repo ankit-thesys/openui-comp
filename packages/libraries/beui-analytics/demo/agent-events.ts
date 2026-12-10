@@ -1,0 +1,21 @@
+import type { AnalyticsFilters } from "../src";
+import type { View } from "./data";
+
+export type Board = { title: string; views: View[]; filters: AnalyticsFilters };
+export type ToolName = "query_signups" | "update_dashboard";
+export type AgentEvent =
+  | { type: "run.started" }
+  | { type: "tool.started"; id: string; name: ToolName }
+  | {
+      type: "tool.result";
+      id: string;
+      name: ToolName;
+      filters: AnalyticsFilters;
+      views: View[];
+      program: string;
+      board?: Board;
+      summary: string;
+    }
+  | { type: "text.delta"; text: string }
+  | { type: "run.completed" }
+  | { type: "run.error"; error: string };

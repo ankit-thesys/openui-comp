@@ -30,7 +30,7 @@ The package exports the registered library and filter provider. The chat entry p
 
 The host owns the query, filters, and numeric results. The reference app aggregates local daily records by inclusive dates and category. The comparison uses the preceding period of equal duration. Opening a past answer restores its filter snapshot. A dashboard filter updates all visible views and supplies context for the next chat turn. Historical answers retain their original values.
 
-The server sends aggregate evidence and up to five prior exchanges to the Anthropic Messages API. Claude selects zero or more views and writes the narrative in one streamed tool response. The host supplies the measured values to OpenUI. Stop aborts the upstream request. A provider failure exposes a retry action.
+The server includes the dashboard scope and up to five completed exchanges in the tool-selection request. Claude chooses a tool before receiving any observations. The query_signups tool reads the selected data and returns an OpenUI program for inline charts. The update_dashboard tool also prepares a named board with a replacement or additional set of views. Both return measured evidence to Claude in a tool_result. Claude then streams its answer as text deltas. The activity panel shows the actual tool name, filters, date range, and totals. A successful run applies the prepared dashboard. Canceled and failed runs keep the previous board. The board survives sidebar navigation and a refresh in the same tab. The host supplies the measured values to OpenUI. Stop aborts the upstream request. A provider failure exposes a retry action.
 
 ## Component gallery and theme
 
@@ -43,7 +43,7 @@ Public beUI source supplies the controls, chart interactions, table, and motion.
 
 ## Demo acceptance
 
-1. Submit a signup conversion question with the beUI composer. Verify the Claude reply, metric, and three funnel stages.
+1. Choose Build a conversion dashboard from the dashboard prompt options. Inspect the tool call and its result, then view the updated board. Submit a signup conversion question with the beUI composer. Verify the Claude reply, metric, and three funnel stages.
 2. Ask which channel drove the decline. Inspect the comparison bars and the underlying channel counts.
 3. Open the dashboard. Confirm the rate is the same as in the answer.
 4. Select Paid search and switch periods. The metric, funnel, bars, and table must agree.

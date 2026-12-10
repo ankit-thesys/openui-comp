@@ -6,7 +6,9 @@
   "exports": {
     ".": "./src/index.tsx",
     "./chat": "./src/chat.ts",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./dashboard": "./src/dashboard.ts",
+    "./prompt-options": "./src/prompt-options.ts"
   },
   "scripts": {
     "dev": "vite --config demo/vite.config.ts",
@@ -44,6 +46,7 @@
     "typescript": "^5.9.0",
     "@anthropic-ai/sdk": "^0.80.0",
     "next-themes": "^0.4.6",
-    "shiki": "^4.2.0"
+    "shiki": "^4.2.0",
+    "@openuidev/server": "0.5.1"
   }
 }
