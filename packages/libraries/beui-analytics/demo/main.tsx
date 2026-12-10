@@ -28,6 +28,9 @@ import { Nav, type Page } from "./Nav";
 import { PromptOptions } from "./PromptOptions";
 import "./screen.css";
 
+import { ConversationHost, conversationLibrary } from "../src/conversation";
+import type { Choice, Experience } from "../src/experience-state";
+import { ComponentSamples } from "./Dictionary";
 type Turn = {
   id: number;
   question: string;
@@ -36,13 +39,17 @@ type Turn = {
   filters: AnalyticsFilters;
   status: "running" | "complete" | "stopped" | "error";
   error?: string;
+  experience?: Experience;
+  choice?: Choice;
+  components?: string[];
+  references?: { name: string; url: string }[];
   activity: AgentActivityItem[];
   phase: string;
   program?: string;
   board?: Board;
 };
 function App() {
-  const [page, setPage] = useState<Page>("Dashboard");
+  const [page, setPage] = useState<Page>("Chat");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [board, setBoard] = useState(loadBoard);
@@ -61,7 +68,8 @@ function App() {
     setDraft("");
     setPage("Chat");
   }
-  async function ask(question: string) {
+  const lastFlow = turns.filter((t) => t.status === "complete" && t.experience).at(-1);
+  async function ask(question: string, choice?: Choice) {
     if (active.current || !question.trim()) return;
     const controller = new AbortController();
     active.current = controller;
@@ -69,7 +77,13 @@ function App() {
     const history = turns
       .filter((t) => t.status === "complete")
       .slice(-5)
-      .map((t) => ({ question: t.question, answer: t.insight, filters: t.filters }));
+      .map((t) => ({
+        question: t.question,
+        answer:
+          t.insight ||
+          (t.experience ? "Activity: " + JSON.stringify(t.experience) : "Choice applied."),
+        filters: t.filters,
+      }));
     setDraft("");
     setPage("Chat");
     setTurns((prev) => [
@@ -77,6 +91,7 @@ function App() {
       {
         id,
         question,
+        choice,
         views: [],
         insight: "",
         status: "running",
@@ -93,6 +108,8 @@ function App() {
         body: JSON.stringify({
           question,
           history,
+          choice,
+          experience: lastFlow?.experience,
           filters,
           board: { title: board.title, views: board.views },
         }),
@@ -124,9 +141,12 @@ function App() {
                 type: "trace",
                 kind: "message",
                 label: "Request received",
-                detail: "Claude is selecting a tool.",
+                detail: "Your message was received.",
               });
-              update(id, { activity: [...activity], phase: "Choosing an analytics tool" });
+              update(id, {
+                activity: [...activity],
+                phase: choice ? "Applying your choice" : "Working on your request",
+              });
               break;
             case "tool.started":
               activity.push({ id: packet.id, type: "tool", action: "run", target: packet.name });
@@ -135,7 +155,9 @@ function App() {
                 phase:
                   packet.name === "update_dashboard"
                     ? "Preparing dashboard"
-                    : "Querying signup events",
+                    : packet.name === "query_signups"
+                      ? "Querying signup events"
+                      : "Opening the requested block",
               });
               break;
             case "tool.result":
@@ -144,7 +166,10 @@ function App() {
                 id: packet.id + "-result",
                 type: "trace",
                 kind: "read",
-                label: "Signup query result",
+                label:
+                  packet.experience || packet.components || packet.references
+                    ? "Activity result"
+                    : "Signup query result",
                 detail: packet.summary,
               });
               if (pendingBoard)
@@ -160,6 +185,9 @@ function App() {
                 views: packet.views,
                 filters: packet.filters,
                 program: packet.program,
+                experience: packet.experience,
+                components: packet.components,
+                references: packet.references,
                 phase: "Waiting for Claude’s answer",
               });
               break;
@@ -220,7 +248,7 @@ function App() {
         {page === "Components" ? (
           <div className="demo-scroll">
             <div className="demo-page">
-              <Gallery />
+              <Gallery onAsk={ask} />
             </div>
           </div>
         ) : page === "Dashboard" ? (
@@ -254,9 +282,9 @@ function App() {
               <div className="flex flex-1 flex-col items-start justify-center gap-4 overflow-auto p-6">
                 <Bot className="size-7" />
                 <div>
-                  <h1 className="text-2xl font-semibold">Ask about acquisition</h1>
+                  <h1 className="text-2xl font-semibold">What would you like to try?</h1>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Explore visits, signups, and activation with Claude.
+                    Pick a seat, find something to read, play a round, or explore your data.
                   </p>
                 </div>
                 <PromptOptions onAsk={ask} />
@@ -295,8 +323,7 @@ function App() {
                                   ? "Dashboard updated · View activity"
                                   : "View agent activity"
                           }
-                          defaultOpen
-                          collapseOnComplete={false}
+                          collapseOnComplete
                         />
                         {(t.insight || t.error || t.status === "stopped") && (
                           <StreamingResponse
@@ -331,6 +358,42 @@ function App() {
                                 : "Response stopped.")}
                           </StreamingResponse>
                         )}
+                        {(t.experience || t.components) && (
+                          <ConversationHost
+                            value={{
+                              onChoice:
+                                !busy && lastFlow?.id === t.id ? (a, q) => ask(q, a) : undefined,
+                              renderExamples: (names) => <ComponentSamples slugs={names} />,
+                            }}
+                          >
+                            <Renderer
+                              library={conversationLibrary}
+                              response={
+                                "root = Conversation([block])\nblock = " +
+                                (t.experience
+                                  ? "Activity(" + JSON.stringify(t.experience) + ")"
+                                  : "ComponentExamples(" + JSON.stringify(t.components) + ")")
+                              }
+                            />
+                          </ConversationHost>
+                        )}
+                        {t.references && (
+                          <ul className="space-y-1">
+                            {t.references.map((r) => (
+                              <li key={r.url}>
+                                <a
+                                  className="underline underline-offset-4"
+                                  href={r.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  {r.name}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
                         {t.program && <Renderer library={library} response={t.program} />}
                         {t.status === "complete" && t.views.length > 0 && (
                           <Button
@@ -343,11 +406,17 @@ function App() {
                             <ArrowUpRight size={14} />
                           </Button>
                         )}
-                        {t.status === "complete" && t.id === turns.at(-1)?.id && (
-                          <PromptOptions onAsk={ask} previous={t.views} disabled={busy} />
-                        )}
+                        {t.status === "complete" &&
+                          t.views.length > 0 &&
+                          t.id === turns.at(-1)?.id && (
+                            <PromptOptions onAsk={ask} previous={t.views} disabled={busy} />
+                          )}
                         {(t.status === "error" || t.status === "stopped") && (
-                          <Button className="self-start" size="sm" onClick={() => ask(t.question)}>
+                          <Button
+                            className="self-start"
+                            size="sm"
+                            onClick={() => ask(t.question, t.choice)}
+                          >
                             Retry
                           </Button>
                         )}
@@ -361,14 +430,14 @@ function App() {
               <PromptInput
                 value={draft}
                 onValueChange={setDraft}
-                onSubmit={ask}
+                onSubmit={(q) => ask(q)}
                 loading={busy}
                 onStop={() => active.current?.abort()}
-                placeholder="Ask about your signup data…"
+                placeholder="Message Claude…"
                 maxLength={1200}
               />
               <p className="mt-2 text-center text-xs text-muted-foreground">
-                Anthropic · synthetic signup data
+                Claude · local demo workspace
               </p>
             </div>
           </div>

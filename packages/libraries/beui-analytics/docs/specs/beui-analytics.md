@@ -34,7 +34,7 @@ The server includes the dashboard scope and up to five completed exchanges in th
 
 ## Component gallery and theme
 
-The sidebar opens the dashboard, chat, and a gallery with 31 working examples across charts, agent UI, controls, and blocks. The gallery uses upstream example data independently of the analytics filters. Dashboard and chat share the same filtered signup dataset. The theme follows the system by default and supports explicit light and dark selection. Source typography, colors, radii, component styles, and motion come from beUI Current.
+The sidebar opens the dashboard, chat, and a gallery with 206 working previews covering the upstream registry. The gallery uses upstream example data independently of the analytics filters. Dashboard and chat share the same filtered signup dataset. The theme follows the system by default and supports explicit light and dark selection. Source typography, colors, radii, component styles, and motion come from beUI Current.
 
 
 ## Visual and accessibility behavior

@@ -1,13 +1,26 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { randomInt } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod/v4";
-import { promptOptions } from "../src/prompt-options";
+import {
+  actionSchema,
+  advance,
+  experienceSchema,
+  flights,
+  issues,
+  itinerary,
+  type Experience,
+} from "../src/experience-state";
+import { findComponents, uses } from "./component-guide";
+import { collections, selectExamples } from "./component-names";
 import { channels, program, views } from "./data";
 
 import type { AgentEvent, ToolName } from "./agent-events";
 import { category, range, runSignupQuery, scope } from "./dashboard";
 const chartViews = z.array(z.enum(views)).max(views.length);
 const input = z.object({
+  experience: experienceSchema.optional(),
+  choice: actionSchema.optional(),
   history: z
     .array(
       z.object({
@@ -31,19 +44,8 @@ const editArgs = queryArgs.extend({
   mode: z.enum(["replace", "add"]),
   title: z.string().trim().min(1).max(100),
 });
-const analystInstructions = `You help a product team understand its signup journey. Use the appropriate tool to retrieve evidence for the latest question. For an explicit request to build, change, or add to the dashboard, call update_dashboard. For an analytical question, call query_signups. After its result, answer in plain text based on that result alone.
-
-Answer like an analyst in a conversation. Lead with the finding, then give the number or comparison that earns it. Usually one to three sentences are enough. For a simple count, give the count and only enough scope to identify it. Write dates naturally, such as Dec 1–8, 2026. Describe changes that round to signed zero as flat. Give more detail when asked. Use plain text. Let the chart carry its labels and rows. Skip greetings, chart narration, and routine caveats.
-
-Read the question precisely:
-- A drop between funnel stages is loss within one period. A decline versus the previous period is a change over time. For “where do we lose people?” identify the stage, the loss, and its denominator. For “which channel fell most?” compare the supplied channel changes and report the difference in percentage points. The lowest current rate alone cannot establish the largest decline.
-- Distinguish signup share (a channel’s signups divided by all selected signups) from signup rate (signups divided by visits for that channel). Name the denominator when the distinction matters.
-- Use prior turns to resolve “that”, “which one?”, or “show both”. Use the current observations for all figures. If the user requests another period or channel, use it only when the observations support it. Pass requested dates or channel to the tool. For follow-ups, inherit the relevant scope. The dashboard changes only through update_dashboard.
-- If the selection has no observations, say so and suggest adjusting the date or channel. A missing comparison is unavailable. Zero and unavailable have different meanings. For causal questions, explain what the observed pattern supports and which evidence is missing. For an unsupported measure, briefly name the missing input and stop. Do not append a recap of unrelated metrics.
-
-Choose the smallest set of views that answers the question. A single-number answer or a request for text alone can use an empty list. Honor explicit chart requests when the view represents the requested measure. If it would show a different measure, explain that and offer the supported view. For a multi-part request, order the views to match the question. The channel bar chart already includes the counts table.
-Examples of intent: “Where do visitors drop out?” selects funnel. “Did that vary day by day?” selects trend when “that” is signup rate. “Show signup mix and visit volume” selects share then volume. “How did the signup mix shift day by day?” selects mix. For this view, quote the precomputed share in facts.dailySignupMix for the exact date and channel. Each date supplies its own totalSignups. Focus on the largest shifts and let the chart show the rest. “How much revenue?” uses no view because the dataset contains no revenue.`;
-
+const instructions =
+  "Talk with the person using this demo. When a choice is easier to make on screen, bring up the right block and let them choose. Carry their selections into the next turn. Use the signup tools for measured analytics. Flights, passes, magazine issues and games are local examples. Describe what actually happened and leave room for the next move.";
 const viewHelp =
   "funnel: conversion KPI and funnel; channels: channel signup rates and table; details: counts table; trend: daily conversion rate; mix: daily signup shares; share: period signup share donut; volume: traffic treemap; flow: activation Sankey. Use [] for prose only.";
 const properties = {
@@ -61,6 +63,45 @@ const properties = {
   },
 };
 const tools: Anthropic.Tool[] = [
+  {
+    name: "find_components",
+    description:
+      "Look up beUI components or discover blocks for a use case. Search all upstream entries by a short keyword, such as reading, game, rating or calendar. Use show_components if the person asks to play with an installed preview.",
+    input_schema: {
+      type: "object",
+      properties: { query: { type: "string" } },
+      required: ["query"],
+    },
+  },
+
+  {
+    name: "open_experience",
+    description:
+      "Start an interactive activity: pick a demo flight and seat, browse and rate magazine issues, or play five rounds of higher or lower. Use for a request to do the activity.",
+    input_schema: {
+      type: "object",
+      properties: { activity: { type: "string", enum: ["flight", "reading", "game"] } },
+      required: ["activity"],
+    },
+  },
+  {
+    name: "continue_experience",
+    description:
+      "Apply an explicit choice to the current activity. For save/confirm, wait for the person to ask. Use only choices valid at the current step.",
+    input_schema: z.toJSONSchema(z.object({ choice: actionSchema })) as Anthropic.Tool.InputSchema,
+  },
+  {
+    name: "show_components",
+    description:
+      "Show working previews inline. Pass component names, such as Bookshelf or Star Rating, or choose a collection to browse. Use all when the person asks for the entire library.",
+    input_schema: {
+      type: "object",
+      properties: {
+        names: { type: "array", items: { type: "string" } },
+        collection: { type: "string", enum: [...collections] },
+      },
+    },
+  },
   {
     name: "query_signups",
     description: "Query the synthetic event dataset for an answer and optional inline views.",
@@ -127,7 +168,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
       reject(400, "Invalid chat request.");
       return;
     }
-    const { filters, history, question, board } = parsed.data;
+    const { filters, history, question, board, experience, choice } = parsed.data;
     const client = new Anthropic({ maxRetries: 0, timeout: 90000 });
     const model = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
     res.writeHead(200, {
@@ -147,88 +188,214 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
     ]);
     messages.push({ role: "user", content: question });
     const system =
-      analystInstructions +
-      "\n" +
-      promptOptions.additionalRules.join("\n") +
-      "\nDataset dates: 2026-10-01 through 2026-12-08. Current dashboard: " +
-      JSON.stringify({ ...board, filters });
-    const plan = client.messages.stream(
-      {
-        model,
-        system,
-        messages,
-        tools,
-        tool_choice: { type: "any", disable_parallel_tool_use: true },
-        max_tokens: 500,
-      },
-      { signal: abort.signal },
-    );
-    plan.on("streamEvent", (event) => {
-      if (event.type === "content_block_start" && event.content_block.type === "tool_use") {
-        const { id, name } = event.content_block;
-        if (name === "query_signups" || name === "update_dashboard")
-          send({ type: "tool.started", id, name });
-      }
-    });
-    const action = await plan.finalMessage();
-    const call = action.content.find((block) => block.type === "tool_use");
-    if (
-      action.stop_reason !== "tool_use" ||
-      !call ||
-      !tools.some((tool) => tool.name === call.name)
-    )
-      throw Error("Invalid tool call");
-    const name = call.name as ToolName;
-    const edit = name === "update_dashboard" ? editArgs.parse(call.input) : undefined;
-    const args = edit ?? queryArgs.parse(call.input);
-    const selection = {
-      range: args.range ?? filters.range,
-      category: args.category ?? filters.category,
-    };
-    const selected = [...new Set(args.views)];
-    const nextBoard = edit
-      ? {
-          title: edit.title,
-          filters: selection,
-          views: edit.mode === "add" ? [...new Set([...board.views, ...selected])] : selected,
+      instructions +
+      "\nCurrent workspace: " +
+      JSON.stringify({
+        dashboard: { ...board, filters },
+        signupDataThrough: "2026-12-08",
+        activity: experience,
+      });
+    let name: ToolName, id: string, argsInput: unknown;
+    let assistantBlocks: Anthropic.ContentBlock[] | undefined;
+    if (choice && experience) {
+      name = "continue_experience";
+      id = "choice-" + crypto.randomUUID();
+      argsInput = { choice };
+      send({ type: "tool.started", id, name });
+    } else {
+      const plan = client.messages.stream(
+        {
+          model,
+          system,
+          messages,
+          tools,
+          tool_choice: { type: "auto", disable_parallel_tool_use: true },
+          max_tokens: 1100,
+        },
+        { signal: abort.signal },
+      );
+      plan.on("text", (text) => send({ type: "text.delta", text }));
+      plan.on("streamEvent", (event) => {
+        if (event.type === "content_block_start" && event.content_block.type === "tool_use") {
+          const { id, name } = event.content_block;
+          if (tools.some((t) => t.name === name))
+            send({ type: "tool.started", id, name: name as ToolName });
         }
-      : undefined;
-    const { facts, evidence } = await runSignupQuery(selection, abort.signal);
-    const summary =
-      facts.visits.toLocaleString("en-US") +
-      " visits · " +
-      facts.signups.toLocaleString("en-US") +
-      " signups · " +
-      selection.category +
-      " · " +
-      selection.range.from +
-      " to " +
-      selection.range.to;
-    send({
-      type: "tool.result",
-      id: call.id,
-      name,
-      views: selected,
-      filters: selection,
-      summary,
-      program: selected.length ? program(selected, selection) : "",
-      board: nextBoard,
-    });
+      });
+      const action = await plan.finalMessage();
+      if (action.stop_reason === "end_turn") {
+        send({ type: "run.completed" });
+        return;
+      }
+      const call = action.content.find((b) => b.type === "tool_use");
+      if (action.stop_reason !== "tool_use" || !call || !tools.some((t) => t.name === call.name))
+        throw Error("Incomplete tool call");
+      id = call.id;
+      name = call.name as ToolName;
+      argsInput = call.input;
+      assistantBlocks = action.content;
+      if (action.content.some((b) => b.type === "text" && b.text.trim()))
+        send({ type: "text.delta", text: "\n\n" });
+    }
+    let evidenceForReply: unknown;
+    if (name === "open_experience" || name === "continue_experience") {
+      const draw = () => randomInt(1, 14);
+      let next: Experience;
+      if (name === "open_experience") {
+        const { activity } = z
+          .object({ activity: z.enum(["flight", "reading", "game"]) })
+          .parse(argsInput);
+        next =
+          activity === "flight"
+            ? { step: "flights" }
+            : activity === "reading"
+              ? { step: "shelf" }
+              : { step: "game", cards: [draw()], score: 0, last: "" };
+      } else {
+        if (!experience) throw Error("Open an activity first.");
+        const { choice } = z.object({ choice: actionSchema }).parse(argsInput);
+        try {
+          next = advance(experience, choice, draw);
+        } catch {
+          send({
+            type: "run.error",
+            error: "That choice is unavailable. Pick an available option in the latest card.",
+          });
+          return;
+        }
+      }
+      const summary = {
+        flights: "Found two sample flights from Bengaluru to Goa",
+        cabin: "Loaded the cabin for the selected departure",
+        review: "Calculated the seat fee and trip total",
+        pass: "Saved the demo pass in this conversation",
+        shelf: "Opened three magazine issues",
+        issue: "Opened the selected excerpt",
+        rated: "Added the rating to this conversation",
+        game: "Dealt the next card",
+      }[next.step];
+      send({
+        type: "tool.result",
+        id,
+        name,
+        experience: next,
+        summary,
+        filters,
+        views: [],
+        program: "",
+      });
+      evidenceForReply = {
+        summary,
+        state: next,
+        details:
+          next.step === "review" || next.step === "pass"
+            ? itinerary(next)
+            : next.step === "flights"
+              ? flights
+              : next.step === "shelf"
+                ? issues.map((i) => i.title)
+                : "issue" in next
+                  ? issues.find((i) => i.id === next.issue)
+                  : undefined,
+      };
+    } else if (name === "find_components") {
+      const { query } = z.object({ query: z.string().max(160) }).parse(argsInput);
+      const matches = findComponents(query);
+      const results = matches.slice(0, 6).map((e) => ({
+        name: e.title,
+        slug: e.slug,
+        description: e.description,
+        use: uses[e.slug],
+        url: e.url,
+      }));
+      send({
+        type: "tool.result",
+        id,
+        name,
+        summary: matches.length + " dictionary matches",
+        references: results,
+        filters,
+        views: [],
+        program: "",
+      });
+      evidenceForReply = { matches: results, total: matches.length };
+    } else if (name === "show_components") {
+      const { names, collection } = z
+        .object({
+          names: z.array(z.string().max(100)).max(206).default([]),
+          collection: z.enum(collections).optional(),
+        })
+        .parse(argsInput);
+      const components = selectExamples(names, collection);
+      send({
+        type: "tool.result",
+        id,
+        name,
+        components,
+        summary:
+          components.length > 4
+            ? components.length + " interactive previews"
+            : components.join(", ") || "No matching preview",
+        filters,
+        views: [],
+        program: "",
+      });
+      evidenceForReply = {
+        shown: components.length,
+        interactiveExamples: components.slice(0, 8),
+        collection,
+      };
+    } else {
+      const edit = name === "update_dashboard" ? editArgs.parse(argsInput) : undefined;
+      const args = edit ?? queryArgs.parse(argsInput);
+      const selection = {
+        range: args.range ?? filters.range,
+        category: args.category ?? filters.category,
+      };
+      const selected = [...new Set(args.views)];
+      const nextBoard = edit
+        ? {
+            title: edit.title,
+            filters: selection,
+            views: edit.mode === "add" ? [...new Set([...board.views, ...selected])] : selected,
+          }
+        : undefined;
+      const { facts, evidence } = await runSignupQuery(selection, abort.signal);
+      const summary =
+        facts.visits.toLocaleString("en-US") +
+        " visits · " +
+        facts.signups.toLocaleString("en-US") +
+        " signups · " +
+        selection.category +
+        " · " +
+        selection.range.from +
+        " to " +
+        selection.range.to;
+      send({
+        type: "tool.result",
+        id,
+        name,
+        views: selected,
+        filters: selection,
+        summary,
+        program: selected.length ? program(selected, selection) : "",
+        board: nextBoard,
+      });
+      evidenceForReply = { facts, evidence, views: selected, preparedDashboard: nextBoard };
+    }
+    // A button already carries the user's exact choice. Commit the tool result
+    // directly; free-form messages go back to Claude with the current state.
+    if (choice && experience) {
+      send({ type: "run.completed" });
+      return;
+    }
+    if (!assistantBlocks) throw Error("Missing tool call.");
     messages.push(
-      { role: "assistant", content: action.content },
+      { role: "assistant", content: assistantBlocks },
       {
         role: "user",
         content: [
-          {
-            type: "tool_result",
-            tool_use_id: call.id,
-            content: JSON.stringify({
-              facts,
-              evidence,
-              views: selected,
-              preparedDashboard: nextBoard,
-            }),
-          },
+          { type: "tool_result", tool_use_id: id, content: JSON.stringify(evidenceForReply) },
         ],
       },
     );

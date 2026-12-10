@@ -1,0 +1,1642 @@
+[
+  {
+    "title": "Bookshelf",
+    "slug": "bookshelf",
+    "category": "motion",
+    "description": "A shelf of book spines. Click one and it slides out and turns in 3D to show its cover while the others make room. Arrow keys browse, Escape puts it back, and reduced motion swaps the turn for a fade.",
+    "useCase": "Pull a magazine off the shelf to read an excerpt.",
+    "url": "https://beui.dev/components/motion/bookshelf"
+  },
+  {
+    "title": "Dropdown Menu",
+    "slug": "dropdown-menu",
+    "category": "motion",
+    "description": "Composable dropdown menu that opens from its trigger, with a gliding highlight, submenus that stay open on a diagonal path, checkbox and radio items, shortcuts and full keyboard support.",
+    "useCase": "Offer rename, duplicate and archive on a project.",
+    "url": "https://beui.dev/components/motion/dropdown-menu"
+  },
+  {
+    "title": "Before After Slider",
+    "slug": "before-after-slider",
+    "category": "motion",
+    "description": "Compare two images with a draggable divider. Drag or click anywhere on the frame, use the arrow keys, and keep vertical page scroll on touch.",
+    "useCase": "Compare a photo before and after an edit.",
+    "url": "https://beui.dev/components/motion/before-after-slider"
+  },
+  {
+    "title": "Timeline",
+    "slug": "timeline",
+    "category": "motion",
+    "description": "A draggable timeline of dated events around a focused card.",
+    "useCase": "Review the stops on a trip in order.",
+    "url": "https://beui.dev/components/motion/timeline"
+  },
+  {
+    "title": "Animated Alert",
+    "slug": "alert",
+    "category": "motion",
+    "description": "Composable feedback with smooth transitions.",
+    "useCase": "Flag a fare change before confirming a seat.",
+    "url": "https://beui.dev/components/motion/alert"
+  },
+  {
+    "title": "Animated Collapsible",
+    "slug": "collapsible",
+    "category": "motion",
+    "description": "Expandable content with a smooth reveal.",
+    "useCase": "Hide the assumptions under a forecast until requested.",
+    "url": "https://beui.dev/components/motion/collapsible"
+  },
+  {
+    "title": "Aspect Ratio",
+    "slug": "aspect-ratio",
+    "category": "motion",
+    "description": "Responsive media with smooth aspect ratio transitions.",
+    "useCase": "Keep uploaded covers aligned across magazine issues.",
+    "url": "https://beui.dev/components/motion/aspect-ratio"
+  },
+  {
+    "title": "Arc Picker",
+    "slug": "arc-picker",
+    "category": "motion",
+    "description": "Radial text picker with top, bottom, left or right curves, smooth wheel movement and live selection on each scroll step. One persistent bracket frame grows and squeezes around each label. Supports drag momentum, keyboard input, disabled choices, controlled or uncontrolled values, forms and reduced motion.",
+    "useCase": "Pick a direction for a light in a scene editor.",
+    "url": "https://beui.dev/components/motion/arc-picker"
+  },
+  {
+    "title": "Sortable List",
+    "slug": "sortable-stack",
+    "category": "motion",
+    "description": "Composable sortable list with group, item, drag handle, content and undo parts, plus a shared state hook. Spring layout, keyboard reordering, accessible position announcements, and controlled or uncontrolled items.",
+    "useCase": "Prioritize interview topics by moving cards.",
+    "url": "https://beui.dev/components/motion/sortable-stack"
+  },
+  {
+    "title": "Image Viewer",
+    "slug": "image-viewer",
+    "category": "motion",
+    "description": "A composable React image viewer for galleries and attachment previews, with animated lightbox variants, custom thumbnails and controls, swipe and keyboard navigation, zoom and pan, accessible focus management, and controlled or uncontrolled selection.",
+    "useCase": "Inspect the detail of a scanned magazine cover.",
+    "url": "https://beui.dev/components/motion/image-viewer"
+  },
+  {
+    "title": "Date Range Picker",
+    "slug": "date-range-picker",
+    "category": "motion",
+    "description": "Composable date range picker with opt-in single-date selection, root, trigger, popover content, calendar, header, grid, summary, footer, clear and preset parts, plus a shared state hook. Compact inline and dropdown compositions, direct month and year selection, and full keyboard navigation.",
+    "useCase": "Choose a departure date or compare two analytics periods.",
+    "url": "https://beui.dev/components/motion/date-range-picker"
+  },
+  {
+    "title": "Card",
+    "slug": "card",
+    "category": "motion",
+    "description": "Composable card with header, title, description, action, content and footer parts. Outlined or muted surfaces, standard or compact spacing, and an opt-in selectable state with press feedback that composes with Checkbox, Radio and Button.",
+    "useCase": "Group the fare, flight time and seat choices for one trip.",
+    "url": "https://beui.dev/components/motion/card"
+  },
+  {
+    "title": "Color Picker",
+    "slug": "color-picker",
+    "category": "motion",
+    "description": "Composable color picker whose trigger chip morphs into the saturation and brightness area. A loupe lifts off each thumb while you drag. Includes hue and opacity sliders, hex, RGB and HSL fields, an eye dropper, presets, full keyboard control, and a controlled or uncontrolled value.",
+    "useCase": "Sample a color for a publication cover.",
+    "url": "https://beui.dev/components/motion/color-picker"
+  },
+  {
+    "title": "Animated Color Selector",
+    "slug": "color-selector",
+    "category": "motion",
+    "description": "Composable color swatches with a spring-gliding selection ring, press feedback, native radio keyboard navigation, and controlled or uncontrolled state.",
+    "useCase": "Choose an accent from a publication’s approved palette.",
+    "url": "https://beui.dev/components/motion/color-selector"
+  },
+  {
+    "title": "Animated Pagination",
+    "slug": "pagination",
+    "category": "motion",
+    "description": "Page navigation with a gliding current-page pill, page numbers that slide as the window moves, and ellipses that jump several pages.",
+    "useCase": "Page through the issues of a magazine.",
+    "url": "https://beui.dev/components/motion/pagination"
+  },
+  {
+    "title": "Animated Avatar Group",
+    "slug": "avatar-group",
+    "category": "motion",
+    "description": "Overlapping avatars that fan apart on hover, lift with a name tooltip, and expand from a +N count to show everyone.",
+    "useCase": "Show who collaborated on a reading list.",
+    "url": "https://beui.dev/components/motion/avatar-group"
+  },
+  {
+    "title": "Animated Breadcrumb",
+    "slug": "breadcrumb",
+    "category": "motion",
+    "description": "Composable breadcrumb navigation with soft path transitions, a hoverable overflow dropdown for long trails, custom separators, and router-link support.",
+    "useCase": "Return from one article to its issue or collection.",
+    "url": "https://beui.dev/components/motion/breadcrumb"
+  },
+  {
+    "title": "Tilt Card",
+    "slug": "tilt-card",
+    "category": "motion",
+    "description": "3D perspective tilt on hover with cursor-tracked glare.",
+    "useCase": "Give a collectible pass a physical feel on inspection.",
+    "url": "https://beui.dev/components/motion/tilt-card"
+  },
+  {
+    "title": "Button",
+    "slug": "button",
+    "category": "motion",
+    "description": "Spring-pressed Button plus StatefulButton, MagneticButton, and MetallicButton variants.",
+    "useCase": "Submit a seat choice for review.",
+    "url": "https://beui.dev/components/motion/button"
+  },
+  {
+    "title": "Animated CTA Buttons",
+    "slug": "expanding-arrow-button",
+    "category": "motion",
+    "description": "Expressive call-to-action buttons with expanding, hold, and slide interactions.",
+    "useCase": "Invite a reader to continue to the next chapter.",
+    "url": "https://beui.dev/components/motion/expanding-arrow-button"
+  },
+  {
+    "title": "Expandable Control",
+    "slug": "expandable-control",
+    "category": "motion",
+    "description": "Click-to-expand button and chip controls that reveal a label or trailing action through spring layout continuity.",
+    "useCase": "Reveal advanced controls for a chart.",
+    "url": "https://beui.dev/components/motion/expandable-control"
+  },
+  {
+    "title": "Adaptive Stepper",
+    "slug": "adaptive-stepper",
+    "category": "motion",
+    "description": "Composable numeric stepper whose fixed footprint adapts at its minimum and maximum while the value rolls between steps.",
+    "useCase": "Adjust the number of guests on an itinerary.",
+    "url": "https://beui.dev/components/motion/adaptive-stepper"
+  },
+  {
+    "title": "Marquee",
+    "slug": "marquee",
+    "category": "motion",
+    "description": "Infinite horizontal or vertical scroll with pause-on-hover.",
+    "useCase": "Scroll a short lineup of upcoming events.",
+    "url": "https://beui.dev/components/motion/marquee"
+  },
+  {
+    "title": "Tabs",
+    "slug": "tabs",
+    "category": "motion",
+    "description": "Pill, segment or underline tabs with a spring layoutId indicator and optional icons.",
+    "useCase": "Switch between a preview, usage example and source.",
+    "url": "https://beui.dev/components/motion/tabs"
+  },
+  {
+    "title": "Switch",
+    "slug": "switch",
+    "category": "motion",
+    "description": "Toggle with a spring-driven thumb and press feedback.",
+    "useCase": "Enable sound for the next round of a game.",
+    "url": "https://beui.dev/components/motion/switch"
+  },
+  {
+    "title": "Input",
+    "slug": "input",
+    "category": "motion",
+    "description": "Text input with label, left/right icons, optional stable error row, error shake and success check draw.",
+    "useCase": "Enter a name for a saved collection.",
+    "url": "https://beui.dev/components/motion/input"
+  },
+  {
+    "title": "Select",
+    "slug": "select",
+    "category": "motion",
+    "description": "Composable select primitives whose panel unfolds out of the trigger on one spring and pulls away into its own pill, plus a Morph variant where the trigger grows into the panel via shared layout.",
+    "useCase": "Pick an acquisition channel for the dashboard.",
+    "url": "https://beui.dev/components/motion/select"
+  },
+  {
+    "title": "Combobox",
+    "slug": "combobox",
+    "category": "motion",
+    "description": "Searchable combobox with a morphing portal, grouped filtering, keyboard navigation, and controlled or uncontrolled state.",
+    "useCase": "Search for an airport among many destinations.",
+    "url": "https://beui.dev/components/motion/combobox"
+  },
+  {
+    "title": "Multi Select",
+    "slug": "multi-select",
+    "category": "motion",
+    "description": "Composable multi-select primitives with searchable options, removable animated tokens, and a morphing collision-aware panel.",
+    "useCase": "Compare several channels on one chart.",
+    "url": "https://beui.dev/components/motion/multi-select"
+  },
+  {
+    "title": "Checkbox",
+    "slug": "checkbox",
+    "category": "motion",
+    "description": "Form choice control with a draw-on checkmark, spring press feedback and indeterminate state support.",
+    "useCase": "Select the issues to include in a reading pack.",
+    "url": "https://beui.dev/components/motion/checkbox"
+  },
+  {
+    "title": "Radio Group",
+    "slug": "radio",
+    "category": "motion",
+    "description": "Single-select choice control with a gliding layoutId indicator dot and spring press feedback.",
+    "useCase": "Choose one cabin class for a trip.",
+    "url": "https://beui.dev/components/motion/radio"
+  },
+  {
+    "title": "Bottom Sheet",
+    "slug": "bottom-sheet",
+    "category": "motion",
+    "description": "Vaul-inspired draggable bottom sheet with snap points, inertia and glass surface.",
+    "useCase": "Review seat fees on a narrow phone screen.",
+    "url": "https://beui.dev/components/motion/bottom-sheet"
+  },
+  {
+    "title": "Pull to Refresh",
+    "slug": "pull-to-refresh",
+    "category": "motion",
+    "description": "Native-feeling pull-to-refresh container with drag resistance, threshold feedback and async refresh handling.",
+    "useCase": "Refresh a feed of recently published issues.",
+    "url": "https://beui.dev/components/motion/pull-to-refresh"
+  },
+  {
+    "title": "Shared Layout Background",
+    "slug": "shared-layout-bg",
+    "category": "motion",
+    "description": "A pill that glides between hovered items via motion's shared layout, with blur enter/exit.",
+    "useCase": "Move the active highlight between gallery filters.",
+    "url": "https://beui.dev/components/motion/shared-layout-bg"
+  },
+  {
+    "title": "Bounce Sidebar",
+    "slug": "bounce-sidebar",
+    "category": "motion",
+    "description": "A vertical sidebar whose active dot jumps between destinations on a curved, spring-loaded path.",
+    "useCase": "Switch sections in a compact reading workspace.",
+    "url": "https://beui.dev/components/motion/bounce-sidebar"
+  },
+  {
+    "title": "Animated Sidebar",
+    "slug": "animated-sidebar",
+    "category": "motion",
+    "description": "A composable application sidebar with morphing nested navigation that folds into an animated icon rail on desktop and becomes a focus-managed sheet on mobile.",
+    "useCase": "Move between the dashboard, chat and component dictionary.",
+    "url": "https://beui.dev/components/motion/animated-sidebar"
+  },
+  {
+    "title": "File Tree",
+    "slug": "file-tree",
+    "category": "motion",
+    "description": "Composable file and folder primitives with springing branches, a gliding selection, and complete keyboard navigation.",
+    "useCase": "Browse the files that make up a component.",
+    "url": "https://beui.dev/components/motion/file-tree"
+  },
+  {
+    "title": "Preview Rail",
+    "slug": "preview-rail",
+    "category": "motion",
+    "description": "Codex app-inspired navigation rail with compact ticks that form a hover pyramid and reveal a floating destination preview.",
+    "useCase": "Scrub through issue covers before opening one.",
+    "url": "https://beui.dev/components/motion/preview-rail"
+  },
+  {
+    "title": "Dock",
+    "slug": "dock",
+    "category": "motion",
+    "description": "macOS-style dock with grouped actions and a gliding active pill.",
+    "useCase": "Keep frequently used editing tools close at hand.",
+    "url": "https://beui.dev/components/motion/dock"
+  },
+  {
+    "title": "Tooltip",
+    "slug": "tooltip",
+    "category": "motion",
+    "description": "Composable hover, focus and tap tooltip with a subtle scale and fade, collision-aware side and alignment, an optional arrow, a pointer corridor onto hoverable content, one label at a time, keyboard-only focus reveal and optional cursor tracking.",
+    "useCase": "Explain why a seat is unavailable.",
+    "url": "https://beui.dev/components/motion/tooltip"
+  },
+  {
+    "title": "Animated Context Menu",
+    "slug": "context-menu",
+    "category": "motion",
+    "description": "Composable context-menu primitives with a pointer-origin clip morph, a gliding active row, checkbox and radio choices, keyboard navigation, typeahead, and long-press support.",
+    "useCase": "Offer actions on an issue without leaving the shelf.",
+    "url": "https://beui.dev/components/motion/context-menu"
+  },
+  {
+    "title": "Popover",
+    "slug": "popover",
+    "category": "motion",
+    "description": "Gooey popover whose panel oozes out of the trigger through an SVG goo filter with a liquid neck that stretches and pinches, then crisp content fades in on top. The Morph variant reveals its full-size panel from the corner nearest the trigger on one synchronized spring clip. Click or hover trigger, controlled or uncontrolled.",
+    "useCase": "Inspect a chart metric’s definition in place.",
+    "url": "https://beui.dev/components/motion/popover"
+  },
+  {
+    "title": "Morphing Modal",
+    "slug": "morphing-modal",
+    "category": "motion",
+    "description": "Family-app-style modal. A single panel that morphs its height as you navigate between inner views, with blur cross-fade on content.",
+    "useCase": "Expand a compact action into a confirmation form.",
+    "url": "https://beui.dev/components/motion/morphing-modal"
+  },
+  {
+    "title": "Center Morph Modal",
+    "slug": "center-morph-modal",
+    "category": "motion",
+    "description": "A composable modal whose full-size surface unfolds from its exact center toward every edge, then folds back the same way with an inset close control.",
+    "useCase": "Inspect one record while keeping the list behind it.",
+    "url": "https://beui.dev/components/motion/center-morph-modal"
+  },
+  {
+    "title": "Text Animation",
+    "slug": "text-animation",
+    "category": "motion",
+    "description": "Animated text primitives for spring reveals, chromatic sweeps, shimmer loading states, letter-cascade swaps and character scrambles.",
+    "useCase": "Animate the title when the next issue opens.",
+    "url": "https://beui.dev/components/motion/text-animation"
+  },
+  {
+    "title": "Number Animation",
+    "slug": "number",
+    "category": "motion",
+    "description": "Animated number primitives for count-up values, rolling tickers, and fixed-slot digit swaps.",
+    "useCase": "Count up to the final score at the end of a round.",
+    "url": "https://beui.dev/components/motion/number"
+  },
+  {
+    "title": "Animated Badge",
+    "slug": "animated-badge",
+    "category": "motion",
+    "description": "Status badge with animated state icons, pulse feedback and compact size variants.",
+    "useCase": "Show a pass changing from draft to saved.",
+    "url": "https://beui.dev/components/motion/animated-badge"
+  },
+  {
+    "title": "Action Swap",
+    "slug": "action-swap",
+    "category": "motion",
+    "description": "CTA button and slot primitives for swapping text and icons with blur motion.",
+    "useCase": "Turn a copy action into a visible confirmation.",
+    "url": "https://beui.dev/components/motion/action-swap"
+  },
+  {
+    "title": "Animated Toast Stack",
+    "slug": "animated-toast-stack",
+    "category": "motion",
+    "description": "Toasts in one morphing island: a pill that springs into a card, opens into a list on hover, and swipes away.",
+    "useCase": "Collect several completed import notices.",
+    "url": "https://beui.dev/components/motion/animated-toast-stack"
+  },
+  {
+    "title": "Theme Toggle",
+    "slug": "theme-toggle",
+    "category": "motion",
+    "description": "Theme toggle button that repaints the whole page through the View Transition API: a rectangle or circle clip-path reveal, or slats that open across the screen like a shutter.",
+    "useCase": "Switch the reading workspace between light and dark.",
+    "url": "https://beui.dev/components/motion/theme-toggle"
+  },
+  {
+    "title": "Wave Reveal",
+    "slug": "wave-reveal",
+    "category": "motion",
+    "description": "Carries one screen into the next with a colourful wave: the card pulls toward the pressed button, a wave leaves from it and bends the screen as it passes, and its colour lingers on the edges. Vertical, horizontal or center.",
+    "useCase": "Reveal an issue title as its cover opens.",
+    "url": "https://beui.dev/components/motion/wave-reveal"
+  },
+  {
+    "title": "QR Code",
+    "slug": "qr-code",
+    "category": "motion",
+    "description": "A rounded-dot QR code on canvas that builds itself piece by piece. Dots and finder eyes fly in on curved paths, pop in behind a spreading ring, drop in behind a bar sweeping down, or rise as smoke and condense into place. Hiding plays the build backwards, and a press mid-build turns it around in place.",
+    "useCase": "Display a scannable sample pass at check-in.",
+    "url": "https://beui.dev/components/motion/qr-code"
+  },
+  {
+    "title": "Bouncy Accordion",
+    "slug": "bouncy-accordion",
+    "category": "motion",
+    "description": "Single-open accordion with weighted spring layout, icon rows and reduced-motion-safe content reveals.",
+    "useCase": "Expand a fare condition without leaving the review.",
+    "url": "https://beui.dev/components/motion/bouncy-accordion"
+  },
+  {
+    "title": "Drawer",
+    "slug": "drawer",
+    "category": "motion",
+    "description": "Side panel that slides in from the left or right with a spring, backdrop blur, body scroll lock and esc-to-close.",
+    "useCase": "Edit dashboard settings beside the charts.",
+    "url": "https://beui.dev/components/motion/drawer"
+  },
+  {
+    "title": "Scroll Animation",
+    "slug": "scroll-animation",
+    "category": "motion",
+    "description": "Scroll-driven motion: a Lenis smooth-scroll provider and a reading-progress indicator that reads from it.",
+    "useCase": "Reveal sections while scrolling through a feature story.",
+    "url": "https://beui.dev/components/motion/scroll-animation"
+  },
+  {
+    "title": "Range Slider",
+    "slug": "range-slider",
+    "category": "motion",
+    "description": "Slider with tick dots and a vertical-bar thumb that bounces as it lands on each step. Drag or keyboard, reduced-motion safe.",
+    "useCase": "Limit a search to a fare range.",
+    "url": "https://beui.dev/components/motion/range-slider"
+  },
+  {
+    "title": "Wheel Picker",
+    "slug": "wheel-picker",
+    "category": "motion",
+    "description": "iOS-style picker wheel: a 3D drum on native momentum scroll that snaps to the nearest notch, with wheel, drag and keyboard control. Composes side by side for date and time pickers, reduced-motion safe.",
+    "useCase": "Pick a departure time using a compact wheel.",
+    "url": "https://beui.dev/components/motion/wheel-picker"
+  },
+  {
+    "title": "Table",
+    "slug": "table",
+    "category": "motion",
+    "description": "Virtualized data table that stays smooth at 10k+ rows, with sortable headers, row selection, column resize and reorder, and a sticky header. Minimal, reduced-motion-safe motion.",
+    "useCase": "Compare per-channel signup and activation totals.",
+    "url": "https://beui.dev/components/motion/table"
+  },
+  {
+    "title": "Shader Background",
+    "slug": "shader-background",
+    "category": "motion",
+    "description": "Canvas shader backgrounds (mesh gradient, grain, warp, waves, voronoi, dot orbit and more) with a single typed variant prop. Reduced-motion freezes animated variants.",
+    "useCase": "Set the mood for a game’s welcome screen.",
+    "url": "https://beui.dev/components/motion/shader-background"
+  },
+  {
+    "title": "Cylinder Carousel",
+    "slug": "cylinder-carousel",
+    "category": "motion",
+    "description": "A carousel whose items line the inside of a cylinder, receding into the center and growing toward the edges. Drag, scroll or arrow-key to roll it, with a springy glide and snap. Reduced-motion drops the glide.",
+    "useCase": "Browse alternate cover designs on a rotating shelf.",
+    "url": "https://beui.dev/components/motion/cylinder-carousel"
+  },
+  {
+    "title": "Loader",
+    "slug": "loader",
+    "category": "motion",
+    "description": "Loading indicator with seventeen variants: spinner, dots, bars, dot-matrix, dither, morph, comet, scramble, metaballs, newton, helix, percent, and five terminal-style ascii spinners. Scales from one size prop, uses currentColor, and reduced-motion swaps every transform for a calm opacity pulse.",
+    "useCase": "Signal that a requested image is still loading.",
+    "url": "https://beui.dev/components/motion/loader"
+  },
+  {
+    "title": "Line Chart",
+    "slug": "line-chart",
+    "category": "charts",
+    "description": "Line and area charts that morph with your data, with a snapping crosshair and value tooltips.",
+    "useCase": "Compare signup rate across days.",
+    "url": "https://beui.dev/charts/line-chart"
+  },
+  {
+    "title": "Bar Chart",
+    "slug": "bar-chart",
+    "category": "charts",
+    "description": "Grouped, stacked and horizontal bars that grow in, rescale and reorder with springs.",
+    "useCase": "Compare acquisition channels for one period.",
+    "url": "https://beui.dev/charts/bar-chart"
+  },
+  {
+    "title": "Sparkline",
+    "slug": "sparkline",
+    "category": "charts",
+    "description": "A compact inline trend for stat cards and tables, with a change badge and optional readout.",
+    "useCase": "Put a small recent trend beside a headline metric.",
+    "url": "https://beui.dev/charts/sparkline"
+  },
+  {
+    "title": "Sankey Chart",
+    "slug": "sankey-chart",
+    "category": "charts",
+    "description": "Weighted flows between stages that draw in and morph with your data.",
+    "useCase": "Follow each channel’s signups into activation outcomes.",
+    "url": "https://beui.dev/charts/sankey-chart"
+  },
+  {
+    "title": "Treemap",
+    "slug": "treemap",
+    "category": "charts",
+    "description": "Proportional tiles that morph with your data, with value and share tooltips.",
+    "useCase": "Show which sections occupy the most of a collection.",
+    "url": "https://beui.dev/charts/treemap"
+  },
+  {
+    "title": "Candlestick Chart",
+    "slug": "candlestick-chart",
+    "category": "charts",
+    "description": "Live OHLC candles with volume, a last-price line, and a crosshair readout.",
+    "useCase": "Explore the open, high, low and close in sample price history.",
+    "url": "https://beui.dev/charts/candlestick-chart"
+  },
+  {
+    "title": "Donut Chart",
+    "slug": "donut-chart",
+    "category": "charts",
+    "description": "Rounded share segments with a linked center readout and legend.",
+    "useCase": "Compare each channel’s share of signups.",
+    "url": "https://beui.dev/charts/donut-chart"
+  },
+  {
+    "title": "Volume Profile",
+    "slug": "volume-profile",
+    "category": "charts",
+    "description": "Animated volume by price, with point of control and value area highlights.",
+    "useCase": "Identify which price bands saw the most sample volume.",
+    "url": "https://beui.dev/charts/volume-profile"
+  },
+  {
+    "title": "Status Bar",
+    "slug": "status-bar",
+    "category": "charts",
+    "description": "Animated status history with rounded bars and period tooltips.",
+    "useCase": "Show the relative counts of passed, pending and failed checks.",
+    "url": "https://beui.dev/charts/status-bar"
+  },
+  {
+    "title": "Composition Chart",
+    "slug": "composition-chart",
+    "category": "charts",
+    "description": "Stacked bar and area shares with period tooltips and a compact interactive legend.",
+    "useCase": "Track how the mix of channels changes each day.",
+    "url": "https://beui.dev/charts/composition-chart"
+  },
+  {
+    "title": "Funnel Chart",
+    "slug": "funnel-chart",
+    "category": "charts",
+    "description": "Vertical and horizontal funnels with curved stages and animated number tooltips.",
+    "useCase": "Locate the largest loss between signup stages.",
+    "url": "https://beui.dev/charts/funnel-chart"
+  },
+  {
+    "title": "Liquidity Heatmap",
+    "slug": "liquidity-heatmap",
+    "category": "charts",
+    "description": "Animated liquidity bands across price and time, with a price trace and depth tooltips.",
+    "useCase": "Inspect where simulated liquidity clusters over time.",
+    "url": "https://beui.dev/charts/liquidity-heatmap"
+  },
+  {
+    "title": "Bump Chart",
+    "slug": "bump-chart",
+    "category": "charts",
+    "description": "Animated rankings with curved paths, interactive rank dots, and tooltips.",
+    "useCase": "See when two channels trade places in a ranking.",
+    "url": "https://beui.dev/charts/bump-chart"
+  },
+  {
+    "title": "Order Book",
+    "slug": "order-book",
+    "category": "charts",
+    "description": "Animated order book with bid and ask depth, spread, and volume balance.",
+    "useCase": "Explore bid and ask depth using sample orders.",
+    "url": "https://beui.dev/charts/order-book"
+  },
+  {
+    "title": "Heat Calendar",
+    "slug": "heat-calendar",
+    "category": "charts",
+    "description": "Composable activity calendar with Grid, Legend, and Tooltip parts, controlled range selection, and UTC calendar dates. Supply weekly intensities to visualize activity and total a selected span.",
+    "useCase": "Spot days missing from a reading streak.",
+    "url": "https://beui.dev/charts/heat-calendar"
+  },
+  {
+    "title": "Returns Calendar",
+    "slug": "returns-calendar",
+    "category": "charts",
+    "description": "Composable monthly returns calendar with Grid and Tooltip parts, controlled month or year selections, and compounded totals. Supply your own years and monthly percentages.",
+    "useCase": "Review a month of daily returns from a sample portfolio.",
+    "url": "https://beui.dev/charts/returns-calendar"
+  },
+  {
+    "title": "Price Target Fan",
+    "slug": "price-target-fan",
+    "category": "charts",
+    "description": "Composable price target chart with Header, Plot, SVG, Axes, History, Targets, Now, Cursor, and Tooltip parts. Supply dated price history and targets; scrub with a pointer or keyboard and customize the active readout.",
+    "useCase": "Compare a range of hypothetical price targets.",
+    "url": "https://beui.dev/charts/price-target-fan"
+  },
+  {
+    "title": "Crash",
+    "slug": "crash",
+    "category": "casino",
+    "description": "A crash game: a paper plane flies the multiplier up a curve, banking with its slope through a speed field that streams faster as it climbs, until the round crashes at a fair random point. Cash out by hand or at an auto target and a parachute pops open at the cash point while the plane flies on, so you see where it would have crashed. On a crash the plane tumbles out of the sky in a burst of paper shreds, milestones pulse the readout, and recent rounds slide into a history strip. Server-decided crash points, optional synthesized sound, reduced-motion safe.",
+    "useCase": "Run a points-only timing round in a game lobby.",
+    "url": "https://beui.dev/casino/crash"
+  },
+  {
+    "title": "Mines",
+    "slug": "mines",
+    "category": "casino",
+    "description": "A mines board: pick tiles to find gems, each one raising the multiplier, and cash out before you hit a mine. Each gem you find is numbered in pick order, an odds ring shows the chance the next pick is safe, and the round's end reveals every tile in a ripple from your last pick before a ticket-stub result card rises with the outcome, stats and a miniature of your run. Distinct synthesized sounds for gems, streaks, mines and cash outs; keyboard playable, reduced-motion safe.",
+    "useCase": "Reveal tiles in a practice round and stop before a mine.",
+    "url": "https://beui.dev/casino/mines"
+  },
+  {
+    "title": "Plinko",
+    "slug": "plinko",
+    "category": "casino",
+    "description": "A Plinko board where balls drop through rows of pegs, bounce left or right off each one and land in a slot. Pegs flash when hit, the slot pulses on landing, several balls can fall at once, and reduced motion lands a ball instantly.",
+    "useCase": "Drop a practice token and observe the distribution of outcomes.",
+    "url": "https://beui.dev/casino/plinko"
+  },
+  {
+    "title": "Slide",
+    "slug": "slide-game",
+    "category": "casino",
+    "description": "A slide game: set a bet and a target, then a reel of colour-coded multiplier cards races past two tabs at the center of the stage, turning in 3D as they pass, slows through the last few and clicks the round's result into place between them. Cards that would beat your target carry a pip, the tabs turn primary on a win and red on a miss, and recent rounds collect in a history strip. Server-decided results, optional tick and win sounds, reduced-motion safe.",
+    "useCase": "Predict where a simulated round ends and compare guesses.",
+    "url": "https://beui.dev/casino/slide-game"
+  },
+  {
+    "title": "Like Button",
+    "slug": "like-button",
+    "category": "micro-interactions",
+    "description": "A heart toggle that pops, throws a ring of sparks and rolls its count up when liked, and drains back quietly when unliked.",
+    "useCase": "Like an issue and update the count on its cover.",
+    "url": "https://beui.dev/micro-interactions/like-button"
+  },
+  {
+    "title": "Bookmark Button",
+    "slug": "bookmark-button",
+    "category": "micro-interactions",
+    "description": "A save toggle that drops a filled ribbon into the bookmark from above, cuts a check into it and morphs the label to Saved.",
+    "useCase": "Save an article to read after the flight.",
+    "url": "https://beui.dev/micro-interactions/bookmark-button"
+  },
+  {
+    "title": "Upvote Button",
+    "slug": "upvote-button",
+    "category": "micro-interactions",
+    "description": "A vote toggle that fills with colour from the bottom as the arrow shoots out the top, a +1 floats away and the count rolls up.",
+    "useCase": "Vote a proposed feature up the backlog.",
+    "url": "https://beui.dev/micro-interactions/upvote-button"
+  },
+  {
+    "title": "Copy Button",
+    "slug": "copy-button",
+    "category": "micro-interactions",
+    "description": "Copies text and confirms it: the pill tints, the icon blurs into a check that draws its stroke, and Copy morphs letter by letter into Copied.",
+    "useCase": "Copy the reference for a saved itinerary.",
+    "url": "https://beui.dev/micro-interactions/copy-button"
+  },
+  {
+    "title": "Text Morph",
+    "slug": "text-morph",
+    "category": "micro-interactions",
+    "description": "Text that morphs between strings: shared letters glide into place while new ones spring up one by one and old ones drop away. For button states.",
+    "useCase": "Change a compact status label as a request advances.",
+    "url": "https://beui.dev/micro-interactions/text-morph"
+  },
+  {
+    "title": "Follow Button",
+    "slug": "follow-button",
+    "category": "micro-interactions",
+    "description": "Follow in three beats: the pill closes into a circle with a spinner, a check draws itself in, then it opens into Following.",
+    "useCase": "Follow a magazine to see its next edition.",
+    "url": "https://beui.dev/micro-interactions/follow-button"
+  },
+  {
+    "title": "Star Rating",
+    "slug": "star-rating",
+    "category": "micro-interactions",
+    "description": "A star rating where a new score waves down the row: stars hop and fill in turn, the chosen one pops with sparks, and lowering it drains back.",
+    "useCase": "Rate the issue you just read and add it to your reading log.",
+    "url": "https://beui.dev/micro-interactions/star-rating"
+  },
+  {
+    "title": "Add to Cart",
+    "slug": "add-to-cart",
+    "category": "micro-interactions",
+    "description": "An add to cart button that morphs into a quantity stepper: the pill resizes, minus and plus open out from the centre, and the count rolls.",
+    "useCase": "Add a print edition to a sample order.",
+    "url": "https://beui.dev/micro-interactions/add-to-cart"
+  },
+  {
+    "title": "Delete Button",
+    "slug": "delete-button",
+    "category": "micro-interactions",
+    "description": "A bin button that opens into a cross and a tick to confirm, then a spinner while it deletes, then a drawn check with Deleted.",
+    "useCase": "Remove a draft issue from a collection.",
+    "url": "https://beui.dev/micro-interactions/delete-button"
+  },
+  {
+    "title": "Download Button",
+    "slug": "download-button",
+    "category": "micro-interactions",
+    "description": "A download where the whole button is the progress bar: colour sweeps across with drifting stripes, the label turns white as the fill passes, then it folds into a round check badge.",
+    "useCase": "Download an itinerary after confirming the seat.",
+    "url": "https://beui.dev/micro-interactions/download-button"
+  },
+  {
+    "title": "Send Button",
+    "slug": "send-button",
+    "category": "micro-interactions",
+    "description": "A send you can watch go: the paper plane winds up and takes off with a contrail, dots bounce while it sends, a check pops in, and the plane loops back.",
+    "useCase": "Send a message once its attachments finish uploading.",
+    "url": "https://beui.dev/micro-interactions/send-button"
+  },
+  {
+    "title": "Refresh Button",
+    "slug": "refresh-button",
+    "category": "micro-interactions",
+    "description": "Arrows that wind back, spin up into a breathing spinner arc, then coast to land upright and hand over to a check as Refresh morphs to Updated.",
+    "useCase": "Refresh the current report in place.",
+    "url": "https://beui.dev/micro-interactions/refresh-button"
+  },
+  {
+    "title": "Message Status",
+    "slug": "message-status",
+    "category": "micro-interactions",
+    "description": "Delivery badges for chat: a progress ring closes into a check badge, a second badge slides out from behind it, and both fill blue when read.",
+    "useCase": "Distinguish sent and delivered messages in a conversation.",
+    "url": "https://beui.dev/micro-interactions/message-status"
+  },
+  {
+    "title": "Notification Bell",
+    "slug": "notification-bell",
+    "category": "micro-interactions",
+    "description": "A bell that swings from its top with ring waves and a lagging clapper; the badge pops from its shoulder, bumps on each new count, and tucks back in when read.",
+    "useCase": "Reveal unread feedback on a draft.",
+    "url": "https://beui.dev/micro-interactions/notification-bell"
+  },
+  {
+    "title": "Reaction Picker",
+    "slug": "reaction-picker",
+    "category": "micro-interactions",
+    "description": "A reaction button whose tray grows out of it in colour; the one you pick arcs onto the button, which catches it with a burst as the count rolls.",
+    "useCase": "React to a game result without writing a message.",
+    "url": "https://beui.dev/micro-interactions/reaction-picker"
+  },
+  {
+    "title": "Share Button",
+    "slug": "share-button",
+    "category": "micro-interactions",
+    "description": "A round share button that fans its actions out on an arc, names each on hover, and turns the chosen one into a check. You decide what each action does.",
+    "useCase": "Share a link to a public issue.",
+    "url": "https://beui.dev/micro-interactions/share-button"
+  },
+  {
+    "title": "Mute Toggle",
+    "slug": "mute-toggle",
+    "category": "micro-interactions",
+    "description": "A speaker that recoils as its waves fold back in and a slash cuts through it, then pumps the waves back out with a ripple on unmute.",
+    "useCase": "Mute sound feedback during a game.",
+    "url": "https://beui.dev/micro-interactions/mute-toggle"
+  },
+  {
+    "title": "Lock Toggle",
+    "slug": "lock-toggle",
+    "category": "micro-interactions",
+    "description": "A padlock whose shackle drops home with a knock as the body fills solid and the key turns, then pops up and swings open on unlock.",
+    "useCase": "Lock a finished dashboard layout.",
+    "url": "https://beui.dev/micro-interactions/lock-toggle"
+  },
+  {
+    "title": "Poll Vote",
+    "slug": "poll-vote",
+    "category": "micro-interactions",
+    "description": "A one-tap poll: your ring fills with a check, your bar leads a wave of bars to their shares, and the percentages and vote total count up.",
+    "useCase": "Poll a reading club about its next issue.",
+    "url": "https://beui.dev/micro-interactions/poll-vote"
+  },
+  {
+    "title": "Status Icon",
+    "slug": "status-icon",
+    "category": "micro-interactions",
+    "description": "One status icon that morphs instead of swapping: a breathing arc spins while syncing, then sweeps on to close the ring, which fills green, amber or red as a white check, exclamation or cross draws in.",
+    "useCase": "Show the outcome of an import.",
+    "url": "https://beui.dev/micro-interactions/status-icon"
+  },
+  {
+    "title": "Confetti",
+    "slug": "confetti",
+    "category": "micro-interactions",
+    "description": "Confetti for success moments, called like a toast: confetti() from any handler throws a burst from a button or a point, on one canvas that exists only while pieces fall.",
+    "useCase": "Celebrate the end of a five-round game.",
+    "url": "https://beui.dev/micro-interactions/confetti"
+  },
+  {
+    "title": "Click Burst",
+    "slug": "click-burst",
+    "category": "micro-interactions",
+    "description": "Wrap any clickable element and each click throws a small burst of stars and dots from the point you click: a moment of delight on a check, a like or a save.",
+    "useCase": "Give a score button immediate visual feedback.",
+    "url": "https://beui.dev/micro-interactions/click-burst"
+  },
+  {
+    "title": "Clap Button",
+    "slug": "clap-button",
+    "category": "micro-interactions",
+    "description": "A clap button with a count: each tap smacks the hands together, fans out a small burst of lines and kicks a springy +N streak bubble while the total rolls up; holding claps at a steady rate, and at the cap the hands shake instead.",
+    "useCase": "Applaud a published story.",
+    "url": "https://beui.dev/micro-interactions/clap-button"
+  },
+  {
+    "title": "Password Reveal",
+    "slug": "password-reveal",
+    "category": "micro-interactions",
+    "description": "A password input whose eye morphs shut with lashes and springs back open, while each masked dot bursts and its letter bounces in left to right, then squashes back into a dot right to left on hide.",
+    "useCase": "Check a typed password before submitting a demo form.",
+    "url": "https://beui.dev/micro-interactions/password-reveal"
+  },
+  {
+    "title": "Task Check",
+    "slug": "task-check",
+    "category": "micro-interactions",
+    "description": "A to-do row whose round box pops full with a bouncy check and a ripple, then a wavy pen stroke strikes through the task text and springs straight as it dims, retracting faster on undo.",
+    "useCase": "Mark an itinerary task complete.",
+    "url": "https://beui.dev/micro-interactions/task-check"
+  },
+  {
+    "title": "Resend Button",
+    "slug": "resend-button",
+    "category": "micro-interactions",
+    "description": "A resend code button that is its own timer: a primary tint charges across the pill as the seconds roll down, then it turns solid with a spinning arrow, sends, and pops a check with Code sent.",
+    "useCase": "Request another code in a sample sign-in flow.",
+    "url": "https://beui.dev/micro-interactions/resend-button"
+  },
+  {
+    "title": "Pin Button",
+    "slug": "pin-button",
+    "category": "micro-interactions",
+    "description": "A pin toggle: pinning lifts and leans the pin, then drops it into place with a bounce while a shadow grows under the tip, a ring pulses where it lands and the head fills; unpinning pops it up and back to the outline, faster.",
+    "useCase": "Pin the most important issue above the rest.",
+    "url": "https://beui.dev/micro-interactions/pin-button"
+  },
+  {
+    "title": "Back To Top",
+    "slug": "back-to-top",
+    "category": "micro-interactions",
+    "description": "A round back to top button whose ring fills as you scroll; it springs in past a threshold, its arrow turns primary at the end, and on press the arrow launches up and out as the page scrolls smoothly to the top.",
+    "useCase": "Return to the search box in a long dictionary.",
+    "url": "https://beui.dev/micro-interactions/back-to-top"
+  },
+  {
+    "title": "Sound Kit",
+    "slug": "sound-kit",
+    "category": "sounds",
+    "description": "Every beUI sound in one install, with the useSound hook and SoundProvider for app-wide volume and mute.",
+    "useCase": "Use this cue when you play a few candidate cues before choosing a sound palette.",
+    "url": "https://beui.dev/sounds/sound-kit"
+  },
+  {
+    "title": "Tap Sound",
+    "slug": "tap-sound",
+    "category": "sounds",
+    "description": "A fingertip on glass: a crisp contact, a small glass ring and a soft knock, for taps and plain clicks.",
+    "useCase": "Use this cue when you tap a magazine spine.",
+    "url": "https://beui.dev/sounds/tap-sound"
+  },
+  {
+    "title": "Press Sound",
+    "slug": "press-sound",
+    "category": "sounds",
+    "description": "A physical button: a switch click over a soft thump and a little casing ring, for buttons.",
+    "useCase": "Use this cue when you press and hold a card before dragging.",
+    "url": "https://beui.dev/sounds/press-sound"
+  },
+  {
+    "title": "Type Sound",
+    "slug": "type-sound",
+    "category": "sounds",
+    "description": "A keystroke with a click, a spring and a soft thock, at a little random pitch, for text fields, search and chat inputs.",
+    "useCase": "Use this cue when you type in a playful search field.",
+    "url": "https://beui.dev/sounds/type-sound"
+  },
+  {
+    "title": "Select Sound",
+    "slug": "select-sound",
+    "category": "sounds",
+    "description": "A crisp detent, like a dial clicking into a notch, for tabs, segmented controls and menu choices.",
+    "useCase": "Use this cue when you choose a seat.",
+    "url": "https://beui.dev/sounds/select-sound"
+  },
+  {
+    "title": "Toggle Sound",
+    "slug": "toggle-sound",
+    "category": "sounds",
+    "description": "A two-stage snap like a real switch, rising for on and falling for off, for switches and checkboxes.",
+    "useCase": "Use this cue when you enable a preference.",
+    "url": "https://beui.dev/sounds/toggle-sound"
+  },
+  {
+    "title": "Open Sound",
+    "slug": "open-sound",
+    "category": "sounds",
+    "description": "A soft rising whoosh that lands with a light glass touch, for menus, popovers and dialogs opening.",
+    "useCase": "Use this cue when you open a saved pass.",
+    "url": "https://beui.dev/sounds/open-sound"
+  },
+  {
+    "title": "Close Sound",
+    "slug": "close-sound",
+    "category": "sounds",
+    "description": "A falling whoosh a little quicker than open, settling with a soft tap, for things closing.",
+    "useCase": "Use this cue when you close a cover.",
+    "url": "https://beui.dev/sounds/close-sound"
+  },
+  {
+    "title": "Navigate Sound",
+    "slug": "navigate-sound",
+    "category": "sounds",
+    "description": "A quick airy slide, like a page passing under a hand, for moving between pages, steps or slides.",
+    "useCase": "Use this cue when you move to the next section.",
+    "url": "https://beui.dev/sounds/navigate-sound"
+  },
+  {
+    "title": "Success Sound",
+    "slug": "success-sound",
+    "category": "sounds",
+    "description": "Two soft mallet notes on a wooden bar, rising a fifth, for a saved or completed action.",
+    "useCase": "Use this cue when you finish saving the itinerary.",
+    "url": "https://beui.dev/sounds/success-sound"
+  },
+  {
+    "title": "Error Sound",
+    "slug": "error-sound",
+    "category": "sounds",
+    "description": "Two dull wooden knocks falling, each with a soft beat, for a failed action.",
+    "useCase": "Use this cue when you submit an invalid move.",
+    "url": "https://beui.dev/sounds/error-sound"
+  },
+  {
+    "title": "Warning Sound",
+    "slug": "warning-sound",
+    "category": "sounds",
+    "description": "Two even taps on a small glass block, for a heads-up that needs a look.",
+    "useCase": "Use this cue when you approach the end of a timer.",
+    "url": "https://beui.dev/sounds/warning-sound"
+  },
+  {
+    "title": "Notify Sound",
+    "slug": "notify-sound",
+    "category": "sounds",
+    "description": "A single small struck bell with a slow shimmer, for a new message or toast.",
+    "useCase": "Use this cue when you receive a new activity update.",
+    "url": "https://beui.dev/sounds/notify-sound"
+  },
+  {
+    "title": "Copy Sound",
+    "slug": "copy-sound",
+    "category": "sounds",
+    "description": "Two quick rising glass ticks, for copying to the clipboard.",
+    "useCase": "Use this cue when you copy the flight reference.",
+    "url": "https://beui.dev/sounds/copy-sound"
+  },
+  {
+    "title": "Delete Sound",
+    "slug": "delete-sound",
+    "category": "sounds",
+    "description": "A short paper crumple that drops away, for removing or trashing an item.",
+    "useCase": "Use this cue when you remove a draft.",
+    "url": "https://beui.dev/sounds/delete-sound"
+  },
+  {
+    "title": "Drop Sound",
+    "slug": "drop-sound",
+    "category": "sounds",
+    "description": "A soft thud with a small bounce, for dropping a dragged item into place.",
+    "useCase": "Use this cue when you drop an item into a folder.",
+    "url": "https://beui.dev/sounds/drop-sound"
+  },
+  {
+    "title": "Tick Sound",
+    "slug": "tick-sound",
+    "category": "sounds",
+    "description": "A tiny dry metal tick, for counters, sliders, pickers and loading steps.",
+    "useCase": "Use this cue when you step through a countdown.",
+    "url": "https://beui.dev/sounds/tick-sound"
+  },
+  {
+    "title": "Bell Sound",
+    "slug": "bell-sound",
+    "category": "sounds",
+    "description": "A resonant brass bell chime with rich natural partials, for alarms, timers and reminders.",
+    "useCase": "Use this cue when you announce the next round.",
+    "url": "https://beui.dev/sounds/bell-sound"
+  },
+  {
+    "title": "Bubble Sound",
+    "slug": "bubble-sound",
+    "category": "sounds",
+    "description": "A rounded liquid droplet pop, for incoming chat bubbles, reactions and comments.",
+    "useCase": "Use this cue when you surface a new chat bubble.",
+    "url": "https://beui.dev/sounds/bubble-sound"
+  },
+  {
+    "title": "Burst Sound",
+    "slug": "burst-sound",
+    "category": "sounds",
+    "description": "A celebratory triple-pop sparkle, for rewards, confetti celebrations and level-ups.",
+    "useCase": "Use this cue when you celebrate a streak.",
+    "url": "https://beui.dev/sounds/burst-sound"
+  },
+  {
+    "title": "Buzz Sound",
+    "slug": "buzz-sound",
+    "category": "sounds",
+    "description": "A short low haptic buzz, for rejected input, validation errors or boundary collisions.",
+    "useCase": "Use this cue when you touch an unavailable seat.",
+    "url": "https://beui.dev/sounds/buzz-sound"
+  },
+  {
+    "title": "Camera Sound",
+    "slug": "camera-sound",
+    "category": "sounds",
+    "description": "A two-stroke mechanical shutter click: an initial mirror-flip click and a second curtain strike.",
+    "useCase": "Use this cue when you capture a snapshot of a dashboard.",
+    "url": "https://beui.dev/sounds/camera-sound"
+  },
+  {
+    "title": "Check Sound",
+    "slug": "check-sound",
+    "category": "sounds",
+    "description": "A crisp tactile stroke and warm upward acoustic knock, for checking off a task.",
+    "useCase": "Use this cue when you finish an itinerary task.",
+    "url": "https://beui.dev/sounds/check-sound"
+  },
+  {
+    "title": "Chime Sound",
+    "slug": "chime-sound",
+    "category": "sounds",
+    "description": "A three-note ascending arpeggio on tuned bells, for milestones and completions.",
+    "useCase": "Use this cue when you complete a game.",
+    "url": "https://beui.dev/sounds/chime-sound"
+  },
+  {
+    "title": "Coin Sound",
+    "slug": "coin-sound",
+    "category": "sounds",
+    "description": "A bright metallic coin chime with a high contact ping and long ringing overtone.",
+    "useCase": "Use this cue when you collect a point.",
+    "url": "https://beui.dev/sounds/coin-sound"
+  },
+  {
+    "title": "Collapse Sound",
+    "slug": "collapse-sound",
+    "category": "sounds",
+    "description": "An inward folding tone settling into a soft tap, for collapsing panels and closing drawers.",
+    "useCase": "Use this cue when you fold a panel away.",
+    "url": "https://beui.dev/sounds/collapse-sound"
+  },
+  {
+    "title": "Connect Sound",
+    "slug": "connect-sound",
+    "category": "sounds",
+    "description": "A positive two-step connection chord, for connecting integrations, wallets and devices.",
+    "useCase": "Use this cue when you connect a device.",
+    "url": "https://beui.dev/sounds/connect-sound"
+  },
+  {
+    "title": "Disconnect Sound",
+    "slug": "disconnect-sound",
+    "category": "sounds",
+    "description": "A gentle downward release pop, for unlinking accounts or disconnecting devices.",
+    "useCase": "Use this cue when you disconnect a device.",
+    "url": "https://beui.dev/sounds/disconnect-sound"
+  },
+  {
+    "title": "Dismiss Sound",
+    "slug": "dismiss-sound",
+    "category": "sounds",
+    "description": "A quick airy flick that drops away, for dismissing toasts and notifications.",
+    "useCase": "Use this cue when you dismiss a notice.",
+    "url": "https://beui.dev/sounds/dismiss-sound"
+  },
+  {
+    "title": "Dock Sound",
+    "slug": "dock-sound",
+    "category": "sounds",
+    "description": "A cushioned magnetic dock thump, for pinning side panels and minimizing windows.",
+    "useCase": "Use this cue when you dock an item in a toolbar.",
+    "url": "https://beui.dev/sounds/dock-sound"
+  },
+  {
+    "title": "Expand Sound",
+    "slug": "expand-sound",
+    "category": "sounds",
+    "description": "A gentle blooming whoosh opening outward, for expanding accordions, cards and sheets.",
+    "useCase": "Use this cue when you expand the component detail.",
+    "url": "https://beui.dev/sounds/expand-sound"
+  },
+  {
+    "title": "Heart Sound",
+    "slug": "heart-sound",
+    "category": "sounds",
+    "description": "A warm two-beat acoustic pulse, for likes, favorites and bookmark interactions.",
+    "useCase": "Use this cue when you like a story.",
+    "url": "https://beui.dev/sounds/heart-sound"
+  },
+  {
+    "title": "Lift Sound",
+    "slug": "lift-sound",
+    "category": "sounds",
+    "description": "A soft lift click with rising resonance, for picking up or starting to drag an item.",
+    "useCase": "Use this cue when you lift a pass from its holder.",
+    "url": "https://beui.dev/sounds/lift-sound"
+  },
+  {
+    "title": "Lock Sound",
+    "slug": "lock-sound",
+    "category": "sounds",
+    "description": "A solid mechanical latch engaging with a tumbler click and deep lock body thump.",
+    "useCase": "Use this cue when you lock a layout.",
+    "url": "https://beui.dev/sounds/lock-sound"
+  },
+  {
+    "title": "Ping Sound",
+    "slug": "ping-sound",
+    "category": "sounds",
+    "description": "A pure high crystalline bell ring, for mentions, badges and live activity alerts.",
+    "useCase": "Use this cue when you request a teammate’s attention.",
+    "url": "https://beui.dev/sounds/ping-sound"
+  },
+  {
+    "title": "Pop Sound",
+    "slug": "pop-sound",
+    "category": "sounds",
+    "description": "A rounded bubbly pop sweeping quickly upward, for chips, badges and notifications.",
+    "useCase": "Use this cue when you reveal a selected seat.",
+    "url": "https://beui.dev/sounds/pop-sound"
+  },
+  {
+    "title": "Receive Sound",
+    "slug": "receive-sound",
+    "category": "sounds",
+    "description": "Two soft descending mallet notes, for incoming chat messages and replies.",
+    "useCase": "Use this cue when you receive a reply.",
+    "url": "https://beui.dev/sounds/receive-sound"
+  },
+  {
+    "title": "Refresh Sound",
+    "slug": "refresh-sound",
+    "category": "sounds",
+    "description": "A springy upward swirl with a soft release chime, for pull-to-refresh and feed updates.",
+    "useCase": "Use this cue when you refresh a gallery.",
+    "url": "https://beui.dev/sounds/refresh-sound"
+  },
+  {
+    "title": "Reveal Sound",
+    "slug": "reveal-sound",
+    "category": "sounds",
+    "description": "A soft upward glass flourish, for revealing hidden content, passwords and secret keys.",
+    "useCase": "Use this cue when you reveal a result.",
+    "url": "https://beui.dev/sounds/reveal-sound"
+  },
+  {
+    "title": "Send Sound",
+    "slug": "send-sound",
+    "category": "sounds",
+    "description": "An upward airy whoosh with a clean release tap, for sending messages and emails.",
+    "useCase": "Use this cue when you send a note.",
+    "url": "https://beui.dev/sounds/send-sound"
+  },
+  {
+    "title": "Shutter Sound",
+    "slug": "shutter-sound",
+    "category": "sounds",
+    "description": "A rapid mechanical aperture leaf snap with metallic body ring, for camera snapshots.",
+    "useCase": "Use this cue when you take an in-game photo.",
+    "url": "https://beui.dev/sounds/shutter-sound"
+  },
+  {
+    "title": "Snap Sound",
+    "slug": "snap-sound",
+    "category": "sounds",
+    "description": "A sharp mechanical latch click, for magnets, grid snapping and docking into place.",
+    "useCase": "Use this cue when you snap a tile into place.",
+    "url": "https://beui.dev/sounds/snap-sound"
+  },
+  {
+    "title": "Star Sound",
+    "slug": "star-sound",
+    "category": "sounds",
+    "description": "A bright crystalline sparkle chime, for starring repositories and bookmarks.",
+    "useCase": "Use this cue when you award a star.",
+    "url": "https://beui.dev/sounds/star-sound"
+  },
+  {
+    "title": "Swipe Sound",
+    "slug": "swipe-sound",
+    "category": "sounds",
+    "description": "An airy whoosh with subtle friction contact, for gesture swipes, carousels and page turns.",
+    "useCase": "Use this cue when you swipe a suggestion away.",
+    "url": "https://beui.dev/sounds/swipe-sound"
+  },
+  {
+    "title": "Switch Sound",
+    "slug": "switch-sound",
+    "category": "sounds",
+    "description": "A tactile hardware rocker switch with a double micro-click, for toggle switches.",
+    "useCase": "Use this cue when you switch between views.",
+    "url": "https://beui.dev/sounds/switch-sound"
+  },
+  {
+    "title": "Timer Sound",
+    "slug": "timer-sound",
+    "category": "sounds",
+    "description": "A dry hollow woodblock pulse, for countdown timers, metronomes and turn-counters.",
+    "useCase": "Use this cue when you signal that a round has ended.",
+    "url": "https://beui.dev/sounds/timer-sound"
+  },
+  {
+    "title": "Trash Sound",
+    "slug": "trash-sound",
+    "category": "sounds",
+    "description": "A hollow wooden-metallic drop with a short textured rustle, for discarding an item.",
+    "useCase": "Use this cue when you discard a temporary item.",
+    "url": "https://beui.dev/sounds/trash-sound"
+  },
+  {
+    "title": "Unlock Sound",
+    "slug": "unlock-sound",
+    "category": "sounds",
+    "description": "Two quick rising metal clicks, like a mechanical tumbler releasing, for unlocking.",
+    "useCase": "Use this cue when you unlock an editing control.",
+    "url": "https://beui.dev/sounds/unlock-sound"
+  },
+  {
+    "title": "Whisper Sound",
+    "slug": "whisper-sound",
+    "category": "sounds",
+    "description": "An ultra-soft acoustic puff, for subtle hover hints, tooltips and micro-badges.",
+    "useCase": "Use this cue when you bring a quiet hint into view.",
+    "url": "https://beui.dev/sounds/whisper-sound"
+  },
+  {
+    "title": "Voice Orb",
+    "slug": "voice-orb",
+    "category": "agents",
+    "description": "Breathing liquid voice visualization with flowing highlights, custom pigments and a soft, voice-reactive silhouette. Accepts a normalized level, MotionValue or caller-owned audio analyser, pauses offscreen and supports reduced motion.",
+    "useCase": "Show when a voice conversation is listening or speaking.",
+    "url": "https://beui.dev/components/agents/voice-orb"
+  },
+  {
+    "title": "Voice Note",
+    "slug": "voice-note",
+    "category": "agents",
+    "description": "A mic button that opens into a recording bar with a timer, a live waveform, discard and send. The bar springs out of the mic's circle to both sides, folds back into it on send, and the app owns the recording.",
+    "useCase": "Attach a short spoken note to a reading recommendation.",
+    "url": "https://beui.dev/components/agents/voice-note"
+  },
+  {
+    "title": "Context Meter",
+    "slug": "context-meter",
+    "category": "agents",
+    "description": "A pill with a ring that shows how much of a model's context window a chat uses. The pill itself morphs into a breakdown by segment with what is left, turns to warning and danger colors near the limit, and offers a Compact action. The app counts the tokens.",
+    "useCase": "Show how much conversation context remains.",
+    "url": "https://beui.dev/components/agents/context-meter"
+  },
+  {
+    "title": "Message Bubble",
+    "slug": "message-bubble",
+    "category": "agents",
+    "description": "A focused conversational surface with visual tones, independent alignment, grouped messages, expandable content, and interactive link or button support.",
+    "useCase": "Separate a traveler’s choices from an assistant’s replies.",
+    "url": "https://beui.dev/components/agents/message-bubble"
+  },
+  {
+    "title": "Message",
+    "slug": "message",
+    "category": "agents",
+    "description": "Composable conversation primitives for message rows, grouped bubbles, avatars, metadata, live markers, and a mount-only trailing-edge pop-up for newly sent rows.",
+    "useCase": "Group the text and interactive blocks in one assistant turn.",
+    "url": "https://beui.dev/components/agents/message"
+  },
+  {
+    "title": "Message Scroller",
+    "slug": "message-scroller",
+    "category": "agents",
+    "description": "A reader-aware conversation viewport that follows streamed output at the live edge and releases control when the reader moves away.",
+    "useCase": "Follow streamed replies while allowing readers to scroll back.",
+    "url": "https://beui.dev/components/agents/message-scroller"
+  },
+  {
+    "title": "Prompt Input",
+    "slug": "prompt-input",
+    "category": "agents",
+    "description": "An auto-growing agent composer with prompt actions, model selection, keyboard submission, and animated send and stop states.",
+    "useCase": "Compose a request and stop a run in progress.",
+    "url": "https://beui.dev/components/agents/prompt-input"
+  },
+  {
+    "title": "Todo List",
+    "slug": "todo-list",
+    "category": "agents",
+    "description": "A collapsible agent task plan with morphing status marks, a completion count, compact metadata, and smooth list updates.",
+    "useCase": "Track the remaining steps in a trip plan.",
+    "url": "https://beui.dev/components/agents/todo-list"
+  },
+  {
+    "title": "Code Block",
+    "slug": "code-block",
+    "category": "agents",
+    "description": "A syntax-highlighted code surface with stable streaming updates, line numbers, focused lines, smooth following, and copy feedback.",
+    "useCase": "Inspect the example code for a component.",
+    "url": "https://beui.dev/components/agents/code-block"
+  },
+  {
+    "title": "Approval Card",
+    "slug": "approval-card",
+    "category": "agents",
+    "description": "A human-in-the-loop decision surface for approvals, single or multiple-choice questions, custom responses, and multi-step review flows.",
+    "useCase": "Confirm a trip total or go back to change the seat.",
+    "url": "https://beui.dev/components/agents/approval-card"
+  },
+  {
+    "title": "File Diff",
+    "slug": "file-diff",
+    "category": "agents",
+    "description": "A syntax-highlighted file change disclosure with progressive rows, line numbers, live change counts, smooth following, and completion collapse.",
+    "useCase": "Review a proposed source edit before applying it.",
+    "url": "https://beui.dev/components/agents/file-diff"
+  },
+  {
+    "title": "Tool Result",
+    "slug": "tool-result",
+    "category": "agents",
+    "description": "A lightweight execution disclosure for syntax-highlighted terminal output and request responses that collapses into a compact completed state.",
+    "useCase": "Show what a component lookup actually returned.",
+    "url": "https://beui.dev/components/agents/tool-result"
+  },
+  {
+    "title": "Streaming Response",
+    "slug": "streaming-response",
+    "category": "agents",
+    "description": "A stable response surface with completion actions, rendered content, and an expandable source summary.",
+    "useCase": "Read an answer as Claude writes it.",
+    "url": "https://beui.dev/components/agents/streaming-response"
+  },
+  {
+    "title": "Image Generation",
+    "slug": "image-generation",
+    "category": "agents",
+    "description": "A stable generated-image surface that moves from queued work through progressive refinement to a completed result without layout shift.",
+    "useCase": "Review image variations while a cover is being generated.",
+    "url": "https://beui.dev/components/agents/image-generation"
+  },
+  {
+    "title": "Tool Approval",
+    "slug": "tool-approval",
+    "category": "agents",
+    "description": "A human-in-the-loop permission card for reviewing tool details, allowing once, remembering access, or denying execution.",
+    "useCase": "Approve an external action before it runs.",
+    "url": "https://beui.dev/components/agents/tool-approval"
+  },
+  {
+    "title": "Citations",
+    "slug": "citations",
+    "category": "agents",
+    "description": "Inline citation markers paired with a collapsible, progressively rendered reference collection for grounded agent responses.",
+    "useCase": "Trace a claim to the data that supports it.",
+    "url": "https://beui.dev/components/agents/citations"
+  },
+  {
+    "title": "Agent Activity",
+    "slug": "agent-activity",
+    "category": "agents",
+    "description": "One adaptive activity stream for reasoning, searches, tool calls, structured execution traces, or a chronological mix.",
+    "useCase": "Inspect the tool calls behind a dashboard update.",
+    "url": "https://beui.dev/components/agents/agent-activity"
+  },
+  {
+    "title": "Agent Loading States",
+    "slug": "loading-states",
+    "category": "agents",
+    "description": "Three thoughtful loading states for AI interfaces: shimmering status text, live agent progress, and cycling reasoning phrases.",
+    "useCase": "Show progress during the gap before a tool returns.",
+    "url": "https://beui.dev/components/agents/loading-states"
+  },
+  {
+    "title": "AI Sidebar",
+    "slug": "ai-sidebar",
+    "category": "agents",
+    "description": "A collapsible AI workspace sidebar for folders, projects, files, and bookmarks with keyboard navigation, optimistic moves, inline rename, and overflow-aware labels.",
+    "useCase": "Switch between active work inside an agent workspace.",
+    "url": "https://beui.dev/components/agents/ai-sidebar"
+  },
+  {
+    "title": "Chat App",
+    "slug": "chat-app",
+    "category": "agents",
+    "description": "A complete agent conversation workspace composing navigation, messages, streaming, planning, approvals, tools, code, diffs, generated media, sources, and prompt input.",
+    "useCase": "Host the composer, conversation and navigation together.",
+    "url": "https://beui.dev/components/agents/chat-app"
+  },
+  {
+    "title": "Infinite Masonry",
+    "slug": "infinite-masonry",
+    "category": "blocks",
+    "description": "Responsive virtualized masonry that measures variable-height cards and loads more data as the user nears the end.",
+    "useCase": "Explore a collection of mixed-size cover art.",
+    "url": "https://beui.dev/components/blocks/infinite-masonry"
+  },
+  {
+    "title": "Notification Stack",
+    "slug": "notification-stack",
+    "category": "blocks",
+    "description": "Compact notification cards that spring from a stacked summary into a readable list on hover, focus or tap.",
+    "useCase": "Review several updates without losing the current view.",
+    "url": "https://beui.dev/components/blocks/notification-stack"
+  },
+  {
+    "title": "Project Folder",
+    "slug": "project-folder",
+    "category": "blocks",
+    "description": "An interactive project folder that opens its file fan on hover or focus, expands into a focus-managed overlay, then retraces the complete path when closed.",
+    "useCase": "Group the assets for a magazine issue.",
+    "url": "https://beui.dev/components/blocks/project-folder"
+  },
+  {
+    "title": "Card Folder",
+    "slug": "card-folder",
+    "category": "blocks",
+    "description": "A landscape card tucked into a stitched purse pocket that lifts forward as the purse compresses into its bottom seam, with controlled open and card-detail visibility plus a separate overflow action.",
+    "useCase": "Open a saved demo boarding pass and inspect its flight and seat.",
+    "url": "https://beui.dev/components/blocks/card-folder"
+  },
+  {
+    "title": "Fixtures",
+    "slug": "knockout-bracket",
+    "category": "blocks",
+    "description": "Animated tournament fixtures in two styles: a knockout bracket that pages through rounds, and a wheel that wraps the same tree around the champion. Both read the same array of rounds, so one dataset draws either.",
+    "useCase": "Track winners through the rounds of a small tournament.",
+    "url": "https://beui.dev/components/blocks/knockout-bracket"
+  },
+  {
+    "title": "Availability Scheduler",
+    "slug": "availability-scheduler",
+    "category": "blocks",
+    "description": "Weekly availability editor where each day springs between available and unavailable, time ranges add and remove with blur-slide motion, times pick from a scrollable dropdown, and a copy menu clones hours to other days.",
+    "useCase": "Collect a teammate’s weekly office hours.",
+    "url": "https://beui.dev/components/blocks/availability-scheduler"
+  },
+  {
+    "title": "Flight Seat Map",
+    "slug": "flight-seat-map",
+    "category": "blocks",
+    "description": "3D aircraft cabin for picking seats on a booking: the floor tips away like a view down the aisle, every seat stands with a seatback, headrest, screen and tray, and taken seats show heads over the seatbacks. Rows, aisles, exit rows and skipped rows come from a layout prop, and a passenger's head pops up over the seat they pick while it reclines. Arrow keys move across the grid, and a summary totals the seat prices.",
+    "useCase": "Pick an available seat and see its fee before saving a pass.",
+    "url": "https://beui.dev/components/blocks/flight-seat-map"
+  },
+  {
+    "title": "Multi-chain Swap",
+    "slug": "swap",
+    "category": "blocks",
+    "description": "Cross-chain swap widget with chain + token selectors, morphing views, animated flip and quote.",
+    "useCase": "Preview a sample token exchange and inspect the quote.",
+    "url": "https://beui.dev/components/blocks/swap"
+  },
+  {
+    "title": "Dynamic Island",
+    "slug": "dynamic-island",
+    "category": "blocks",
+    "description": "iOS-style island pill that morphs between live activity views with bouncy shell resize and blur crossfades.",
+    "useCase": "Keep an ongoing activity visible while navigating.",
+    "url": "https://beui.dev/components/blocks/dynamic-island"
+  },
+  {
+    "title": "Command Palette",
+    "slug": "command-palette",
+    "category": "blocks",
+    "description": "⌘K palette with fuzzy filter, a gliding active row, key hints and a height that holds while you type.",
+    "useCase": "Jump directly to a component or command by name.",
+    "url": "https://beui.dev/components/blocks/command-palette"
+  },
+  {
+    "title": "Morphing Search",
+    "slug": "morphing-search",
+    "category": "blocks",
+    "description": "Search field or compact icon that morphs into a glass results surface, whether opened by click or keyboard shortcut.",
+    "useCase": "Expand a compact search field inside a gallery.",
+    "url": "https://beui.dev/components/blocks/morphing-search"
+  },
+  {
+    "title": "Expandable Action Bar",
+    "slug": "expandable-action-bar",
+    "category": "blocks",
+    "description": "Compact icon actions that expand into labeled controls on hover or focus with shared layout motion.",
+    "useCase": "Reveal actions for selected reading-list items.",
+    "url": "https://beui.dev/components/blocks/expandable-action-bar"
+  },
+  {
+    "title": "Overflow Actions",
+    "slug": "overflow-actions",
+    "category": "blocks",
+    "description": "Connected pill rail for primary actions that springs open to reveal extra controls.",
+    "useCase": "Move less common editing actions into an overflow menu.",
+    "url": "https://beui.dev/components/blocks/overflow-actions"
+  },
+  {
+    "title": "Expandable Tabs",
+    "slug": "expandable-tabs",
+    "category": "blocks",
+    "description": "Icon tab bar where the active tab expands to a labelled pill, with a panel above that morphs height and slides content direction-aware on switch.",
+    "useCase": "Reveal the name of a selected navigation item.",
+    "url": "https://beui.dev/components/blocks/expandable-tabs"
+  },
+  {
+    "title": "Morphing Tabs",
+    "slug": "morphing-tabs",
+    "category": "blocks",
+    "description": "Reorderable tabs whose selected item grows into a white content surface, with the active shape gliding as tabs move and a shared morph between rooms.",
+    "useCase": "Switch between related pieces of a report.",
+    "url": "https://beui.dev/components/blocks/morphing-tabs"
+  },
+  {
+    "title": "Swipe Deck",
+    "slug": "swipe-deck",
+    "category": "blocks",
+    "description": "A stack of cards to swipe left or right, like a dating or discovery app. The top card follows the pointer and tilts from where it was grabbed, with Like and Pass stamps fading in; past the threshold or on a fast flick it flies off with the release speed, while the cards behind lean forward and settle into place. Undo brings the last card back in from the side it left, and pass, undo and like buttons do the same from the keyboard.",
+    "useCase": "Shortlist cover designs with successive decisions.",
+    "url": "https://beui.dev/components/blocks/swipe-deck"
+  },
+  {
+    "title": "Swipeable List",
+    "slug": "swipeable-list",
+    "category": "blocks",
+    "description": "Mobile-style list rows that swipe left or right to reveal contextual action buttons.",
+    "useCase": "Archive or pin a reading-list item with a swipe.",
+    "url": "https://beui.dev/components/blocks/swipeable-list"
+  },
+  {
+    "title": "File Upload",
+    "slug": "file-upload",
+    "category": "blocks",
+    "description": "Two file upload patterns: an attachment workspace for mixed files, links, audio and media, plus a progress queue with retry and removal.",
+    "useCase": "Attach reference art before asking for a cover review.",
+    "url": "https://beui.dev/components/blocks/file-upload"
+  },
+  {
+    "title": "Prediction Market",
+    "slug": "prediction-market",
+    "category": "blocks",
+    "description": "Animated market listing cards with outcome CTAs, probabilities and bookmarks, plus a trade ticket with buy/sell modes and rolling amount entry.",
+    "useCase": "Compare simulated forecasts for an event.",
+    "url": "https://beui.dev/components/blocks/prediction-market"
+  },
+  {
+    "title": "Wallet Card",
+    "slug": "wallet-card",
+    "category": "blocks",
+    "description": "Wallet overview card with an account switcher and search that morph open from their triggers, a cascading balance with a live change pill and privacy toggle, copy-address, and Send / Deposit / Swap / Buy actions.",
+    "useCase": "Inspect balances across sample accounts.",
+    "url": "https://beui.dev/components/blocks/wallet-card"
+  },
+  {
+    "title": "OTP Input",
+    "slug": "otp-input",
+    "category": "blocks",
+    "description": "One-time-code input with a gliding focus ring, digits that roll in per slot, error shake and a success check draw.",
+    "useCase": "Enter a one-time code in a mock sign-in flow.",
+    "url": "https://beui.dev/components/blocks/otp-input"
+  },
+  {
+    "title": "Sign Up Form",
+    "slug": "signup-form",
+    "category": "blocks",
+    "description": "Composed sign-up form that flags a field only once it is left, then clears the moment it is fixed, with a length-weighted strength meter, password reveal and an animated submit lifecycle.",
+    "useCase": "Collect the details needed to create a demo account.",
+    "url": "https://beui.dev/components/blocks/signup-form"
+  },
+  {
+    "title": "Card Dealer",
+    "slug": "card-dealer",
+    "category": "blocks",
+    "description": "A card table with a face-down deck, a fanned hand and a discard pile. Cards arc across the table between them and flip in flight, hop over each other when the hand is sorted, and lift on hover. Data-driven by each card's zone, with custom faces and backs, keyboard-playable hand cards and reduced-motion support.",
+    "useCase": "Deal a new card after each higher-or-lower guess.",
+    "url": "https://beui.dev/components/blocks/card-dealer"
+  },
+  {
+    "title": "Bloom Menu",
+    "slug": "bloom-menu",
+    "category": "blocks",
+    "description": "A button that morphs open into a menu and blooms iris-out from the center, the grid revealing in every direction with radially staggered items.",
+    "useCase": "Reveal a small set of related quick actions.",
+    "url": "https://beui.dev/components/blocks/bloom-menu"
+  },
+  {
+    "title": "Feedback Widget",
+    "slug": "feedback-widget",
+    "category": "blocks",
+    "description": "Corner trigger that morphs open into a feedback popup with message entry and animated sending, success and retry states.",
+    "useCase": "Collect a reaction and comment after a demo round.",
+    "url": "https://beui.dev/components/blocks/feedback-widget"
+  },
+  {
+    "title": "404 / Not Found",
+    "slug": "not-found",
+    "category": "blocks",
+    "description": "Animated 404 pages in five styles: glitch scramble, magnetic digits, cursor spotlight, a fanning card stack and a typed terminal.",
+    "useCase": "Help a reader return to the library from a missing issue.",
+    "url": "https://beui.dev/components/blocks/not-found"
+  }
+]

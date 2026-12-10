@@ -1,8 +1,15 @@
 import type { AnalyticsFilters } from "../src";
 import type { View } from "./data";
 
+import type { Experience } from "../src/experience-state";
 export type Board = { title: string; views: View[]; filters: AnalyticsFilters };
-export type ToolName = "query_signups" | "update_dashboard";
+export type ToolName =
+  | "query_signups"
+  | "update_dashboard"
+  | "find_components"
+  | "open_experience"
+  | "continue_experience"
+  | "show_components";
 export type AgentEvent =
   | { type: "run.started" }
   | { type: "tool.started"; id: string; name: ToolName }
@@ -15,6 +22,9 @@ export type AgentEvent =
       program: string;
       board?: Board;
       summary: string;
+      experience?: Experience;
+      components?: string[];
+      references?: { name: string; url: string }[];
     }
   | { type: "text.delta"; text: string }
   | { type: "run.completed" }

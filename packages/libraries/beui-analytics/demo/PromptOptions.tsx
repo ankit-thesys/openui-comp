@@ -2,18 +2,10 @@ import { Button } from "../src/vendor/components/motion/button";
 import type { View } from "./data";
 
 const starters = [
-  [
-    "Build a conversion dashboard",
-    "Build a signup conversion dashboard with a conversion KPI, a funnel, and a daily conversion trend. Tell me where the largest drop occurs.",
-  ],
-  [
-    "Compare acquisition channels",
-    "Build a channel performance dashboard with signup rates, a counts table, and the daily signup mix. Which channels gained share?",
-  ],
-  [
-    "Explore activation",
-    "Show how each channel’s signups flow into activated and awaiting activation. Which channel has the strongest activation rate?",
-  ],
+  ["Pick a flight seat", "I'd like to pick a seat on a demo flight."],
+  ["Browse the reading shelf", "Find me a magazine to read."],
+  ["Play higher or lower", "Let's play higher or lower."],
+  ["Build a conversion dashboard", "Build me a signup dashboard. Where are we losing people?"],
 ] as const;
 export function PromptOptions({
   onAsk,

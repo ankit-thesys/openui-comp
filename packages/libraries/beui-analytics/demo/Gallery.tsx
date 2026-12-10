@@ -2,8 +2,10 @@ import { Suspense, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "../src/vendor/components/motion/card";
 import { Tabs, TabsList, TabsTrigger } from "../src/vendor/components/motion/tabs";
 import { catalog } from "./catalog";
-export function Gallery() {
-  const [group, setGroup] = useState("Charts");
+import { Dictionary } from "./Dictionary";
+export function Gallery({ onAsk }: { onAsk: (q: string) => void }) {
+  const [group, setGroup] = useState("Dictionary");
+  const [limit, setLimit] = useState(8);
   return (
     <section aria-label="Component gallery" className="space-y-6">
       <div>
@@ -12,18 +14,36 @@ export function Gallery() {
           {catalog.length} interactive examples from beUI.
         </p>
       </div>
-      <Tabs value={group} onValueChange={setGroup} variant="segment">
-        <TabsList>
-          {["Charts", "Agents", "Controls", "Blocks"].map((g) => (
+      <Tabs
+        value={group}
+        onValueChange={(g) => {
+          setGroup(g);
+          setLimit(8);
+        }}
+        variant="segment"
+      >
+        <TabsList className="max-w-full overflow-x-auto">
+          {[
+            "Dictionary",
+            "Charts",
+            "Agents",
+            "Controls",
+            "Blocks",
+            "Interactions",
+            "Games",
+            "Sounds",
+          ].map((g) => (
             <TabsTrigger key={g} value={g}>
               {g}
             </TabsTrigger>
           ))}
         </TabsList>
       </Tabs>
+      {group === "Dictionary" && <Dictionary onAsk={onAsk} />}
       <div className="gallery-grid">
         {catalog
           .filter((p) => p.group === group)
+          .slice(0, limit)
           .map(({ slug, title, Preview }) => (
             <Card key={slug}>
               <CardHeader>
@@ -37,6 +57,9 @@ export function Gallery() {
             </Card>
           ))}
       </div>
+      {catalog.filter((c) => c.group === group).length > limit && (
+        <button onClick={() => setLimit((n) => n + 8)}>Show more previews</button>
+      )}
     </section>
   );
 }

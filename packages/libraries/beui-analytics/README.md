@@ -1,6 +1,6 @@
 # beUI Analytics
 
-A React component library for OpenUI and a working demo with an analytics dashboard, Claude chat, and 31 interactive beUI previews. The demo uses beUI Current in light and dark mode, with the upstream fonts, tokens, motion, and components.
+A React component library for OpenUI and a working demo with an analytics dashboard, Claude chat, and 206 interactive previews from the 205-entry beUI registry. The demo uses beUI Current in light and dark mode, with the upstream fonts, tokens, motion, and components.
 
 ## Run
 
@@ -13,7 +13,7 @@ pnpm --filter @openuidev/beui-analytics dev
 
 Supply `ANTHROPIC_API_KEY` to the server process to enable chat. In the Thesys workspace, use `scripts/keys.sh run openui-comp -- pnpm --dir <worktree> --filter @openuidev/beui-analytics dev`. The dashboard and gallery work without a provider. The server defaults to `claude-haiku-5-5`. Set `ANTHROPIC_MODEL` to use another Claude model available to your account. A conversation sends the question, up to five prior exchanges, and aggregate synthetic data for the selected filters to Anthropic.
 
-The workspace opens on the dashboard. Choose **Build a conversion dashboard** to watch Claude invoke the dashboard tool and stream an answer. **Compare channels** runs a read-only query. **Add activation flow** edits the current board; the board survives a refresh in the same tab. Choose **Ask Claude** and try “Show the signup mix as a donut and traffic as a treemap.” Open the answer as a dashboard to change its date or channel. Choose **Components** to explore chart, agent, control and block previews. The theme toggle switches the entire workspace.
+The workspace opens in chat. Pick a flight and seat, browse an issue and rate it, or play a five-round card game. The Components tab opens a searchable dictionary with live previews and upstream documentation. Choose **Build a conversion dashboard** to watch Claude invoke the dashboard tool and stream an answer. **Compare channels** runs a read-only query. **Add activation flow** edits the current board; the board survives a refresh in the same tab. Choose **Ask Claude** and try “Show the signup mix as a donut and traffic as a treemap.” Open the answer as a dashboard to change its date or channel. Choose **Components** to explore chart, agent, control and block previews. The theme toggle switches the entire workspace.
 
 ## Use the library
 
@@ -24,3 +24,9 @@ For an OpenUI Dashboards server, import `dashboardConfig` from `@openuidev/beui-
 Run `pnpm --filter @openuidev/beui-analytics typecheck` and `pnpm --filter @openuidev/beui-analytics build` to verify locally. Vite dev and preview both serve the server-side chat endpoint. For a static deployment, provide a separate backend.
 
 The [spec](docs/specs/beui-analytics.md) describes the analytics views. Theme styles and gallery examples use the public [beUI source at 76c1804](https://github.com/starc007/ui-components/tree/76c18048d1cd390dfa06cf3d4ad8417c3b1ec734). The upstream [MIT notice](src/vendor/LICENSE) accompanies the source.
+
+[Browse the component dictionary and use cases](docs/component-dictionary.md).
+
+## Conversational blocks
+
+Import `conversationLibrary` and `ConversationHost` from `@openuidev/beui-analytics/conversation` to render activity and preview nodes with OpenUI. The host receives typed choices and supplies the next validated state. Native React hosts can import `ExperienceBlock` from `/experiences` or the underlying controls from `/blocks`. See the [flow spec](docs/specs/conversation-blocks.md).
