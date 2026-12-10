@@ -79,6 +79,11 @@ export function report(filters: AnalyticsFilters) {
         activated: sum(rows, "activated"),
       };
     });
+  const dailySignups = new Map(selected.map((row) => [row.date + "/" + row.channel, row.signups]));
+  const channelSeries = grouped.map(({ channel }) => ({
+    name: channel,
+    values: dates.map((date) => dailySignups.get(date + "/" + channel) ?? null),
+  }));
   const stages = visits
     ? [
         { label: "Visited", value: visits },
@@ -103,6 +108,24 @@ export function report(filters: AnalyticsFilters) {
       ...g,
       signupRate: percent(g.signups / g.visits),
     })),
+    dailySignupMix: dates.map((date, index) => {
+      const totalSignups = channelSeries.reduce(
+        (total, row) => total + (row.values[index] ?? 0),
+        0,
+      );
+      return {
+        date,
+        totalSignups,
+        channels: channelSeries.map(({ name, values }) => {
+          const count = values[index];
+          return {
+            name,
+            count,
+            share: count !== null && totalSignups ? percent(count / totalSignups) : null,
+          };
+        }),
+      };
+    }),
     daily: dates.map((date, i) => [date, percent(trend[i])]),
   };
   const losses = [
@@ -161,9 +184,18 @@ export function report(filters: AnalyticsFilters) {
     unsupported:
       "This sample covers visits, signups and activations by date and acquisition channel.",
   };
-  return { rate, comparison, trend, dates, grouped, stages, facts, evidence };
+  return { rate, comparison, trend, dates, grouped, stages, channelSeries, facts, evidence };
 }
-export const views = ["funnel", "channels", "trend", "details", "share", "volume", "flow"] as const;
+export const views = [
+  "funnel",
+  "channels",
+  "trend",
+  "details",
+  "share",
+  "volume",
+  "flow",
+  "mix",
+] as const;
 export type View = (typeof views)[number];
 function call(name: string, ...args: unknown[]) {
   return name + "(" + args.map((a) => JSON.stringify(a)).join(", ") + ")";
@@ -232,6 +264,18 @@ export function program(views: View[], filters: AnalyticsFilters, expanded = fal
         ),
       );
     }
+    if (view === "mix") {
+      nodes.set(
+        "composition",
+        call(
+          "CompositionChart",
+          "Daily signup mix by channel",
+          r.dates.map(dateLabel),
+          r.channelSeries,
+          "signups",
+        ),
+      );
+    }
     if (view === "trend") {
       nodes.set(
         "line",
@@ -258,6 +302,7 @@ export function program(views: View[], filters: AnalyticsFilters, expanded = fal
     share: "Signup mix",
     volume: "Traffic distribution",
     flow: "Activation flow",
+    mix: "Signup mix over time",
   };
   const title = expanded ? "Acquisition overview" : (titles[views[0]] ?? "Analytics");
   return (

@@ -1,6 +1,6 @@
 # beUI Analytics
 
-A React component library for OpenUI and a working demo with an analytics dashboard, Claude chat, and 30 interactive beUI previews. The demo uses beUI Current in light and dark mode, with the upstream fonts, tokens, motion, and components.
+A React component library for OpenUI and a working demo with an analytics dashboard, Claude chat, and 31 interactive beUI previews. The demo uses beUI Current in light and dark mode, with the upstream fonts, tokens, motion, and components.
 
 ## Run
 
@@ -21,4 +21,4 @@ Import `library` and `AnalyticsFilterProvider` from `@openuidev/beui-analytics` 
 
 Run `pnpm --filter @openuidev/beui-analytics typecheck` and `pnpm --filter @openuidev/beui-analytics build` to verify locally. Vite dev and preview both serve the server-side chat endpoint. For a static deployment, provide a separate backend.
 
-The [spec](docs/specs/beui-analytics.md) describes the analytics views. Theme styles and gallery examples use the public [beUI source at 52b06c8](https://github.com/starc007/ui-components/tree/52b06c8f23fa4fd05abda286cfc0ddc9ff36836b). The upstream [MIT notice](src/vendor/LICENSE) accompanies the source.
+The [spec](docs/specs/beui-analytics.md) describes the analytics views. Theme styles and gallery examples use the public [beUI source at 76c1804](https://github.com/starc007/ui-components/tree/76c18048d1cd390dfa06cf3d4ad8417c3b1ec734). The upstream [MIT notice](src/vendor/LICENSE) accompanies the source.

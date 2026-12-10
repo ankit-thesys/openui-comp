@@ -13,7 +13,10 @@ const input = z.object({
     category: z.enum(["All channels", ...channels]),
   }),
 });
-const result = z.object({ views: z.array(z.enum(views)).max(7), insight: z.string().min(1) });
+const result = z.object({
+  views: z.array(z.enum(views)).max(views.length),
+  insight: z.string().min(1),
+});
 const analystInstructions = `You help a product team understand its signup journey. Answer the latest question through present_analysis. The host renders the views you select.
 
 Answer like an analyst in a conversation. Lead with the finding, then give the number or comparison that earns it. Usually one to three sentences are enough. For a simple count, give the count and only enough scope to identify it. Write dates naturally, such as Dec 1–8, 2026. Describe changes that round to signed zero as flat. Give more detail when asked. Use plain text. Let the chart carry its labels and rows. Skip greetings, chart narration, and routine caveats.
@@ -25,7 +28,7 @@ Read the question precisely:
 - If the selection has no observations, say so and suggest adjusting the date or channel. A missing comparison is unavailable. Zero and unavailable have different meanings. For causal questions, explain what the observed pattern supports and which evidence is missing. For an unsupported measure, briefly name the missing input and stop. Do not append a recap of unrelated metrics.
 
 Choose the smallest set of views that answers the question. A single-number answer or a request for text alone can use an empty list. Honor explicit chart requests when the view represents the requested measure. If it would show a different measure, explain that and offer the supported view. For a multi-part request, order the views to match the question. The channel bar chart already includes the counts table.
-Examples of intent: “Where do visitors drop out?” selects funnel. “Did that vary day by day?” selects trend when “that” is signup rate. “Show signup mix and visit volume” selects share then volume. “How much revenue?” uses no view because the dataset contains no revenue.`;
+Examples of intent: “Where do visitors drop out?” selects funnel. “Did that vary day by day?” selects trend when “that” is signup rate. “Show signup mix and visit volume” selects share then volume. “How did the signup mix shift day by day?” selects mix. For this view, quote the precomputed share in facts.dailySignupMix for the exact date and channel. Each date supplies its own totalSignups. Focus on the largest shifts and let the chart show the rest. “How much revenue?” uses no view because the dataset contains no revenue.`;
 
 const answerTool: Anthropic.Tool = {
   name: "present_analysis",
@@ -38,7 +41,7 @@ const answerTool: Anthropic.Tool = {
         type: "array",
         items: { type: "string", enum: [...views] },
         description:
-          "Ordered, unique views. funnel: visit → signup → activation counts and conversion metric. channels: visit-to-signup rate by channel plus counts table. trend: daily visit-to-signup rate. details: raw visits, signups and activations by channel. share: donut of signup counts by channel. volume: treemap of visits by channel. flow: Sankey from each channel’s signups to activated or awaiting activation. []: prose only.",
+          "Ordered, unique views. funnel: visit → signup → activation counts and conversion metric. channels: visit-to-signup rate by channel plus counts table. trend: daily visit-to-signup rate. details: raw visits, signups and activations by channel. share: donut of signup counts by channel. volume: treemap of visits by channel. flow: Sankey from each channel’s signups to activated or awaiting activation. mix: stacked daily signup share by channel, using each day’s selected signups as its denominator. []: prose only.",
       },
       insight: {
         type: "string",

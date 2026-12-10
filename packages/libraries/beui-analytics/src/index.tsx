@@ -4,6 +4,7 @@ import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod/v4";
 import { BarChart as Bars } from "./vendor/components/charts/bar-chart";
+import { CompositionChart as Composition } from "./vendor/components/charts/composition-chart";
 import { DonutChart as Donut } from "./vendor/components/charts/donut-chart";
 import { FunnelChart as Funnel } from "./vendor/components/charts/funnel-chart";
 import { LineChart as Lines } from "./vendor/components/charts/line-chart";
@@ -175,6 +176,43 @@ const BarChart = defineComponent({
   props: seriesSchema.clone(),
   component: ({ props }) => <SeriesPanel kind="bar" p={props} />,
 });
+const CompositionChart = defineComponent({
+  name: "CompositionChart",
+  description:
+    "Compare the share of each series across ordered periods. Supply counts; the chart computes percentages within each period.",
+  props: z.object({
+    title: z.string(),
+    periods: z.array(z.string()),
+    series: z.array(
+      z.object({ name: z.string(), values: z.array(z.number().nonnegative().nullable()) }),
+    ),
+    unit: z.string(),
+  }),
+  component: ({ props: p }) => {
+    const series = (p.series ?? [])
+      .filter((row) => row?.name && Array.isArray(row.values))
+      .map((row, i) => ({
+        ...row,
+        id: row.name,
+        color: palette[i % palette.length],
+      }));
+    return (
+      <Panel title={p.title}>
+        {p.periods?.length && series.length ? (
+          <Composition
+            view="area"
+            label={p.title}
+            periods={p.periods}
+            series={series}
+            formatValue={(value) => value.toLocaleString("en-US") + " " + p.unit}
+          />
+        ) : (
+          empty
+        )}
+      </Panel>
+    );
+  },
+});
 const FunnelChart = defineComponent({
   name: "FunnelChart",
   description: "An ordered sequence of nonnegative stage counts.",
@@ -313,6 +351,7 @@ const Dashboard = defineComponent({
         Metric.ref,
         LineChart.ref,
         BarChart.ref,
+        CompositionChart.ref,
         FunnelChart.ref,
         DonutChart.ref,
         Treemap.ref,
@@ -336,6 +375,7 @@ export const library = createLibrary({
     Metric,
     LineChart,
     BarChart,
+    CompositionChart,
     FunnelChart,
     DonutChart,
     Treemap,

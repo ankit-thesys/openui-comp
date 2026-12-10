@@ -182,6 +182,16 @@ export const catalog = [
   },
   {
     group: "Controls",
+    title: "Pin button",
+    slug: "pin-button",
+    Preview: lazy(() =>
+      import("./components/previews/micro-interactions/pin-button.preview").then((m) => ({
+        default: m.PinButtonPreview,
+      })),
+    ),
+  },
+  {
+    group: "Controls",
     title: "Adaptive stepper",
     slug: "adaptive-stepper",
     Preview: lazy(() =>

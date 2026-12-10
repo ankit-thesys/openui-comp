@@ -36,6 +36,7 @@ const suggestions = [
   "Where do we lose the most people before activation?",
   "Show the signup mix as a donut and traffic as a treemap.",
   "Which channel’s signup rate fell most versus the previous period?",
+  "How did signup mix change by channel each day?",
 ];
 function App() {
   const [page, setPage] = useState<Page>("Dashboard");

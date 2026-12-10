@@ -19,6 +19,7 @@ OpenUI Lang positional arguments follow the order below.
 | FunnelChart | title, stages, unit | Stages contain a unique label and a nonnegative count in journey order. Shows stage counts and overall conversion. |
 | DonutChart | title, items | Shows signup share by channel. Items supply a label and value. |
 | Treemap | title, items | Compares traffic totals using interactive tiles. |
+| CompositionChart | title, periods, series, unit | Compares daily shares; values are nonnegative counts aligned with periods. Missing or zero-total periods appear as gaps. |
 | SankeyChart | title, links | Shows channel-to-outcome flows. Each link has a source, target and count. |
 | DataTable | title, columns, rows | Each row supplies text or numeric cells in column order. Column headers sort the underlying values. |
 | FilterBar | no arguments | Renders the host's controlled date range and category selector. Completed range selections and category changes notify the host. |
@@ -33,7 +34,7 @@ The server sends aggregate evidence and up to five prior exchanges to the Anthro
 
 ## Component gallery and theme
 
-The sidebar opens the dashboard, chat, and a gallery with 30 working examples across charts, agent UI, controls, and blocks. The gallery uses upstream example data independently of the analytics filters. Dashboard and chat share the same filtered signup dataset. The theme follows the system by default and supports explicit light and dark selection. Source typography, colors, radii, component styles, and motion come from beUI Current.
+The sidebar opens the dashboard, chat, and a gallery with 31 working examples across charts, agent UI, controls, and blocks. The gallery uses upstream example data independently of the analytics filters. Dashboard and chat share the same filtered signup dataset. The theme follows the system by default and supports explicit light and dark selection. Source typography, colors, radii, component styles, and motion come from beUI Current.
 
 
 ## Visual and accessibility behavior

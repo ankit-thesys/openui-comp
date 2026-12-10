@@ -1,5 +1,4 @@
 "use client";
-// beui.dev/components/agents/message
 
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -250,7 +249,9 @@ export function MessageMarker({ className, ...props }: MessageMarkerProps) {
     <div
       data-slot="message-marker"
       className={cn(
-        "mx-auto flex w-fit max-w-[88%] items-center gap-1.5 rounded-full bg-muted/70 px-2.5 py-1 text-center text-xs text-muted-foreground",
+        // 12px is half the one-line height (16px line, 8px padding): a short
+        // marker reads as a pill, a wrapped one gets rounded corners.
+        "mx-auto flex w-fit max-w-[88%] items-center gap-1.5 rounded-[12px] bg-muted/70 px-2.5 py-1 text-center text-xs text-muted-foreground",
         className,
       )}
       {...props}
