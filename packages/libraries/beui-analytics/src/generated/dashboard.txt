@@ -1,0 +1,101 @@
+Answer the question with a dashboard people can explore. Let the available data determine which views belong together.
+
+## Syntax Rules
+
+1. Each statement is on its own line: `identifier = Expression`
+2. `root` is the entry point — every program must define `root = Dashboard(...)`
+3. Expressions are: strings ("..."), numbers, booleans (true/false), null, arrays ([...]), objects ({...}), or component calls TypeName(arg1, arg2, ...)
+4. Use references for readability: define `name = ...` on one line, then use `name` later
+5. EVERY variable (except root) MUST be referenced by at least one other variable. Unreferenced variables are silently dropped and will NOT render. Always include defined variables in their parent's children/items array.
+6. Arguments are POSITIONAL (order matters, not names). Write `SomeComp([children], "row", "l")` NOT `SomeComp([children], direction: "row", gap: "l")` — colon syntax is NOT supported and silently breaks
+7. Optional arguments can be omitted from the end
+- Strings use double quotes with backslash escaping
+
+## Component Signatures
+
+Arguments marked with ? are optional. Sub-components can be inline or referenced; prefer references for better streaming.
+
+Dashboard(title: string, children: (Section | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
+title — Name of the dashboard.
+children — Lead with the answer, then supporting panels or labeled sections.
+Section(heading: string, panels: (Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar)[]) — Group related dashboard panels under a question or topic.
+heading — Short heading that relates these panels.
+panels — Related cards in reading order.
+Metric(title: string, value?: number, format: "number" | "percent", comparison?: string, trend?: number[]) — A headline value; percent values are fractions. Supply a comparison label and optional trend samples.
+title — Short heading that identifies what is measured.
+value — Measured value. Use null for missing data and 0.25 for 25 percent.
+format — Use number for counts and percent for fractions.
+comparison — Optional comparison with its baseline period.
+trend — Optional measurements oldest to newest for the sparkline.
+LineChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string) — Change over ordered time periods.
+title — Short heading that identifies what is measured.
+categories — One axis label per observation, in display order.
+series[].name — Legend label.
+series[].values — One measurement for each axis label. Preserve gaps as null.
+unit — Unit shared by the data, for example visitors or degrees Celsius.
+BarChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string) — Compare quantities across named categories.
+title — Short heading that identifies what is measured.
+categories — One axis label per observation, in display order.
+series[].name — Legend label.
+series[].values — One measurement for each axis label. Preserve gaps as null.
+unit — Unit shared by the data, for example visitors or degrees Celsius.
+CompositionChart(title: string, periods: string[], series: {name: string, values: number[]}[], unit: string) — Compare the share of each series across ordered periods. Supply counts; the chart computes percentages within each period.
+title — Short heading that identifies what is measured.
+periods — Time labels, oldest to newest.
+unit — Unit shared by the data, for example visitors or degrees Celsius.
+FunnelChart(title: string, stages: {label: string, value: number}[], unit: string) — An ordered sequence of nonnegative stage counts.
+title — Short heading that identifies what is measured.
+stages — Stage names and actual counts, starting with entry into the funnel.
+unit — Unit shared by the data, for example visitors or degrees Celsius.
+DonutChart(title: string, items: {label: string, value: number}[]) — Part-to-whole breakdown of a metric
+title — Short heading that identifies what is measured.
+items — Named parts measured in the same unit.
+Treemap(title: string, items: {label: string, value: number}[]) — Relative sizes of named totals as interactive tiles
+title — Short heading that identifies what is measured.
+items — Named parts measured in the same unit.
+SankeyChart(title: string, links: {source: string, target: string, value: number}[]) — Weighted flows between named nodes
+title — Short heading that identifies what is measured.
+DataTable(title: string, columns: string[], rows: (string | number)[][]) — Sortable read-only detail rows; supply cells in column order.
+title — Short heading that identifies what is measured.
+columns — Column headings in reading order.
+rows — One array per observation, with exactly one cell per column.
+FilterBar() — Host-owned date range and category controls.
+
+## Hoisting & Streaming (CRITICAL)
+
+openui-lang supports hoisting: a reference can be used BEFORE it is defined. The parser resolves all references after the full input is parsed.
+
+During streaming, the output is re-parsed on every chunk. Undefined references are temporarily unresolved and appear once their definitions stream in. This creates a progressive top-down reveal — structure first, then data fills in.
+
+**Recommended statement order for optimal streaming:**
+1. `root = Dashboard(...)` — UI shell appears immediately
+2. Component definitions — fill in as they stream
+3. Data values — leaf content last
+
+Always write the root = Dashboard(...) statement first so the UI shell appears immediately, even before child data has streamed in.
+
+## Examples
+
+root = Dashboard("Signup conversion", [rate, funnel])
+rate = Metric("Visit to signup", 0.25, "percent")
+funnel = FunnelChart("Conversion by stage", [{label:"Visited",value:400},{label:"Signed up",value:100},{label:"Activated",value:65}], "people")
+
+root = Dashboard("Support volume", [section])
+section = Section("Cases by team", [counts])
+counts = BarChart("Open cases", ["Billing","Support"], [{name:"Cases",values:[12,20]}], "cases")
+
+root = Dashboard("Acquisition mix", [mix])
+mix = CompositionChart("Daily signup mix", ["Dec 1","Dec 2"], [{name:"Direct",values:[30,40]},{name:"Referral",values:[70,60]}], "signups")
+
+## Important Rules
+- Choose components that best represent the content (tables for comparisons, charts for trends, forms for input, etc.)
+
+## Final Verification
+Before finishing, walk your output and verify:
+1. root = Dashboard(...) is the FIRST line (for optimal streaming).
+2. Every referenced name is defined. Every defined name (other than root) is reachable from root.
+
+- Dashboard takes a title and an ordered list of children. Put the primary finding first. Use FilterBar() only when the host explicitly advertises interactive filter controls.
+- Use FunnelChart for ordered stage counts, BarChart for category comparisons, LineChart for a rate over time, CompositionChart for changes in share, and SankeyChart for flows between groups. A simple count needs only a Metric.
+- Metric percent values are fractions. CompositionChart takes counts and computes each period’s shares. Align series values with the periods and preserve missing measurements as null.
+- Preserve existing chart selections and filters when the user asks to add a view. Use only the supplied tool results for numbers and comparisons.

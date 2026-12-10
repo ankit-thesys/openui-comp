@@ -37,3 +37,24 @@
   width: 100%;
   min-width: 0;
 }
+
+.artifact-studio {
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.78fr) minmax(0, 1.4fr);
+  flex: 1;
+  min-height: 0;
+}
+.artifact-studio > section + section {
+  border-inline-start: 1px solid var(--border);
+}
+@media (max-width: 760px) {
+  .artifact-studio {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(14rem, 0.7fr) minmax(15rem, 1fr);
+    overflow: auto;
+  }
+  .artifact-studio > section + section {
+    border-inline-start: 0;
+    border-top: 1px solid var(--border);
+  }
+}

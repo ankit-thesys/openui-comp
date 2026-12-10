@@ -10,16 +10,21 @@ export const category = z.enum(["All channels", ...channels]);
 export const scope = z.object({ range, category });
 
 function querySignups(args: Record<string, unknown>) {
-  const { facts, evidence } = report(scope.parse(args));
-  return { facts, evidence };
+  const { facts, evidence, rate, stages, grouped, dates, trend } = report(scope.parse(args));
+  return { facts, evidence, rate, stages, grouped, dates, trend };
 }
-const dashboards = new OpenUIClient().defineDashboard({
+export const owner = { userId: "beui-artifact-studio" };
+export const cloud = new OpenUIClient({
+  baseUrl: "https://api.dev.thesys.dev",
+  apiKey: process.env.THESYS_API_KEY_DEV,
+});
+export const dashboards = cloud.defineDashboard({
   ...dashboardConfig,
-  model: "anthropic/" + (process.env.ANTHROPIC_MODEL || "claude-haiku-5-5"),
+  model: process.env.OPENUI_DASHBOARD_MODEL || "anthropic/claude-sonnet-5.5",
   tools: {
     query_signups: {
       description:
-        "Read synthetic visits, signups and activations in the inclusive date range and selected channel.",
+        "Read demo acquisition events through 2026-12-08. Returns facts.visits, facts.signups and facts.activated as counts, rate as a fraction, stages as [{label,value}], grouped as [{channel,visits,signups,activated}], and parallel dates and trend arrays. Pass range {from,to} and category All channels for combined counts.",
       parameters: z.toJSONSchema(scope),
       execute: querySignups,
     },

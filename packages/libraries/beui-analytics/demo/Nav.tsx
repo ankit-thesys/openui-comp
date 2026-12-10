@@ -1,4 +1,11 @@
-import { ChartNoAxesCombined, Layers, MessagesSquare, PanelsTopLeft, Plus } from "lucide-react";
+import {
+  ChartNoAxesCombined,
+  Layers,
+  MessagesSquare,
+  PanelsTopLeft,
+  Plane,
+  Plus,
+} from "lucide-react";
 import {
   AnimatedSidebar,
   AnimatedSidebarContent,
@@ -9,7 +16,7 @@ import {
   AnimatedSidebarMenuButton,
   AnimatedSidebarMenuItem,
 } from "../src/vendor/components/motion/animated-sidebar";
-export type Page = "Dashboard" | "Chat" | "Components";
+export type Page = "Dashboard" | "Chat" | "Travel" | "Components";
 export function Nav({
   page,
   onPage,
@@ -22,6 +29,7 @@ export function Nav({
   const items = [
     { name: "Dashboard", icon: ChartNoAxesCombined },
     { name: "Chat", icon: MessagesSquare },
+    { name: "Travel", icon: Plane },
     { name: "Components", icon: PanelsTopLeft },
   ] as const;
   return (
@@ -33,7 +41,7 @@ export function Nav({
       <AnimatedSidebarHeader>
         <div className="flex items-center gap-2 px-2 py-2 font-semibold tracking-tight">
           <Layers size={19} />
-          beUI Analytics
+          beUI Workspace
         </div>
       </AnimatedSidebarHeader>
       <AnimatedSidebarContent>

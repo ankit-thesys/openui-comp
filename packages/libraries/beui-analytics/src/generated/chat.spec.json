@@ -1,0 +1,476 @@
+{
+  "root": "Conversation",
+  "components": {
+    "Conversation": {
+      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief)[])",
+      "description": "Ordered interactive blocks for a single conversational turn.\nblocks — Blocks needed for this reply, in reading order."
+    },
+    "Activity": {
+      "signature": "Activity(state: {step: \"flights\"} | {step: \"cabin\", flight: \"BI201\" | \"BI207\", date: string} | {step: \"review\", flight: \"BI201\" | \"BI207\", date: string, seat: string} | {step: \"pass\", flight: \"BI201\" | \"BI207\", date: string, seat: string} | {step: \"shelf\"} | {step: \"issue\", issue: \"after-dark\" | \"quiet-type\" | \"on-paper\"} | {step: \"rated\", issue: \"after-dark\" | \"quiet-type\" | \"on-paper\", stars: number} | {step: \"game\", cards: number[], score: number, last: string})",
+      "description": "An interactive flight, reading or game step. The host validates choices and supplies the next state.\nstate — Validated activity state returned by the host. Keep the chosen issue, flight, or game round."
+    },
+    "ComponentExamples": {
+      "signature": "ComponentExamples(names: string[])",
+      "description": "Show installed beUI previews by registry slug.\nnames — Exact installed beUI slugs from the component dictionary."
+    },
+    "Destination": {
+      "signature": "Destination(name: string, region: string, latitude: number, longitude: number)",
+      "description": "A located place with an interactive OpenStreetMap and a larger map link. Use after resolving an actual place.\nname — Place name returned by the location lookup.\nregion — State or region and country, to distinguish places with the same name.\nlatitude — Latitude in decimal degrees from the selected geocoding result.\nlongitude — Longitude in decimal degrees from that same result."
+    },
+    "Forecast": {
+      "signature": "Forecast(place: string, days: {date: string, low?: number, high?: number}[])",
+      "description": "Daily temperature range for a destination. Show only forecast dates and measurements supplied by the weather tool.\nplace — Resolved city name.\ndays — Days in chronological order.\ndays[].date — ISO local forecast date.\ndays[].low — Daily minimum in Celsius, null if missing.\ndays[].high — Daily maximum in Celsius, null if missing."
+    },
+    "StayComparison": {
+      "signature": "StayComparison(city: string, options: {name: string, bestFor: string, tradeoff: string}[])",
+      "description": "Compare neighborhoods or accommodation styles against the traveler's priorities. Use for deciding where to stay before booking.\ncity — Destination city for all options.\noptions — Two or three distinct choices. Include live prices only if verified by a separate host tool.\noptions[].name — Neighborhood or accommodation style.\noptions[].bestFor — Traveler preference that fits this option.\noptions[].tradeoff — Practical compromise such as distance, noise or access."
+    },
+    "Brief": {
+      "signature": "Brief(title: string, steps: string[])",
+      "description": "A short recommendation or plan with an ordered set of actionable details.\ntitle — Specific recommendation or plan name.\nsteps — Concrete steps in the order someone would take them."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Conversation": {
+        "$ref": "#/$defs/Conversation"
+      },
+      "Activity": {
+        "$ref": "#/$defs/Activity"
+      },
+      "ComponentExamples": {
+        "$ref": "#/$defs/ComponentExamples"
+      },
+      "Destination": {
+        "$ref": "#/$defs/Destination"
+      },
+      "Forecast": {
+        "$ref": "#/$defs/Forecast"
+      },
+      "StayComparison": {
+        "$ref": "#/$defs/StayComparison"
+      },
+      "Brief": {
+        "$ref": "#/$defs/Brief"
+      }
+    },
+    "required": [
+      "Conversation",
+      "Activity",
+      "ComponentExamples",
+      "Destination",
+      "Forecast",
+      "StayComparison",
+      "Brief"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Conversation": {
+        "type": "object",
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Activity"
+                },
+                {
+                  "$ref": "#/$defs/ComponentExamples"
+                },
+                {
+                  "$ref": "#/$defs/Destination"
+                },
+                {
+                  "$ref": "#/$defs/Forecast"
+                },
+                {
+                  "$ref": "#/$defs/StayComparison"
+                },
+                {
+                  "$ref": "#/$defs/Brief"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "blocks"
+        ],
+        "additionalProperties": false,
+        "description": "Ordered interactive blocks for a single conversational turn.\nblocks — Blocks needed for this reply, in reading order."
+      },
+      "Activity": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "const": "flights"
+                  }
+                },
+                "required": [
+                  "step"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "const": "cabin"
+                  },
+                  "flight": {
+                    "type": "string",
+                    "enum": [
+                      "BI201",
+                      "BI207"
+                    ]
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  }
+                },
+                "required": [
+                  "step",
+                  "flight",
+                  "date"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "const": "review"
+                  },
+                  "flight": {
+                    "type": "string",
+                    "enum": [
+                      "BI201",
+                      "BI207"
+                    ]
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "seat": {
+                    "type": "string",
+                    "pattern": "^[1-5][A-F]$"
+                  }
+                },
+                "required": [
+                  "step",
+                  "flight",
+                  "date",
+                  "seat"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "const": "pass"
+                  },
+                  "flight": {
+                    "type": "string",
+                    "enum": [
+                      "BI201",
+                      "BI207"
+                    ]
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "seat": {
+                    "type": "string",
+                    "pattern": "^[1-5][A-F]$"
+                  }
+                },
+                "required": [
+                  "step",
+                  "flight",
+                  "date",
+                  "seat"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "const": "shelf"
+                  }
+                },
+                "required": [
+                  "step"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "const": "issue"
+                  },
+                  "issue": {
+                    "type": "string",
+                    "enum": [
+                      "after-dark",
+                      "quiet-type",
+                      "on-paper"
+                    ]
+                  }
+                },
+                "required": [
+                  "step",
+                  "issue"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "const": "rated"
+                  },
+                  "issue": {
+                    "type": "string",
+                    "enum": [
+                      "after-dark",
+                      "quiet-type",
+                      "on-paper"
+                    ]
+                  },
+                  "stars": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                },
+                "required": [
+                  "step",
+                  "issue",
+                  "stars"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "const": "game"
+                  },
+                  "cards": {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 13
+                    }
+                  },
+                  "score": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "last": {
+                    "type": "string",
+                    "maxLength": 90
+                  }
+                },
+                "required": [
+                  "step",
+                  "cards",
+                  "score",
+                  "last"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false,
+        "description": "An interactive flight, reading or game step. The host validates choices and supplies the next state.\nstate — Validated activity state returned by the host. Keep the chosen issue, flight, or game round."
+      },
+      "ComponentExamples": {
+        "type": "object",
+        "properties": {
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "names"
+        ],
+        "additionalProperties": false,
+        "description": "Show installed beUI previews by registry slug.\nnames — Exact installed beUI slugs from the component dictionary."
+      },
+      "Destination": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "name",
+          "region",
+          "latitude",
+          "longitude"
+        ],
+        "additionalProperties": false,
+        "description": "A located place with an interactive OpenStreetMap and a larger map link. Use after resolving an actual place.\nname — Place name returned by the location lookup.\nregion — State or region and country, to distinguish places with the same name.\nlatitude — Latitude in decimal degrees from the selected geocoding result.\nlongitude — Longitude in decimal degrees from that same result."
+      },
+      "Forecast": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "low": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "high": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "date",
+                "low",
+                "high"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "place",
+          "days"
+        ],
+        "additionalProperties": false,
+        "description": "Daily temperature range for a destination. Show only forecast dates and measurements supplied by the weather tool.\nplace — Resolved city name.\ndays — Days in chronological order.\ndays[].date — ISO local forecast date.\ndays[].low — Daily minimum in Celsius, null if missing.\ndays[].high — Daily maximum in Celsius, null if missing."
+      },
+      "StayComparison": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "bestFor": {
+                  "type": "string"
+                },
+                "tradeoff": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "bestFor",
+                "tradeoff"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "city",
+          "options"
+        ],
+        "additionalProperties": false,
+        "description": "Compare neighborhoods or accommodation styles against the traveler's priorities. Use for deciding where to stay before booking.\ncity — Destination city for all options.\noptions — Two or three distinct choices. Include live prices only if verified by a separate host tool.\noptions[].name — Neighborhood or accommodation style.\noptions[].bestFor — Traveler preference that fits this option.\noptions[].tradeoff — Practical compromise such as distance, noise or access."
+      },
+      "Brief": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "steps"
+        ],
+        "additionalProperties": false,
+        "description": "A short recommendation or plan with an ordered set of actionable details.\ntitle — Specific recommendation or plan name.\nsteps — Concrete steps in the order someone would take them."
+      }
+    }
+  }
+}

@@ -11,17 +11,23 @@ pnpm install
 pnpm --filter @openuidev/beui-analytics dev
 ```
 
-Supply `ANTHROPIC_API_KEY` to the server process to enable chat. In the Thesys workspace, use `scripts/keys.sh run openui-comp -- pnpm --dir <worktree> --filter @openuidev/beui-analytics dev`. The dashboard and gallery work without a provider. The server defaults to `claude-haiku-5-5`. Set `ANTHROPIC_MODEL` to use another Claude model available to your account. A conversation sends the question, up to five prior exchanges, and aggregate synthetic data for the selected filters to Anthropic.
+The local demo uses `ANTHROPIC_API_KEY` for chat and `THESYS_API_KEY_DEV` for cloud dashboards. The workspace key helper supplies both to the Vite process. From the Thesys workspace root, set `BEUI_WORKTREE` to the fork checkout and run:
 
-The workspace opens in chat. Pick a flight and seat, browse an issue and rate it, or play a five-round card game. The Components tab opens a searchable dictionary with live previews and upstream documentation. Choose **Build a conversion dashboard** to watch Claude invoke the dashboard tool and stream an answer. **Compare channels** runs a read-only query. **Add activation flow** edits the current board; the board survives a refresh in the same tab. Choose **Ask Claude** and try “Show the signup mix as a donut and traffic as a treemap.” Open the answer as a dashboard to change its date or channel. Choose **Components** to explore chart, agent, control and block previews. The theme toggle switches the entire workspace.
+```sh
+scripts/keys.sh run QA -- "$PWD/scripts/keys.sh" run openui-comp -- pnpm --dir "$BEUI_WORKTREE" --filter @openuidev/beui-analytics dev --port 4389
+```
+
+**Dashboard** creates a saved Thesys development artifact. Ask a follow-up in the left pane to edit the selected artifact. The right pane streams its OpenUI program and resolves its queries with the SDK interpreter. Reopen it from the saved list or its URL. Each browser in this local demo shares the user `beui-artifact-studio`.
+
+**Travel** resolves destinations and three-day forecasts through Open-Meteo and displays the location on OpenStreetMap. Try “Map Porto and check its forecast,” then ask for a weekend itinerary. Flight selection and seat reservations use sample inventory. **Chat** also offers the reading and game flows. **Components** shows the installed beUI dictionary and interactive examples.
 
 ## Use the library
 
 Import `library` and `AnalyticsFilterProvider` from `@openuidev/beui-analytics` and `@openuidev/beui-analytics/styles.css` through Tailwind CSS v4. The `/chat` export provides the chat components. Consumers need support for TypeScript and JSX source packages.
 
-For an OpenUI Dashboards server, import `dashboardConfig` from `@openuidev/beui-analytics/dashboard` and pass it to `openui.defineDashboard({ ...dashboardConfig, model, tools })`. The export contains the CLI-generated beUI spec and its generation rules and examples. The client uses the same registered React `library`. The demo registers its signup data tool with the SDK and runs it through the dashboard interpreter locally. It stores the demo board in the browser tab. After changing component signatures, regenerate the server spec with `openui generate src/index.tsx --spec --out src/generated/dashboard.json` from this package.
+Use `/dashboard-kit` for the dashboard library and `/chat-kit` for the conversation library. Each exports its own library and prompt options. Supply the reusable ComponentSamples from /catalog to ConversationHost.renderExamples when embedding the installed previews. The /dictionary export provides their use cases. The `/dashboard` entry provides the serialized library configuration for `OpenUIClient.defineDashboard`.
 
-Run `pnpm --filter @openuidev/beui-analytics typecheck` and `pnpm --filter @openuidev/beui-analytics build` to verify locally. Vite dev and preview both serve the server-side chat endpoint. For a static deployment, provide a separate backend.
+Run `pnpm --filter @openuidev/beui-analytics generate` after editing a component schema or example. OpenUI CLI writes each kit’s prompt and serialized spec under `src/generated/`. Dashboard generation consumes the dashboard spec. The chat model receives the generated chat instructions through its visual reply tool.
 
 The [spec](docs/specs/beui-analytics.md) describes the analytics views. Theme styles and gallery examples use the public [beUI source at 76c1804](https://github.com/starc007/ui-components/tree/76c18048d1cd390dfa06cf3d4ad8417c3b1ec734). The upstream [MIT notice](src/vendor/LICENSE) accompanies the source.
 

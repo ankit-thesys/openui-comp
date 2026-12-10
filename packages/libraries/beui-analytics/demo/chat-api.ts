@@ -15,10 +15,14 @@ import { findComponents, uses } from "./component-guide";
 import { collections, selectExamples } from "./component-names";
 import { channels, program, views } from "./data";
 
+import { readFileSync } from "node:fs";
 import type { AgentEvent, ToolName } from "./agent-events";
-import { category, range, runSignupQuery, scope } from "./dashboard";
+import { category, dashboards, owner, range, runSignupQuery, scope } from "./dashboard";
+import { lookupTrip, tripLookup } from "./travel";
+const chatPrompt = readFileSync(new URL("../src/generated/chat.txt", import.meta.url), "utf8");
 const chartViews = z.array(z.enum(views)).max(views.length);
 const input = z.object({
+  workspace: z.enum(["Chat", "Travel"]).default("Chat"),
   experience: experienceSchema.optional(),
   choice: actionSchema.optional(),
   history: z
@@ -32,6 +36,7 @@ const input = z.object({
     .max(5),
   question: z.string().trim().min(1).max(1200),
   filters: scope,
+  artifactId: z.string().max(160).optional(),
   board: z.object({ title: z.string().max(100), views: chartViews }),
 });
 const queryArgs = z.object({
@@ -62,7 +67,24 @@ const properties = {
     description: "Omit to keep the current channel.",
   },
 };
-const tools: Anthropic.Tool[] = [
+const availableTools: Anthropic.Tool[] = [
+  {
+    name: "lookup_destination",
+    description:
+      "Locate a city or town on a map. Request the three-day forecast when relevant. Geocoding and weather come from Open-Meteo.",
+    input_schema: z.toJSONSchema(tripLookup) as Anthropic.Tool.InputSchema,
+  },
+  {
+    name: "compose_reply",
+    description:
+      "Compose a visual response, a comparison of places to stay, an itinerary or practical checklist with the conversation library. The program field follows this generated library prompt.\n" +
+      chatPrompt,
+    input_schema: {
+      type: "object",
+      properties: { program: { type: "string" } },
+      required: ["program"],
+    },
+  },
   {
     name: "find_components",
     description:
@@ -110,7 +132,7 @@ const tools: Anthropic.Tool[] = [
   {
     name: "update_dashboard",
     description:
-      "Prepare a named dashboard from a filtered event query. Use replace for a new board or add to retain existing views. The host saves it when the run completes.",
+      "Prepare a named dashboard from a filtered event query. Use replace for a new board or add to retain existing views. Creates a saved Thesys Cloud dashboard. Use only when a person requests a dashboard. They can edit it in Dashboard studio.",
     input_schema: {
       type: "object",
       properties: {
@@ -168,7 +190,10 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
       reject(400, "Invalid chat request.");
       return;
     }
-    const { filters, history, question, board, experience, choice } = parsed.data;
+    const { filters, history, question, board, experience, choice, workspace } = parsed.data;
+    const tools = availableTools.filter(
+      (t) => workspace !== "Travel" || !["query_signups", "update_dashboard"].includes(t.name),
+    );
     const client = new Anthropic({ maxRetries: 0, timeout: 90000 });
     const model = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
     res.writeHead(200, {
@@ -189,232 +214,328 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
     messages.push({ role: "user", content: question });
     const system =
       instructions +
+      (workspace === "Travel"
+        ? " You are helping plan a trip. Resolve places before quoting weather. When comparing neighborhoods or stays, show the tradeoffs in a StayComparison block. Use Brief for a day-by-day itinerary. Ask for the traveler’s dates or budget when needed. State when prices or availability are unknown."
+        : "") +
       "\nCurrent workspace: " +
       JSON.stringify({
         dashboard: { ...board, filters },
         signupDataThrough: "2026-12-08",
         activity: experience,
       });
-    let name: ToolName, id: string, argsInput: unknown;
-    let assistantBlocks: Anthropic.ContentBlock[] | undefined;
-    if (choice && experience) {
-      name = "continue_experience";
-      id = "choice-" + crypto.randomUUID();
-      argsInput = { choice };
-      send({ type: "tool.started", id, name });
-    } else {
-      const plan = client.messages.stream(
-        {
-          model,
-          system,
-          messages,
-          tools,
-          tool_choice: { type: "auto", disable_parallel_tool_use: true },
-          max_tokens: 1100,
-        },
-        { signal: abort.signal },
-      );
-      plan.on("text", (text) => send({ type: "text.delta", text }));
-      plan.on("streamEvent", (event) => {
-        if (event.type === "content_block_start" && event.content_block.type === "tool_use") {
-          const { id, name } = event.content_block;
-          if (tools.some((t) => t.name === name))
-            send({ type: "tool.started", id, name: name as ToolName });
+    // Read tools can lead to a composed response or a preview of a dictionary result.
+    // Every follow-up tool receives the actual result from its predecessor.
+    let nextTools = tools;
+    while (true) {
+      let name: ToolName, id: string, argsInput: unknown;
+      let assistantBlocks: Anthropic.ContentBlock[] | undefined;
+      if (choice && experience) {
+        name = "continue_experience";
+        id = "choice-" + crypto.randomUUID();
+        argsInput = { choice };
+        send({ type: "tool.started", id, name });
+      } else {
+        const plan = client.messages.stream(
+          {
+            model,
+            system,
+            messages,
+            tools: nextTools.length ? nextTools : tools,
+            tool_choice: nextTools.length
+              ? { type: "auto", disable_parallel_tool_use: true }
+              : { type: "none" },
+            max_tokens: 2100,
+          },
+          { signal: abort.signal },
+        );
+        plan.on("text", (text) => send({ type: "text.delta", text }));
+        plan.on("streamEvent", (event) => {
+          if (event.type === "content_block_start" && event.content_block.type === "tool_use") {
+            const { id, name } = event.content_block;
+            if (tools.some((t) => t.name === name))
+              send({ type: "tool.started", id, name: name as ToolName });
+          }
+        });
+        const action = await plan.finalMessage();
+        if (action.stop_reason === "end_turn") {
+          send({ type: "run.completed" });
+          return;
         }
-      });
-      const action = await plan.finalMessage();
-      if (action.stop_reason === "end_turn") {
+        const call = action.content.find((b) => b.type === "tool_use");
+        if (
+          action.stop_reason !== "tool_use" ||
+          !call ||
+          !nextTools.some((t) => t.name === call.name)
+        )
+          throw Error("Incomplete tool call");
+        id = call.id;
+        name = call.name as ToolName;
+        argsInput = call.input;
+        assistantBlocks = action.content;
+        if (action.content.some((b) => b.type === "text" && b.text.trim()))
+          send({ type: "text.delta", text: "\n\n" });
+      }
+      let evidenceForReply: unknown;
+      if (name === "lookup_destination") {
+        try {
+          const result = await lookupTrip(tripLookup.parse(argsInput), abort.signal);
+          const city = result.places[0];
+          const blocks = city ? ["location", ...(result.days.length ? ["forecast"] : [])] : [];
+          const chatProgram = city
+            ? "root = Conversation([" +
+              blocks.join(",") +
+              "])\nlocation = Destination(" +
+              [city.name, city.region, city.latitude, city.longitude]
+                .map((v) => JSON.stringify(v))
+                .join(",") +
+              ")" +
+              (result.days.length
+                ? "\nforecast = Forecast(" +
+                  JSON.stringify(city.name) +
+                  "," +
+                  JSON.stringify(result.days) +
+                  ")"
+                : "")
+            : "";
+          send({
+            type: "tool.result",
+            name,
+            id,
+            summary: city
+              ? "Located " + city.name + " · " + result.days.length + " forecast days"
+              : "No location matched",
+            chatProgram,
+            filters,
+            views: [],
+            program: "",
+          });
+          evidenceForReply = result;
+        } catch (error) {
+          if (abort.signal.aborted) throw error;
+          send({
+            type: "tool.result",
+            name,
+            id,
+            summary: "Location lookup unavailable",
+            filters,
+            views: [],
+            program: "",
+          });
+          evidenceForReply = { error: "Location service unavailable. Offer to retry." };
+        }
+      } else if (name === "compose_reply") {
+        const { program: chatProgram } = z
+          .object({ program: z.string().max(12000) })
+          .parse(argsInput);
+        send({
+          type: "tool.result",
+          name,
+          id,
+          summary: "Prepared a conversational block",
+          chatProgram,
+          filters,
+          views: [],
+          program: "",
+        });
+        evidenceForReply = { shown: chatProgram };
+      } else if (name === "open_experience" || name === "continue_experience") {
+        const draw = () => randomInt(1, 14);
+        let next: Experience;
+        if (name === "open_experience") {
+          const { activity } = z
+            .object({ activity: z.enum(["flight", "reading", "game"]) })
+            .parse(argsInput);
+          next =
+            activity === "flight"
+              ? { step: "flights" }
+              : activity === "reading"
+                ? { step: "shelf" }
+                : { step: "game", cards: [draw()], score: 0, last: "" };
+        } else {
+          if (!experience) throw Error("Open an activity first.");
+          const { choice } = z.object({ choice: actionSchema }).parse(argsInput);
+          try {
+            next = advance(experience, choice, draw);
+          } catch {
+            send({
+              type: "run.error",
+              error: "That choice is unavailable. Pick an available option in the latest card.",
+            });
+            return;
+          }
+        }
+        const summary = {
+          flights: "Found two sample flights from Bengaluru to Goa",
+          cabin: "Loaded the cabin for the selected departure",
+          review: "Calculated the seat fee and trip total",
+          pass: "Saved the demo pass in this conversation",
+          shelf: "Opened three magazine issues",
+          issue: "Opened the selected excerpt",
+          rated: "Added the rating to this conversation",
+          game: "Dealt the next card",
+        }[next.step];
+        send({
+          type: "tool.result",
+          id,
+          name,
+          experience: next,
+          summary,
+          filters,
+          views: [],
+          program: "",
+        });
+        evidenceForReply = {
+          summary,
+          state: next,
+          details:
+            next.step === "review" || next.step === "pass"
+              ? itinerary(next)
+              : next.step === "flights"
+                ? flights
+                : next.step === "shelf"
+                  ? issues.map((i) => i.title)
+                  : "issue" in next
+                    ? issues.find((i) => i.id === next.issue)
+                    : undefined,
+        };
+      } else if (name === "find_components") {
+        const { query } = z.object({ query: z.string().max(160) }).parse(argsInput);
+        const matches = findComponents(query);
+        const results = matches.slice(0, 6).map((e) => ({
+          name: e.title,
+          slug: e.slug,
+          description: e.description,
+          use: uses[e.slug],
+          url: e.url,
+        }));
+        send({
+          type: "tool.result",
+          id,
+          name,
+          summary: matches.length + " dictionary matches",
+          references: results,
+          filters,
+          views: [],
+          program: "",
+        });
+        evidenceForReply = { matches: results, total: matches.length };
+      } else if (name === "show_components") {
+        const { names, collection } = z
+          .object({
+            names: z.array(z.string().max(100)).max(206).default([]),
+            collection: z.enum(collections).optional(),
+          })
+          .parse(argsInput);
+        const components = selectExamples(names, collection);
+        send({
+          type: "tool.result",
+          id,
+          name,
+          components,
+          summary:
+            components.length > 4
+              ? components.length + " interactive previews"
+              : components.join(", ") || "No matching preview",
+          filters,
+          views: [],
+          program: "",
+        });
+        evidenceForReply = {
+          shown: components.length,
+          interactiveExamples: components.slice(0, 8),
+          collection,
+        };
+      } else {
+        const edit = name === "update_dashboard" ? editArgs.parse(argsInput) : undefined;
+        const args = edit ?? queryArgs.parse(argsInput);
+        const selection = {
+          range: args.range ?? filters.range,
+          category: args.category ?? filters.category,
+        };
+        const selected = [...new Set(args.views)];
+        const nextBoard = edit
+          ? {
+              title: edit.title,
+              filters: selection,
+              views: edit.mode === "add" ? [...new Set([...board.views, ...selected])] : selected,
+            }
+          : undefined;
+        const { facts, evidence } = await runSignupQuery(selection, abort.signal);
+        const summary =
+          facts.visits.toLocaleString("en-US") +
+          " visits · " +
+          facts.signups.toLocaleString("en-US") +
+          " signups · " +
+          selection.category +
+          " · " +
+          selection.range.from +
+          " to " +
+          selection.range.to;
+        send({
+          type: "tool.result",
+          id,
+          name,
+          views: selected,
+          filters: selection,
+          summary,
+          program: selected.length ? program(selected, selection) : "",
+          board: nextBoard,
+          artifactResponse:
+            nextBoard && parsed.data.artifactId && edit?.mode === "add"
+              ? await dashboards.edit({ id: parsed.data.artifactId, prompt: question }, owner, {
+                  signal: abort.signal,
+                })
+              : nextBoard
+                ? await dashboards.create(
+                    {
+                      title: nextBoard.title,
+                      prompt:
+                        question +
+                        "\nRequested panels: " +
+                        nextBoard.views.join(", ") +
+                        ". Data scope: " +
+                        JSON.stringify(selection),
+                    },
+                    owner,
+                    { signal: abort.signal },
+                  )
+                : undefined,
+        });
+        evidenceForReply = { facts, evidence, views: selected, preparedDashboard: nextBoard };
+      }
+      // A button already carries the user's exact choice. Commit the tool result
+      // directly; free-form messages go back to Claude with the current state.
+      if (choice && experience) {
         send({ type: "run.completed" });
         return;
       }
-      const call = action.content.find((b) => b.type === "tool_use");
-      if (action.stop_reason !== "tool_use" || !call || !tools.some((t) => t.name === call.name))
-        throw Error("Incomplete tool call");
-      id = call.id;
-      name = call.name as ToolName;
-      argsInput = call.input;
-      assistantBlocks = action.content;
-      if (action.content.some((b) => b.type === "text" && b.text.trim()))
-        send({ type: "text.delta", text: "\n\n" });
+      if (!assistantBlocks) throw Error("Missing tool call.");
+      messages.push(
+        { role: "assistant", content: assistantBlocks },
+        {
+          role: "user",
+          content: [
+            { type: "tool_result", tool_use_id: id, content: JSON.stringify(evidenceForReply) },
+          ],
+        },
+      );
+      nextTools =
+        name === "lookup_destination"
+          ? tools.filter((t) => t.name === "compose_reply")
+          : name === "find_components"
+            ? tools.filter((t) => t.name === "show_components")
+            : [];
     }
-    let evidenceForReply: unknown;
-    if (name === "open_experience" || name === "continue_experience") {
-      const draw = () => randomInt(1, 14);
-      let next: Experience;
-      if (name === "open_experience") {
-        const { activity } = z
-          .object({ activity: z.enum(["flight", "reading", "game"]) })
-          .parse(argsInput);
-        next =
-          activity === "flight"
-            ? { step: "flights" }
-            : activity === "reading"
-              ? { step: "shelf" }
-              : { step: "game", cards: [draw()], score: 0, last: "" };
-      } else {
-        if (!experience) throw Error("Open an activity first.");
-        const { choice } = z.object({ choice: actionSchema }).parse(argsInput);
-        try {
-          next = advance(experience, choice, draw);
-        } catch {
-          send({
-            type: "run.error",
-            error: "That choice is unavailable. Pick an available option in the latest card.",
-          });
-          return;
-        }
-      }
-      const summary = {
-        flights: "Found two sample flights from Bengaluru to Goa",
-        cabin: "Loaded the cabin for the selected departure",
-        review: "Calculated the seat fee and trip total",
-        pass: "Saved the demo pass in this conversation",
-        shelf: "Opened three magazine issues",
-        issue: "Opened the selected excerpt",
-        rated: "Added the rating to this conversation",
-        game: "Dealt the next card",
-      }[next.step];
-      send({
-        type: "tool.result",
-        id,
-        name,
-        experience: next,
-        summary,
-        filters,
-        views: [],
-        program: "",
-      });
-      evidenceForReply = {
-        summary,
-        state: next,
-        details:
-          next.step === "review" || next.step === "pass"
-            ? itinerary(next)
-            : next.step === "flights"
-              ? flights
-              : next.step === "shelf"
-                ? issues.map((i) => i.title)
-                : "issue" in next
-                  ? issues.find((i) => i.id === next.issue)
-                  : undefined,
-      };
-    } else if (name === "find_components") {
-      const { query } = z.object({ query: z.string().max(160) }).parse(argsInput);
-      const matches = findComponents(query);
-      const results = matches.slice(0, 6).map((e) => ({
-        name: e.title,
-        slug: e.slug,
-        description: e.description,
-        use: uses[e.slug],
-        url: e.url,
-      }));
-      send({
-        type: "tool.result",
-        id,
-        name,
-        summary: matches.length + " dictionary matches",
-        references: results,
-        filters,
-        views: [],
-        program: "",
-      });
-      evidenceForReply = { matches: results, total: matches.length };
-    } else if (name === "show_components") {
-      const { names, collection } = z
-        .object({
-          names: z.array(z.string().max(100)).max(206).default([]),
-          collection: z.enum(collections).optional(),
-        })
-        .parse(argsInput);
-      const components = selectExamples(names, collection);
-      send({
-        type: "tool.result",
-        id,
-        name,
-        components,
-        summary:
-          components.length > 4
-            ? components.length + " interactive previews"
-            : components.join(", ") || "No matching preview",
-        filters,
-        views: [],
-        program: "",
-      });
-      evidenceForReply = {
-        shown: components.length,
-        interactiveExamples: components.slice(0, 8),
-        collection,
-      };
-    } else {
-      const edit = name === "update_dashboard" ? editArgs.parse(argsInput) : undefined;
-      const args = edit ?? queryArgs.parse(argsInput);
-      const selection = {
-        range: args.range ?? filters.range,
-        category: args.category ?? filters.category,
-      };
-      const selected = [...new Set(args.views)];
-      const nextBoard = edit
-        ? {
-            title: edit.title,
-            filters: selection,
-            views: edit.mode === "add" ? [...new Set([...board.views, ...selected])] : selected,
-          }
-        : undefined;
-      const { facts, evidence } = await runSignupQuery(selection, abort.signal);
-      const summary =
-        facts.visits.toLocaleString("en-US") +
-        " visits · " +
-        facts.signups.toLocaleString("en-US") +
-        " signups · " +
-        selection.category +
-        " · " +
-        selection.range.from +
-        " to " +
-        selection.range.to;
-      send({
-        type: "tool.result",
-        id,
-        name,
-        views: selected,
-        filters: selection,
-        summary,
-        program: selected.length ? program(selected, selection) : "",
-        board: nextBoard,
-      });
-      evidenceForReply = { facts, evidence, views: selected, preparedDashboard: nextBoard };
-    }
-    // A button already carries the user's exact choice. Commit the tool result
-    // directly; free-form messages go back to Claude with the current state.
-    if (choice && experience) {
-      send({ type: "run.completed" });
-      return;
-    }
-    if (!assistantBlocks) throw Error("Missing tool call.");
-    messages.push(
-      { role: "assistant", content: assistantBlocks },
-      {
-        role: "user",
-        content: [
-          { type: "tool_result", tool_use_id: id, content: JSON.stringify(evidenceForReply) },
-        ],
-      },
-    );
-    const response = client.messages.stream(
-      { model, system, messages, tools, tool_choice: { type: "none" }, max_tokens: 900 },
-      { signal: abort.signal },
-    );
-    response.on("text", (text) => {
-      if (text) send({ type: "text.delta", text });
-    });
-    const final = await response.finalMessage();
-    if (
-      final.stop_reason !== "end_turn" ||
-      !final.content.some((b) => b.type === "text" && b.text.trim())
-    )
-      throw Error("Incomplete answer");
-    send({ type: "run.completed" });
   } catch (e) {
     if (!abort.signal.aborted) {
+      console.warn(
+        "beUI chat failed",
+        e instanceof Anthropic.APIError
+          ? "provider HTTP " + e.status
+          : e instanceof Error
+            ? e.name + " " + e.message.slice(0, 160)
+            : "Unknown error",
+      );
       const message =
         e instanceof Anthropic.APIError
           ? "Anthropic returned HTTP " +

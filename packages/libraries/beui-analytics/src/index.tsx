@@ -3,6 +3,7 @@
 import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod/v4";
+import { withFieldDescriptions } from "./field-descriptions";
 import { BarChart as Bars } from "./vendor/components/charts/bar-chart";
 import { CompositionChart as Composition } from "./vendor/components/charts/composition-chart";
 import { DonutChart as Donut } from "./vendor/components/charts/donut-chart";
@@ -114,11 +115,17 @@ const Metric = defineComponent({
   description:
     "A headline value; percent values are fractions. Supply a comparison label and optional trend samples.",
   props: z.object({
-    title: z.string(),
-    value: z.number().nullable(),
-    format: metricFormat,
-    comparison: z.string().optional(),
-    trend: z.array(z.number()).optional(),
+    title: z.string().describe("Short heading that identifies what is measured."),
+    value: z
+      .number()
+      .nullable()
+      .describe("Measured value. Use null for missing data and 0.25 for 25 percent."),
+    format: metricFormat.describe("Use number for counts and percent for fractions."),
+    comparison: z.string().optional().describe("Optional comparison with its baseline period."),
+    trend: z
+      .array(z.number())
+      .optional()
+      .describe("Optional measurements oldest to newest for the sparkline."),
   }),
   component: ({ props: p }) => (
     <Panel title={p.title}>
@@ -140,10 +147,17 @@ const Metric = defineComponent({
   ),
 });
 const seriesSchema = z.object({
-  title: z.string(),
-  categories: z.array(z.string()),
-  series: z.array(z.object({ name: z.string(), values: z.array(z.number().nullable()) })),
-  unit: z.string(),
+  title: z.string().describe("Short heading that identifies what is measured."),
+  categories: z.array(z.string()).describe("One axis label per observation, in display order."),
+  series: z.array(
+    z.object({
+      name: z.string().describe("Legend label."),
+      values: z
+        .array(z.number().nullable())
+        .describe("One measurement for each axis label. Preserve gaps as null."),
+    }),
+  ),
+  unit: z.string().describe("Unit shared by the data, for example visitors or degrees Celsius."),
 });
 const palette = ["#2563eb", "#38bdf8", "#0d9488", "#fbbf24"];
 function SeriesPanel({ kind, p }: { kind: "line" | "bar"; p: z.infer<typeof seriesSchema> }) {
@@ -181,12 +195,12 @@ const CompositionChart = defineComponent({
   description:
     "Compare the share of each series across ordered periods. Supply counts; the chart computes percentages within each period.",
   props: z.object({
-    title: z.string(),
-    periods: z.array(z.string()),
+    title: z.string().describe("Short heading that identifies what is measured."),
+    periods: z.array(z.string()).describe("Time labels, oldest to newest."),
     series: z.array(
       z.object({ name: z.string(), values: z.array(z.number().nonnegative().nullable()) }),
     ),
-    unit: z.string(),
+    unit: z.string().describe("Unit shared by the data, for example visitors or degrees Celsius."),
   }),
   component: ({ props: p }) => {
     const series = (p.series ?? [])
@@ -217,9 +231,11 @@ const FunnelChart = defineComponent({
   name: "FunnelChart",
   description: "An ordered sequence of nonnegative stage counts.",
   props: z.object({
-    title: z.string(),
-    stages: z.array(z.object({ label: z.string(), value: z.number().nonnegative() })),
-    unit: z.string(),
+    title: z.string().describe("Short heading that identifies what is measured."),
+    stages: z
+      .array(z.object({ label: z.string(), value: z.number().nonnegative() }))
+      .describe("Stage names and actual counts, starting with entry into the funnel."),
+    unit: z.string().describe("Unit shared by the data, for example visitors or degrees Celsius."),
   }),
   component: ({ props: p }) => (
     <Panel title={p.title}>
@@ -242,8 +258,10 @@ const FunnelChart = defineComponent({
   ),
 });
 const shareSchema = z.object({
-  title: z.string(),
-  items: z.array(z.object({ label: z.string(), value: z.number().nonnegative() })),
+  title: z.string().describe("Short heading that identifies what is measured."),
+  items: z
+    .array(z.object({ label: z.string(), value: z.number().nonnegative() }))
+    .describe("Named parts measured in the same unit."),
 });
 const DonutChart = defineComponent({
   name: "DonutChart",
@@ -288,7 +306,7 @@ const SankeyChart = defineComponent({
   name: "SankeyChart",
   description: "Weighted flows between named nodes",
   props: z.object({
-    title: z.string(),
+    title: z.string().describe("Short heading that identifies what is measured."),
     links: z.array(
       z.object({ source: z.string(), target: z.string(), value: z.number().nonnegative() }),
     ),
@@ -311,9 +329,11 @@ const DataTable = defineComponent({
   name: "DataTable",
   description: "Sortable read-only detail rows; supply cells in column order.",
   props: z.object({
-    title: z.string(),
-    columns: z.array(z.string()),
-    rows: z.array(z.array(z.union([z.string(), z.number()]))),
+    title: z.string().describe("Short heading that identifies what is measured."),
+    columns: z.array(z.string()).describe("Column headings in reading order."),
+    rows: z
+      .array(z.array(z.union([z.string(), z.number()])))
+      .describe("One array per observation, with exactly one cell per column."),
   }),
   component: ({ props: p }) => (
     <Panel title={p.title}>
@@ -341,25 +361,41 @@ const FilterBar = defineComponent({
   props: z.object({}),
   component: Filters,
 });
+const panel = z.union([
+  Metric.ref,
+  LineChart.ref,
+  BarChart.ref,
+  CompositionChart.ref,
+  FunnelChart.ref,
+  DonutChart.ref,
+  Treemap.ref,
+  SankeyChart.ref,
+  DataTable.ref,
+  FilterBar.ref,
+]);
+const Section = defineComponent({
+  name: "Section",
+  description: "Group related dashboard panels under a question or topic.",
+  props: z.object({
+    heading: z.string().describe("Short heading that relates these panels."),
+    panels: z.array(panel).describe("Related cards in reading order."),
+  }),
+  component: ({ props, renderNode }) => (
+    <section className="col-span-full">
+      <h3 className="mb-3 font-semibold">{props.heading}</h3>
+      <div className="ba-grid">{renderNode(props.panels)}</div>
+    </section>
+  ),
+});
 const Dashboard = defineComponent({
   name: "Dashboard",
-  description: "Responsive collection of metric, chart, filter and table panels.",
+  description:
+    "Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.",
   props: z.object({
-    title: z.string(),
-    children: z.array(
-      z.union([
-        Metric.ref,
-        LineChart.ref,
-        BarChart.ref,
-        CompositionChart.ref,
-        FunnelChart.ref,
-        DonutChart.ref,
-        Treemap.ref,
-        SankeyChart.ref,
-        DataTable.ref,
-        FilterBar.ref,
-      ]),
-    ),
+    title: z.string().describe("Name of the dashboard."),
+    children: z
+      .array(z.union([Section.ref, panel]))
+      .describe("Lead with the answer, then supporting panels or labeled sections."),
   }),
   component: ({ props, renderNode }) => (
     <section className="ba-board" aria-label={props.title}>
@@ -372,6 +408,7 @@ export const library = createLibrary({
   root: "Dashboard",
   components: [
     Dashboard,
+    Section,
     Metric,
     LineChart,
     BarChart,
@@ -382,6 +419,6 @@ export const library = createLibrary({
     SankeyChart,
     DataTable,
     FilterBar,
-  ],
+  ].map(withFieldDescriptions),
 });
 export { promptOptions } from "./prompt-options";

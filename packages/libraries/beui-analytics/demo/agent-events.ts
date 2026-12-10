@@ -4,6 +4,8 @@ import type { View } from "./data";
 import type { Experience } from "../src/experience-state";
 export type Board = { title: string; views: View[]; filters: AnalyticsFilters };
 export type ToolName =
+  | "lookup_destination"
+  | "compose_reply"
   | "query_signups"
   | "update_dashboard"
   | "find_components"
@@ -21,6 +23,8 @@ export type AgentEvent =
       views: View[];
       program: string;
       board?: Board;
+      chatProgram?: string;
+      artifactResponse?: string;
       summary: string;
       experience?: Experience;
       components?: string[];

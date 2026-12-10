@@ -2,8 +2,33 @@
 import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import { createContext, useContext, type ReactNode } from "react";
 import { z } from "zod/v4";
+import { Destination, Forecast, StayComparison } from "./destinations";
 import { experienceSchema, type Choice } from "./experience-state";
 import { ExperienceBlock } from "./experiences";
+import { withFieldDescriptions } from "./field-descriptions";
+import { Card, CardContent, CardHeader, CardTitle } from "./vendor/components/motion/card";
+const Brief = defineComponent({
+  name: "Brief",
+  description: "A short recommendation or plan with an ordered set of actionable details.",
+  props: z.object({
+    title: z.string().describe("Specific recommendation or plan name."),
+    steps: z.array(z.string()).describe("Concrete steps in the order someone would take them."),
+  }),
+  component: ({ props }) => (
+    <Card>
+      <CardHeader>
+        <CardTitle>{props.title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ol className="list-decimal space-y-2 pl-5">
+          {props.steps?.map((v, i) => (
+            <li key={i}>{v}</li>
+          ))}
+        </ol>
+      </CardContent>
+    </Card>
+  ),
+});
 const Host = createContext<{
   onChoice?: (choice: Choice, message: string) => void;
   renderExamples?: (names: string[]) => ReactNode;
@@ -13,7 +38,11 @@ const Activity = defineComponent({
   name: "Activity",
   description:
     "An interactive flight, reading or game step. The host validates choices and supplies the next state.",
-  props: z.object({ state: experienceSchema }),
+  props: z.object({
+    state: experienceSchema.describe(
+      "Validated activity state returned by the host. Keep the chosen issue, flight, or game round.",
+    ),
+  }),
   component: ({ props }) => {
     const host = useContext(Host);
     const state = experienceSchema.safeParse(props.state);
@@ -23,7 +52,11 @@ const Activity = defineComponent({
 const Examples = defineComponent({
   name: "ComponentExamples",
   description: "Show installed beUI previews by registry slug.",
-  props: z.object({ names: z.array(z.string()) }),
+  props: z.object({
+    names: z
+      .array(z.string())
+      .describe("Exact installed beUI slugs from the component dictionary."),
+  }),
   component: ({ props }) => {
     const host = useContext(Host);
     return <>{host.renderExamples?.(props.names ?? [])}</>;
@@ -32,10 +65,39 @@ const Examples = defineComponent({
 const Conversation = defineComponent({
   name: "Conversation",
   description: "Ordered interactive blocks for a single conversational turn.",
-  props: z.object({ blocks: z.array(z.union([Activity.ref, Examples.ref])) }),
+  props: z.object({
+    blocks: z
+      .array(
+        z.union([
+          Activity.ref,
+          Examples.ref,
+          Destination.ref,
+          Forecast.ref,
+          StayComparison.ref,
+          Brief.ref,
+        ]),
+      )
+      .describe("Blocks needed for this reply, in reading order."),
+  }),
   component: ({ props, renderNode }) => <div className="space-y-4">{renderNode(props.blocks)}</div>,
 });
 export const conversationLibrary = createLibrary({
   root: "Conversation",
-  components: [Conversation, Activity, Examples],
+  components: [Conversation, Activity, Examples, Destination, Forecast, StayComparison, Brief].map(
+    withFieldDescriptions,
+  ),
 });
+
+export const promptOptions = {
+  preamble:
+    "Help the person take their next step. Choose the smallest set of blocks that makes that step easier.",
+  additionalRules: [
+    "Use measurements and locations from tools. Preserve the user's earlier choices. Identify sample experiences as demos.",
+    "Use StayComparison when someone asks where to stay and Brief for an itinerary or a recommendation. Choose a Destination when the person needs to locate a place.",
+  ],
+  examples: [
+    'root = Conversation([plan])\nplan = Brief("A quiet afternoon", ["Start at the reading room", "Leave time for the bookshop"])',
+    'root = Conversation([issue])\nissue = Activity({step:"shelf"})',
+    'root = Conversation([place])\nplace = Destination("Porto", "Porto, Portugal", 41.15, -8.61)',
+  ],
+};

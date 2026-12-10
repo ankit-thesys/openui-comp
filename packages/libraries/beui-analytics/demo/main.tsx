@@ -3,7 +3,7 @@ import { ArrowUpRight, Bot, MessageSquare, PanelLeft } from "lucide-react";
 import { ThemeProvider } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { AnalyticsFilterProvider, library, type AnalyticsFilters } from "../src";
+import { library, type AnalyticsFilters } from "../src";
 import {
   AgentActivity,
   ChatApp,
@@ -21,8 +21,9 @@ import { AnimatedSidebarTrigger } from "../src/vendor/components/motion/animated
 import { Button } from "../src/vendor/components/motion/button";
 import { ThemeToggle } from "../src/vendor/components/motion/theme-toggle";
 import type { AgentEvent, Board } from "./agent-events";
+import { ArtifactWorkspace } from "./ArtifactWorkspace";
 import { loadBoard, saveBoard } from "./board";
-import { channels, presets, program, type View } from "./data";
+import { type View } from "./data";
 import { Gallery } from "./Gallery";
 import { Nav, type Page } from "./Nav";
 import { PromptOptions } from "./PromptOptions";
@@ -46,11 +47,29 @@ type Turn = {
   activity: AgentActivityItem[];
   phase: string;
   program?: string;
+  chatPrograms?: string[];
+  artifactResponse?: string;
   board?: Board;
 };
 function App() {
-  const [page, setPage] = useState<Page>("Chat");
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [page, setPage] = useState<Page>(() => {
+    const name = new URLSearchParams(location.search).get("page");
+    return name === "Travel" || name === "Chat" || name === "Components" || name === "Dashboard"
+      ? name
+      : new URLSearchParams(location.search).has("artifact")
+        ? "Dashboard"
+        : "Chat";
+  });
+  const [studio, setStudio] = useState<{ seed?: string; response?: string }>({});
+  const [travelTurns, setTravelTurns] = useState<Turn[]>([]);
+  const [chatTurns, setChatTurns] = useState<Turn[]>([]);
+  const [turns, setTurns] =
+    page === "Travel" ? [travelTurns, setTravelTurns] : [chatTurns, setChatTurns];
+  useEffect(() => {
+    const url = new URL(location.href);
+    url.searchParams.set("page", page);
+    history.replaceState(null, "", url);
+  }, [page]);
   const [draft, setDraft] = useState("");
   const [board, setBoard] = useState(loadBoard);
   const filters = board.filters;
@@ -64,7 +83,7 @@ function App() {
   function newChat() {
     active.current?.abort();
     active.current = null;
-    setTurns([]);
+    setChatTurns([]);
     setDraft("");
     setPage("Chat");
   }
@@ -80,12 +99,12 @@ function App() {
       .map((t) => ({
         question: t.question,
         answer:
-          t.insight ||
+          [t.insight, ...(t.chatPrograms ?? [])].filter(Boolean).join("\n").slice(0, 6000) ||
           (t.experience ? "Activity: " + JSON.stringify(t.experience) : "Choice applied."),
         filters: t.filters,
       }));
     setDraft("");
-    setPage("Chat");
+    if (page === "Components") setPage("Chat");
     setTurns((prev) => [
       ...prev,
       {
@@ -107,10 +126,12 @@ function App() {
         signal: controller.signal,
         body: JSON.stringify({
           question,
+          workspace: page === "Travel" ? "Travel" : "Chat",
           history,
           choice,
           experience: lastFlow?.experience,
           filters,
+          artifactId: new URLSearchParams(location.search).get("artifact") ?? undefined,
           board: { title: board.title, views: board.views },
         }),
       });
@@ -120,6 +141,7 @@ function App() {
       let buffer = "",
         complete = false;
       let insight = "";
+      const chatPrograms: string[] = [];
       let pendingBoard: Board | undefined;
       const activity: AgentActivityItem[] = [];
       for (;;) {
@@ -161,13 +183,14 @@ function App() {
               });
               break;
             case "tool.result":
-              pendingBoard = packet.board;
+              pendingBoard = packet.board ?? pendingBoard;
+              if (packet.chatProgram) chatPrograms.push(packet.chatProgram);
               activity.push({
                 id: packet.id + "-result",
                 type: "trace",
                 kind: "read",
                 label:
-                  packet.experience || packet.components || packet.references
+                  packet.experience || packet.components || packet.references || packet.chatProgram
                     ? "Activity result"
                     : "Signup query result",
                 detail: packet.summary,
@@ -177,7 +200,7 @@ function App() {
                   id: "board",
                   type: "trace",
                   kind: "write",
-                  label: "Prepared " + pendingBoard.title,
+                  label: "Started " + pendingBoard.title,
                   detail: pendingBoard.views.join(", "),
                 });
               update(id, {
@@ -185,9 +208,11 @@ function App() {
                 views: packet.views,
                 filters: packet.filters,
                 program: packet.program,
+                chatPrograms: [...chatPrograms],
+                artifactResponse: packet.artifactResponse,
                 experience: packet.experience,
                 components: packet.components,
-                references: packet.references,
+                ...(packet.references ? { references: packet.references } : {}),
                 phase: "Waiting for Claude’s answer",
               });
               break;
@@ -216,19 +241,27 @@ function App() {
     }
   }
   function openTurn(t: Turn) {
-    const completed = turns.filter((x) => x.id <= t.id && x.status === "complete");
-    setBoard(
-      t.board ?? {
-        title: "Acquisition overview",
-        views: [...new Set(completed.flatMap((x) => x.views))],
-        filters: t.filters,
-      },
+    setStudio(
+      t.artifactResponse
+        ? { response: t.artifactResponse }
+        : { seed: t.question + " Use the current data scope " + JSON.stringify(t.filters) },
     );
+    const url = new URL(location.href);
+    url.searchParams.delete("artifact");
+    history.replaceState(null, "", url);
     setPage("Dashboard");
   }
   return (
     <ChatApp sidebarWidth="15rem" className="demo-shell">
-      <Nav page={page} onNew={newChat} onPage={setPage} />
+      <Nav
+        page={page}
+        onNew={newChat}
+        onPage={(next) => {
+          setDraft("");
+          if (next === "Dashboard") setStudio({});
+          setPage(next);
+        }}
+      />
       <main className="demo-main">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4">
           <AnimatedSidebarTrigger aria-label="Toggle sidebar">
@@ -237,7 +270,7 @@ function App() {
           <p className="text-sm font-medium">{page}</p>
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle aria-label="Toggle theme" />
-            {page !== "Chat" && (
+            {page === "Components" && (
               <Button size="sm" variant="secondary" onClick={() => setPage("Chat")}>
                 <MessageSquare size={14} />
                 Ask Claude
@@ -252,42 +285,40 @@ function App() {
             </div>
           </div>
         ) : page === "Dashboard" ? (
-          <div className="demo-scroll">
-            <div className="demo-page">
-              <p className="mb-1 text-sm text-muted-foreground">
-                Synthetic signup events · through Dec 8, 2026
-              </p>
-              <div className="mb-5 mt-3">
-                <PromptOptions onAsk={ask} disabled={busy} />
-              </div>
-              <AnalyticsFilterProvider
-                value={{
-                  value: filters,
-                  onChange: (filters) => setBoard((current) => ({ ...current, filters })),
-                  categories: ["All channels", ...channels],
-                  categoryLabel: "Acquisition channel",
-                  presets,
-                }}
-              >
-                <Renderer
-                  library={library}
-                  response={program(board.views, filters, true, board.title)}
-                />
-              </AnalyticsFilterProvider>
-            </div>
-          </div>
+          <ArtifactWorkspace seed={studio.seed} response={studio.response} />
         ) : (
           <div className="chat-column">
             {turns.length === 0 ? (
               <div className="flex flex-1 flex-col items-start justify-center gap-4 overflow-auto p-6">
                 <Bot className="size-7" />
                 <div>
-                  <h1 className="text-2xl font-semibold">What would you like to try?</h1>
+                  <h1 className="text-2xl font-semibold">
+                    {page === "Travel"
+                      ? "Where would you like to go?"
+                      : "What would you like to try?"}
+                  </h1>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Pick a seat, find something to read, play a round, or explore your data.
+                    {page === "Travel"
+                      ? "Find a place, check the forecast, or try the flight and seat picker."
+                      : "Pick a seat, find something to read, play a round, or explore your data."}
                   </p>
                 </div>
-                <PromptOptions onAsk={ask} />
+                {page === "Travel" ? (
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      "Map Porto and check its forecast",
+                      "Compare quiet and central places to stay in Porto",
+                      "Plan a weekend in Kyoto",
+                      "Try the flight seat picker",
+                    ].map((q) => (
+                      <Button key={q} variant="outline" onClick={() => ask(q)}>
+                        {q}
+                      </Button>
+                    ))}
+                  </div>
+                ) : (
+                  <PromptOptions onAsk={ask} />
+                )}
               </div>
             ) : (
               <MessageScroller
@@ -358,7 +389,7 @@ function App() {
                                 : "Response stopped.")}
                           </StreamingResponse>
                         )}
-                        {(t.experience || t.components) && (
+                        {(t.experience || t.components || Boolean(t.chatPrograms?.length)) && (
                           <ConversationHost
                             value={{
                               onChoice:
@@ -366,15 +397,20 @@ function App() {
                               renderExamples: (names) => <ComponentSamples slugs={names} />,
                             }}
                           >
-                            <Renderer
-                              library={conversationLibrary}
-                              response={
-                                "root = Conversation([block])\nblock = " +
-                                (t.experience
-                                  ? "Activity(" + JSON.stringify(t.experience) + ")"
-                                  : "ComponentExamples(" + JSON.stringify(t.components) + ")")
-                              }
-                            />
+                            {t.chatPrograms?.map((response, i) => (
+                              <Renderer key={i} library={conversationLibrary} response={response} />
+                            ))}
+                            {(t.experience || t.components) && (
+                              <Renderer
+                                library={conversationLibrary}
+                                response={
+                                  "root = Conversation([block])\nblock = " +
+                                  (t.experience
+                                    ? "Activity(" + JSON.stringify(t.experience) + ")"
+                                    : "ComponentExamples(" + JSON.stringify(t.components) + ")")
+                                }
+                              />
+                            )}
                           </ConversationHost>
                         )}
                         {t.references && (

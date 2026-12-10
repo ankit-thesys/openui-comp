@@ -1,5 +1,23 @@
 # beUI analytics for OpenUI
 
+## Current workspace contract
+
+The local demo exposes two independent OpenUI libraries under `/chat-kit` and `/dashboard-kit`. Each has a root, Zod schemas, examples, a serialized spec, and a generated system prompt. The same chat library renders a general conversation and the Travel workspace. The dashboard library owns its layout, charts and data table.
+
+The dashboard studio creates a Thesys development artifact with the server SDK. A follow-up edits its current ID. A scoped frontend token lets the live renderer stream its program, then the interpreter runs its data queries. The URL and saved list reopen the artifact after refresh. Conversation transcripts are local to the open page. The example data covers the 69 days ending December 8, 2026.
+
+Travel resolves a place and optional forecast, shows its OpenStreetMap, and supports itinerary and stay comparisons. Availability and booking prices are outside the demo's data sources. The flight flow uses a labeled sample inventory.
+
+### Acceptance walkthrough
+
+1. Open Dashboard, request a signup funnel, and wait for counts from the interpreter.
+2. Ask for a channel table. Verify that the URL retains the same artifact ID and the table appears after refresh.
+3. Open Travel, locate Porto and check the forecast. Follow up with a stay comparison or try the seat picker.
+4. Open Components to try an installed block and view its upstream reference.
+
+## Original analytics prototype
+
+
 ## Experience
 
 An analyst asks where signup conversion fell. The answer includes a headline rate, a comparison with the previous equal-length period, and a funnel from visit to activation. A follow-up about acquisition channels adds a bar chart and a sortable table. Opening the answer as a dashboard brings the views from those turns together. The reader can change the period or channel and see the numbers update together.
