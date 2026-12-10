@@ -13,16 +13,20 @@ export function useContainerSize(
   useEffect(() => {
     if ((numericWidth && numericHeight) || !ref.current) return;
 
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        setSize({
-          width: entry.contentRect.width,
-          height: entry.contentRect.height,
-        });
-      }
-    });
+    // No ResizeObserver (jsdom): keep the seeded size below.
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? undefined
+        : new ResizeObserver((entries) => {
+            for (const entry of entries) {
+              setSize({
+                width: entry.contentRect.width,
+                height: entry.contentRect.height,
+              });
+            }
+          });
 
-    observer.observe(ref.current);
+    observer?.observe(ref.current);
     // Seed with LAYOUT px (clientWidth/clientHeight), not getBoundingClientRect
     // (VISUAL px). Under a CSS `transform: scale(...)` on an ancestor — e.g. the
     // slide canvas — getBoundingClientRect returns the scaled size, so the chart
@@ -35,7 +39,7 @@ export function useContainerSize(
       height: ref.current.clientHeight,
     });
 
-    return () => observer.disconnect();
+    return () => observer?.disconnect();
   }, [numericWidth, numericHeight, ref]);
 
   return {

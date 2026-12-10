@@ -23,13 +23,14 @@ export function useLegendHeight(
       setLegendHeight(0);
       return;
     }
+    setLegendHeight(el.getBoundingClientRect().height);
+    if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         setLegendHeight(entry.contentRect.height);
       }
     });
     observer.observe(el);
-    setLegendHeight(el.getBoundingClientRect().height);
     return () => observer.disconnect();
   }, [showLegend, legendRef]);
 

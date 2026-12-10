@@ -74,11 +74,11 @@ export const StackedLegendView = ({
     checkScroll();
     if (!el) return;
     el.addEventListener("scroll", checkScroll);
-    const ro = new ResizeObserver(checkScroll);
-    ro.observe(el);
+    const ro = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(checkScroll);
+    ro?.observe(el);
     return () => {
       el.removeEventListener("scroll", checkScroll);
-      ro.disconnect();
+      ro?.disconnect();
     };
   }, [isShowMore, items.length]);
 
