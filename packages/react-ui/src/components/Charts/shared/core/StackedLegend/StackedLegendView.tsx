@@ -1,3 +1,4 @@
+import { observeResize } from "@openuidev/react-components/browser";
 import clsx from "clsx";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
@@ -74,11 +75,10 @@ export const StackedLegendView = ({
     checkScroll();
     if (!el) return;
     el.addEventListener("scroll", checkScroll);
-    const ro = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(checkScroll);
-    ro?.observe(el);
+    const stopObserving = observeResize(el, checkScroll);
     return () => {
       el.removeEventListener("scroll", checkScroll);
-      ro?.disconnect();
+      stopObserving();
     };
   }, [isShowMore, items.length]);
 

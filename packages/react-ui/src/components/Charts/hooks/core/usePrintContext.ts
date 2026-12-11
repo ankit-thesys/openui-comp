@@ -1,3 +1,4 @@
+import { safeMatchMedia } from "@openuidev/react-components/browser";
 import { useEffect, useState } from "react";
 
 /**
@@ -9,9 +10,8 @@ export const usePrintContext = (): boolean => {
   const [isPrinting, setIsPrinting] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-
-    const mediaQuery = window.matchMedia("print");
+    const mediaQuery = safeMatchMedia("print");
+    if (!mediaQuery) return;
 
     const handleChange = (e: MediaQueryListEvent) => {
       setIsPrinting(e.matches);

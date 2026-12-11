@@ -1,3 +1,4 @@
+import { observeResize } from "@openuidev/react-components/browser";
 import React, { useEffect, useState } from "react";
 
 /**
@@ -24,14 +25,11 @@ export function useLegendHeight(
       return;
     }
     setLegendHeight(el.getBoundingClientRect().height);
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver((entries) => {
+    return observeResize(el, (entries) => {
       for (const entry of entries) {
         setLegendHeight(entry.contentRect.height);
       }
     });
-    observer.observe(el);
-    return () => observer.disconnect();
   }, [showLegend, legendRef]);
 
   return legendHeight;
