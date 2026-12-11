@@ -16,11 +16,14 @@ import { findComponents, uses } from "./component-guide";
 import { collections, selectExamples } from "./component-names";
 import { channels, program, views } from "./data";
 
+import { createParser } from "@openuidev/react-lang";
 import { readFileSync } from "node:fs";
+import chatSpec from "../src/generated/chat.spec.json";
 import type { AgentEvent, ToolName } from "./agent-events";
 import { category, dashboards, owner, range, runSignupQuery, scope } from "./dashboard";
 import { lookupTrip, tripLookup } from "./travel";
 const chatPrompt = readFileSync(new URL("../src/generated/chat.txt", import.meta.url), "utf8");
+const replyParser = createParser(chatSpec.schema, chatSpec.root);
 const chartViews = z.array(z.enum(views)).max(views.length);
 const input = z.object({
   workspace: z.enum(["Chat", "Travel"]).default("Chat"),
@@ -51,7 +54,7 @@ const editArgs = queryArgs.extend({
   title: z.string().trim().min(1).max(100),
 });
 const instructions =
-  "Talk with the person using this demo. When a choice is easier to make on screen, bring up the right block and let them choose. Carry their selections into the next turn. Use the signup tools for measured analytics. Flights, passes, magazine issues and games are local examples. Describe what actually happened and leave room for the next move.";
+  "Help the person do the thing they asked for. A short factual question can have a short text answer. When a block makes the next choice easier, call the corresponding tool and fill it with their information. Use the catalog when someone asks to browse components. Read tools provide evidence, actions change state, and a dashboard is a saved artifact. Use the current selection and earlier results when answering a follow-up. After displaying a block, add only the interpretation or next question the person still needs. Identify sample inventory and synthetic metrics when reporting them.";
 const viewHelp =
   "funnel: conversion KPI and funnel; channels: channel signup rates and table; details: counts table; trend: daily conversion rate; mix: daily signup shares; share: period signup share donut; volume: traffic treemap; flow: activation Sankey. Use [] for prose only.";
 const properties = {
@@ -233,6 +236,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
     // Read tools can lead to a composed response or a preview of a dictionary result.
     // Every follow-up tool receives the actual result from its predecessor.
     let nextTools = tools;
+    let repairedReply = false;
     while (true) {
       let name: ToolName, id: string, argsInput: unknown;
       let assistantBlocks: Anthropic.ContentBlock[] | undefined;
@@ -353,6 +357,45 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
         const { program: chatProgram } = z
           .object({ program: z.string().max(12000) })
           .parse(argsInput);
+        const parsedReply = replyParser.parse(chatProgram);
+        const problems = parsedReply.meta.errors.map((e) => e.message);
+        if (parsedReply.root?.typeName !== chatSpec.root)
+          problems.push("Start with root = Conversation([...]).");
+        if (parsedReply.meta.unresolved.length)
+          problems.push("Define " + parsedReply.meta.unresolved.join(", "));
+        if (parsedReply.meta.incomplete) problems.push("Finish every statement.");
+        if (problems.length) {
+          if (repairedReply || !assistantBlocks)
+            throw Error("The generated response did not match the chat library.");
+          repairedReply = true;
+          send({
+            type: "tool.result",
+            id,
+            name,
+            filters,
+            views: [],
+            program: "",
+            summary: "Checking the component arguments before rendering",
+          });
+          messages.push(
+            { role: "assistant", content: assistantBlocks },
+            {
+              role: "user",
+              content: [
+                {
+                  type: "tool_result",
+                  tool_use_id: id,
+                  is_error: true,
+                  content:
+                    "Correct the program and call compose_reply again. " +
+                    problems.slice(0, 4).join(" "),
+                },
+              ],
+            },
+          );
+          nextTools = tools.filter((t) => t.name === "compose_reply");
+          continue;
+        }
         send({
           type: "tool.result",
           name,

@@ -2,11 +2,11 @@
   "root": "Dashboard",
   "components": {
     "Dashboard": {
-      "signature": "Dashboard(title: string, children: (Section | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar)[])",
+      "signature": "Dashboard(title: string, children: (Section | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar | SegmentFilter)[])",
       "description": "Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.\ntitle — Name of the dashboard.\nchildren — Lead with the answer, then supporting panels or labeled sections."
     },
     "Section": {
-      "signature": "Section(heading: string, panels: (Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar)[])",
+      "signature": "Section(heading: string, panels: (Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar | SegmentFilter)[])",
       "description": "Group related dashboard panels under a question or topic.\nheading — Short heading that relates these panels.\npanels — Related cards in reading order."
     },
     "Metric": {
@@ -48,6 +48,10 @@
     "FilterBar": {
       "signature": "FilterBar()",
       "description": "Host-owned date range and category controls."
+    },
+    "SegmentFilter": {
+      "signature": "SegmentFilter(label: string, value: $binding<string>, options: string[])",
+      "description": "A single-choice filter backed by OpenUI state. Pass its $variable to the relevant queries so changing the selection updates all related panels.\nlabel — Visible name of the dimension, such as Channel.\nvalue — The $variable holding the selected option. Initialize it to an exact value from options.\noptions — Allowed data-tool argument values in display order, including the initial selection."
     }
   },
   "schema": {
@@ -89,6 +93,9 @@
       },
       "FilterBar": {
         "$ref": "#/$defs/FilterBar"
+      },
+      "SegmentFilter": {
+        "$ref": "#/$defs/SegmentFilter"
       }
     },
     "required": [
@@ -103,7 +110,8 @@
       "Treemap",
       "SankeyChart",
       "DataTable",
-      "FilterBar"
+      "FilterBar",
+      "SegmentFilter"
     ],
     "additionalProperties": false,
     "$defs": {
@@ -151,6 +159,9 @@
                     },
                     {
                       "$ref": "#/$defs/FilterBar"
+                    },
+                    {
+                      "$ref": "#/$defs/SegmentFilter"
                     }
                   ]
                 }
@@ -204,6 +215,9 @@
                 },
                 {
                   "$ref": "#/$defs/FilterBar"
+                },
+                {
+                  "$ref": "#/$defs/SegmentFilter"
                 }
               ]
             }
@@ -606,6 +620,31 @@
         "properties": {},
         "additionalProperties": false,
         "description": "Host-owned date range and category controls."
+      },
+      "SegmentFilter": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "options": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "options"
+        ],
+        "additionalProperties": false,
+        "description": "A single-choice filter backed by OpenUI state. Pass its $variable to the relevant queries so changing the selection updates all related panels.\nlabel — Visible name of the dimension, such as Channel.\nvalue — The $variable holding the selected option. Initialize it to an exact value from options.\noptions — Allowed data-tool argument values in display order, including the initial selection."
       }
     }
   }

@@ -20,6 +20,21 @@ export const cloud = new OpenUIClient({
 });
 export const dashboards = cloud.defineDashboard({
   ...dashboardConfig,
+  promptOptions: {
+    ...dashboardConfig.promptOptions,
+    preamble:
+      dashboardConfig.promptOptions.preamble +
+      " This workspace measures synthetic signup activity through December 8, 2026. Use the requested dates. For the sample week, use December 1–8, 2026.",
+    examples: [
+      `root = Dashboard("Signup conversion", [channel, conversion, funnel])
+$channel = "All channels"
+channel = SegmentFilter("Channel", $channel, ["All channels","Organic","Paid search","Referral","Direct"])
+data = Query("query_signups", {range:{from:"2026-12-01",to:"2026-12-08"},category:$channel}, {rate:null,stages:[]})
+conversion = Metric("Visits that became signups", data.rate, "percent")
+funnel = FunnelChart("From visit to activation", data.stages, "people")`,
+      ...dashboardConfig.promptOptions.examples,
+    ],
+  },
   model: process.env.OPENUI_DASHBOARD_MODEL || "anthropic/claude-sonnet-5.5",
   tools: {
     query_signups: {
@@ -35,7 +50,7 @@ export async function runSignupQuery(filters: z.infer<typeof scope>, signal: Abo
   // The interpreter dispatches this registered data tool locally.
   return (await dashboards.interpreter.execute(
     { name: "query_signups", arguments: filters },
-    { userId: "beui-local-demo" },
+    owner,
     { signal },
   )) as ReturnType<typeof querySignups>;
 }

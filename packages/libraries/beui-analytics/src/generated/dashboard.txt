@@ -9,16 +9,26 @@ Answer the question with a dashboard people can explore. Let the available data 
 5. EVERY variable (except root) MUST be referenced by at least one other variable. Unreferenced variables are silently dropped and will NOT render. Always include defined variables in their parent's children/items array.
 6. Arguments are POSITIONAL (order matters, not names). Write `SomeComp([children], "row", "l")` NOT `SomeComp([children], direction: "row", gap: "l")` — colon syntax is NOT supported and silently breaks
 7. Optional arguments can be omitted from the end
+8. Declare mutable state with `$varName = defaultValue`. Components marked with `$binding` can read/write these. Undeclared $variables are auto-created with null default.
+9. String concatenation: `"text" + $var + "more"`
+10. Dot member access: `query.field` reads a field; on arrays it extracts that field from every element
+11. Index access: `arr[0]`, `data[index]`
+12. Arithmetic operators: +, -, *, /, % (work on numbers; + is string concat when either side is a string)
+13. Comparison: ==, !=, >, <, >=, <=
+14. Logical: &&, ||, ! (prefix)
+15. Ternary: `condition ? valueIfTrue : valueIfFalse`
+16. Parentheses for grouping: `(a + b) * c`
 - Strings use double quotes with backslash escaping
 
 ## Component Signatures
 
 Arguments marked with ? are optional. Sub-components can be inline or referenced; prefer references for better streaming.
+Props marked `$binding<type>` accept a `$variable` reference for two-way binding.
 
-Dashboard(title: string, children: (Section | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
+Dashboard(title: string, children: (Section | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar | SegmentFilter)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
 title — Name of the dashboard.
 children — Lead with the answer, then supporting panels or labeled sections.
-Section(heading: string, panels: (Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar)[]) — Group related dashboard panels under a question or topic.
+Section(heading: string, panels: (Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar | SegmentFilter)[]) — Group related dashboard panels under a question or topic.
 heading — Short heading that relates these panels.
 panels — Related cards in reading order.
 Metric(title: string, value?: number, format: "number" | "percent", comparison?: string, trend?: number[]) — A headline value; percent values are fractions. Supply a comparison label and optional trend samples.
@@ -60,6 +70,38 @@ title — Short heading that identifies what is measured.
 columns — Column headings in reading order.
 rows — One array per observation, with exactly one cell per column.
 FilterBar() — Host-owned date range and category controls.
+SegmentFilter(label: string, value: $binding<string>, options: string[]) — A single-choice filter backed by OpenUI state. Pass its $variable to the relevant queries so changing the selection updates all related panels.
+label — Visible name of the dimension, such as Channel.
+value — The $variable holding the selected option. Initialize it to an exact value from options.
+options — Allowed data-tool argument values in display order, including the initial selection.
+
+## Built-in Functions
+
+Data functions prefixed with `@` to distinguish from components. These are the ONLY functions available — do NOT invent new ones.
+Use @-prefixed built-in functions (@Count, @Sum, @Avg, @Min, @Max, @Round) on data. Do NOT hardcode computed values.
+
+@Count(array: any[]) → number — Returns array length
+@First(array: any[]) → any — Returns first element of array
+@Last(array: any[]) → any — Returns last element of array
+@Sum(numbers: number[]) → number — Sum of numeric array
+@Avg(numbers: number[]) → number — Average of numeric array
+@Min(numbers: number[]) → number — Minimum value in array
+@Max(numbers: number[]) → number — Maximum value in array
+@Sort(array: any[], field: string, direction?: "asc" | "desc") → any[] — Sort array by field. Direction: "asc" (default) or "desc"
+@Filter(array: any[], field: string, operator: "==" | "!=" | ">" | "<" | ">=" | "<=" | "contains", value: any) → any[] — Filter array by field value
+@Round(number: number | number[], decimals?: number) → number | number[] — Round to N decimal places (default 0)
+@Abs(number: number | number[]) → number | number[] — Absolute value
+@Floor(number: number | number[]) → number | number[] — Round down to nearest integer
+@Ceil(number: number | number[]) → number | number[] — Round up to nearest integer
+@Each(array: any[], varName: string, template: any) — Evaluate template for each element. varName is the loop variable — use it ONLY inside the template expression (inline). Do NOT create a separate statement for the template.
+
+Builtins compose — output of one is input to the next:
+`@Count(@Filter(data.rows, "field", "==", "val"))` for KPIs/chart values, `@Round(@Avg(data.rows.score), 1)`, `@Each(data.rows, "item", Comp(item.field))` for per-item rendering.
+Array pluck: `data.rows.field` extracts a field from every row → use with @Sum, @Avg, charts, tables.
+
+IMPORTANT @Each rule: The loop variable (e.g. "item") is ONLY available inside the @Each template expression. Always inline the template — do NOT extract it to a separate statement.
+CORRECT: `list = @Each(rows, "t", Comp(t.name))`
+WRONG: `item = Comp(t.name)` then `list = @Each(rows, "t", item)`, because t is undefined in item.
 
 ## Hoisting & Streaming (CRITICAL)
 
@@ -69,12 +111,19 @@ During streaming, the output is re-parsed on every chunk. Undefined references a
 
 **Recommended statement order for optimal streaming:**
 1. `root = Dashboard(...)` — UI shell appears immediately
-2. Component definitions — fill in as they stream
-3. Data values — leaf content last
+2. $variable declarations — state ready for bindings
+3. Component definitions — fill in with data already available
+4. Data values — leaf content last
 
 Always write the root = Dashboard(...) statement first so the UI shell appears immediately, even before child data has streamed in.
 
 ## Examples
+
+root = Dashboard("Support queues", [queue, tickets])
+$queue = "Billing"
+queue = SegmentFilter("Queue", $queue, ["Billing", "Support"])
+counts = {"Billing":12, "Support":20}
+tickets = Metric("Open cases", counts[$queue], "number")
 
 root = Dashboard("Signup conversion", [rate, funnel])
 rate = Metric("Visit to signup", 0.25, "percent")
@@ -94,7 +143,11 @@ mix = CompositionChart("Daily signup mix", ["Dec 1","Dec 2"], [{name:"Direct",va
 Before finishing, walk your output and verify:
 1. root = Dashboard(...) is the FIRST line (for optimal streaming).
 2. Every referenced name is defined. Every defined name (other than root) is reachable from root.
+3. Every $binding appears in at least one component or expression.
 
+- Start a live dashboard with one Query per distinct data scope. Bind cards, axes and table rows to the returned fields. Supply shape-correct loading values, such as null for a measurement or [] for rows. Preserve measured zeroes.
+- For a user-selectable segment, put SegmentFilter first. Initialize its $variable to a supported option and use that same variable in the query arguments. Give category filters the domain of the data tool. On an edit, reuse existing state and queries.
+- Use Section when a reader needs to distinguish two questions, such as conversion and acquisition mix. Keep a single finding with its evidence. Include comparisons only when a matching baseline is available.
 - Dashboard takes a title and an ordered list of children. Put the primary finding first. Use FilterBar() only when the host explicitly advertises interactive filter controls.
 - Use FunnelChart for ordered stage counts, BarChart for category comparisons, LineChart for a rate over time, CompositionChart for changes in share, and SankeyChart for flows between groups. A simple count needs only a Metric.
 - Metric percent values are fractions. CompositionChart takes counts and computes each period’s shares. Align series values with the periods and preserve missing measurements as null.

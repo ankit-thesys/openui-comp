@@ -8,6 +8,33 @@ import { library } from "../src";
 import { MessageScroller, PromptInput } from "../src/chat";
 import { Button } from "../src/vendor/components/motion/button";
 import { Card, CardContent } from "../src/vendor/components/motion/card";
+import { Input } from "../src/vendor/components/motion/input";
+const starters = [
+  {
+    label: "Explore signup conversion",
+    title: "Signup conversion",
+    prompt:
+      "Show signup conversion and the funnel for December 1–8, 2026. Let me switch acquisition channels on the dashboard.",
+  },
+  {
+    label: "Compare acquisition channels",
+    title: "Acquisition by channel",
+    prompt:
+      "Compare signups by acquisition channel for December 1–8, 2026. Show the counts and a table so I can inspect them.",
+  },
+];
+const edits = [
+  {
+    label: "Add channel detail",
+    prompt:
+      "Keep the existing views and filters. Add a table of visits, signups and activations by channel for the same dates.",
+  },
+  {
+    label: "Show the daily trend",
+    prompt:
+      "Add a line chart of the daily signup conversion rate for the same scope. Keep the current views and any filter.",
+  },
+];
 type Source = { id: string } | { response: string };
 type Entry = { question: string; result: string };
 async function api(path: string, init?: RequestInit) {
@@ -53,6 +80,7 @@ export function ArtifactWorkspace({ seed, response }: { seed?: string; response?
   const [id, setId] = useState<string | undefined>(initial ?? undefined);
   const [saved, setSaved] = useState<{ id: string; name?: string }[]>([]);
   const [draft, setDraft] = useState(seed ?? "");
+  const [title, setTitle] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false),
@@ -91,6 +119,7 @@ export function ArtifactWorkspace({ seed, response }: { seed?: string; response?
     setError("");
     setEntries([]);
     setDraft("");
+    setTitle("");
     setId(next);
     setSource(next ? { id: next } : undefined);
     const u = new URL(location.href);
@@ -115,7 +144,7 @@ export function ArtifactWorkspace({ seed, response }: { seed?: string; response?
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ id, prompt }),
+        body: JSON.stringify({ id, prompt, title: !id && title.trim() ? title.trim() : undefined }),
       });
       setGenerating(true);
       setSource({ response });
@@ -196,25 +225,38 @@ export function ArtifactWorkspace({ seed, response }: { seed?: string; response?
               </div>
             ))}
             {!entries.length && (
-              <Button
-                variant="outline"
-                className="h-auto whitespace-normal text-left"
-                onClick={() =>
-                  setDraft(
-                    id
-                      ? "Add a table of signups by channel alongside the chart."
-                      : "Show signup conversion and the funnel for December 1–8, 2026 across all channels.",
-                  )
-                }
-              >
-                {id ? "Break it down by channel" : "Explore signup conversion"}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                {(id ? edits : starters).map((option) => (
+                  <Button
+                    key={option.label}
+                    size="sm"
+                    variant="outline"
+                    disabled={sending || generating}
+                    onClick={() => {
+                      setDraft(option.prompt);
+                      if ("title" in option) setTitle(String(option.title));
+                    }}
+                  >
+                    {option.label}
+                  </Button>
+                ))}
+              </div>
             )}
           </MessageScroller>
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
+          )}
+          {!source && (
+            <Input
+              aria-label="Dashboard name"
+              placeholder="Dashboard name (optional)"
+              value={title}
+              maxLength={120}
+              onChange={setTitle}
+              disabled={sending}
+            />
           )}
           <PromptInput
             value={draft}

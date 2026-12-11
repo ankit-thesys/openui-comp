@@ -4,6 +4,7 @@ import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod/v4";
 import { withFieldDescriptions } from "./field-descriptions";
+import { SegmentFilter } from "./segment-filter";
 import { BarChart as Bars } from "./vendor/components/charts/bar-chart";
 import { CompositionChart as Composition } from "./vendor/components/charts/composition-chart";
 import { DonutChart as Donut } from "./vendor/components/charts/donut-chart";
@@ -372,6 +373,7 @@ const panel = z.union([
   SankeyChart.ref,
   DataTable.ref,
   FilterBar.ref,
+  SegmentFilter.ref,
 ]);
 const Section = defineComponent({
   name: "Section",
@@ -419,6 +421,7 @@ export const library = createLibrary({
     SankeyChart,
     DataTable,
     FilterBar,
+    SegmentFilter,
   ].map(withFieldDescriptions),
 });
 export { promptOptions } from "./prompt-options";
