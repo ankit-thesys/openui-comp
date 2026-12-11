@@ -18,6 +18,11 @@ export const cloud = new OpenUIClient({
   baseUrl: "https://api.dev.thesys.dev",
   apiKey: process.env.THESYS_API_KEY_DEV,
 });
+export const suppliedDashboards = cloud.defineDashboard({
+  ...dashboardConfig,
+  model: process.env.OPENUI_DASHBOARD_MODEL || "anthropic/claude-sonnet-5.5",
+  tools: {},
+});
 export const dashboards = cloud.defineDashboard({
   ...dashboardConfig,
   promptOptions: {

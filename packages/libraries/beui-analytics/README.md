@@ -4,7 +4,7 @@ A React component library for OpenUI and a working demo with an analytics dashbo
 
 ## Shared charts and interactive blocks
 
-Chat and dashboard artifacts accept all 17 beUI charts, plus Metric, DataTable, DetailList and TaskChecklist. For example, paste a service status log in Chat, ask for a status bar and expandable incident notes, then tick an item in the follow-up checklist. Ask Chat to save the result as a dashboard to open it in the artifact workspace. The market charts take supplied observations. The demo signup tool serves the sample acquisition dataset.
+Chat and dashboard artifacts accept all 17 beUI charts, plus Metric, DataTable, DetailList and TaskChecklist. For example, paste a service status log in Chat, ask for a status bar and expandable incident notes, then tick an item in the follow-up checklist. Ask Chat to save the result as a dashboard to open it in the artifact workspace. The market charts take supplied observations. Chat uses the figures you enter. Enabling **Use sample signup data** adds the synthetic acquisition dataset for that conversation. Starter buttons place an editable example in the composer.
 
 Each shared component lives under `src/lib/<Component>/`. Its `schema.ts` exports a described Zod schema and inferred props type. Its `index.tsx` binds that schema to the beUI renderer. `src/lib/defineComponents.ts` registers the same blocks in both roots. The chat and dashboard folders each own their library and prompt options. Run `pnpm generate` after changing the model-facing contract.
 

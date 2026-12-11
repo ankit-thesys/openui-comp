@@ -3,11 +3,11 @@ import type { View } from "./data";
 
 const starters = [
   [
-    "Review service health",
+    "Service health example",
     "Plot our service status on a status bar: Monday operational, Tuesday degraded during the deploy, Wednesday operational. Add expandable incident notes and a checklist to review the deploy and verify recovery.",
   ],
   [
-    "Plan a launch timeline",
+    "Timeline example",
     "Turn our launch dates into a timeline: design review on January 11, 2027, pilot on January 18, and public launch on February 1.",
   ],
   ["Pick a flight seat", "I'd like to pick a seat on a demo flight."],
@@ -16,14 +16,19 @@ const starters = [
     "Build a reading shelf of six detective stories from Project Gutenberg that I can open and read.",
   ],
   ["Play higher or lower", "Let's play higher or lower."],
-  ["Build a conversion dashboard", "Build me a signup dashboard. Where are we losing people?"],
+  [
+    "Sample signup dashboard",
+    "Using the sample signup dataset, build a conversion dashboard. Where are we losing people?",
+  ],
 ] as const;
 export function PromptOptions({
   onAsk,
+  onSample,
   previous,
   disabled = false,
 }: {
   onAsk: (prompt: string) => void;
+  onSample?: (prompt: string) => void;
   previous?: View[];
   disabled?: boolean;
 }) {
@@ -59,7 +64,9 @@ export function PromptOptions({
           type="button"
           size="sm"
           variant="outline"
-          onClick={() => onAsk(prompt)}
+          onClick={() =>
+            label === "Sample signup dashboard" && onSample ? onSample(prompt) : onAsk(prompt)
+          }
           disabled={disabled}
         >
           {label}

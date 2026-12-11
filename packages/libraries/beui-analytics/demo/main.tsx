@@ -60,6 +60,7 @@ type Turn = {
   activity: AgentActivityItem[];
   phase: string;
   program?: string;
+  usedSignupTool?: boolean;
   chatPrograms?: string[];
   readingPosition?: ReadingPosition;
   checklists?: Record<string, ChecklistSelection>;
@@ -86,6 +87,7 @@ function App() {
     url.searchParams.set("page", page);
     history.replaceState(null, "", url);
   }, [page]);
+  const [useSampleSignups, setUseSampleSignups] = useState(false);
   const [draft, setDraft] = useState("");
   const [board, setBoard] = useState(loadBoard);
   const filters = board.filters;
@@ -100,6 +102,7 @@ function App() {
     active.current?.abort();
     active.current = null;
     setChatTurns([]);
+    setUseSampleSignups(false);
     setDraft("");
     setPage("Chat");
   }
@@ -127,7 +130,7 @@ function App() {
             .join("\n")
             .slice(0, 6000) ||
           (t.experience ? "Activity: " + JSON.stringify(t.experience) : "Choice applied."),
-        filters: t.filters,
+        filters: t.usedSignupTool ? t.filters : undefined,
       }));
     setDraft("");
     if (page === "Components") setPage("Chat");
@@ -152,6 +155,7 @@ function App() {
         signal: controller.signal,
         body: JSON.stringify({
           question,
+          useSampleSignups: page === "Chat" && useSampleSignups,
           workspace: page === "Travel" ? "Travel" : "Chat",
           history,
           choice,
@@ -209,6 +213,8 @@ function App() {
               });
               break;
             case "tool.result":
+              if (packet.name === "query_signups" || packet.name === "update_dashboard")
+                update(id, { usedSignupTool: true });
               pendingBoard = packet.board ?? pendingBoard;
               if (packet.chatProgram) chatPrograms.push(packet.chatProgram);
               activity.push({
@@ -339,13 +345,19 @@ function App() {
                       "Plan a weekend in Kyoto",
                       "Try the flight seat picker",
                     ].map((q) => (
-                      <Button key={q} variant="outline" onClick={() => ask(q)}>
+                      <Button key={q} variant="outline" onClick={() => setDraft(q)}>
                         {q}
                       </Button>
                     ))}
                   </div>
                 ) : (
-                  <PromptOptions onAsk={ask} />
+                  <PromptOptions
+                    onAsk={setDraft}
+                    onSample={(q) => {
+                      setUseSampleSignups(true);
+                      setDraft(q);
+                    }}
+                  />
                 )}
               </div>
             ) : (
@@ -395,12 +407,12 @@ function App() {
                             }
                             showActions={t.status === "complete"}
                             sources={
-                              t.status === "complete" && t.views.length
+                              t.status === "complete" && t.usedSignupTool
                                 ? [
                                     {
                                       id: "signup",
                                       title:
-                                        "Signup events · " +
+                                        "Sample signup events · " +
                                         t.filters.range.from +
                                         " to " +
                                         t.filters.range.to,
@@ -413,7 +425,7 @@ function App() {
                             {t.error ||
                               t.insight ||
                               (t.status === "running"
-                                ? "Analyzing signup data…"
+                                ? "Preparing your answer…"
                                 : "Response stopped.")}
                           </StreamingResponse>
                         )}
@@ -541,6 +553,17 @@ function App() {
                 placeholder="Message Claude…"
                 maxLength={12000}
               />
+              {page === "Chat" && (
+                <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={useSampleSignups}
+                    disabled={busy}
+                    onChange={(event) => setUseSampleSignups(event.target.checked)}
+                  />
+                  Use sample signup data
+                </label>
+              )}
               <p className="mt-2 text-center text-xs text-muted-foreground">
                 Claude · local demo workspace
               </p>

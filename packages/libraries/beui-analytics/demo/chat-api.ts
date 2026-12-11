@@ -21,13 +21,22 @@ import { readFileSync } from "node:fs";
 import chatSpec from "../src/generated/chat.spec.json";
 import { dataSchemas } from "../src/lib/schemas";
 import type { AgentEvent, ToolName } from "./agent-events";
-import { category, dashboards, owner, range, runSignupQuery, scope } from "./dashboard";
+import {
+  category,
+  dashboards,
+  owner,
+  range,
+  runSignupQuery,
+  scope,
+  suppliedDashboards,
+} from "./dashboard";
 import { bookSearch, readingProblems, searchBooks } from "./reading-api";
 import { lookupTrip, tripLookup } from "./travel";
 const chatPrompt = readFileSync(new URL("../src/generated/chat.txt", import.meta.url), "utf8");
 const replyParser = createParser(chatSpec.schema, chatSpec.root);
 const chartViews = z.array(z.enum(views)).max(views.length);
 const input = z.object({
+  useSampleSignups: z.boolean().default(false),
   workspace: z.enum(["Chat", "Travel"]).default("Chat"),
   experience: experienceSchema.optional(),
   choice: actionSchema.optional(),
@@ -220,8 +229,9 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
       return;
     }
     const { filters, history, question, board, experience, choice, workspace } = parsed.data;
+    const sampleEnabled = workspace === "Chat" && parsed.data.useSampleSignups;
     const tools = availableTools.filter(
-      (t) => workspace !== "Travel" || !["query_signups", "update_dashboard"].includes(t.name),
+      (t) => sampleEnabled || !["query_signups", "update_dashboard"].includes(t.name),
     );
     const client = new Anthropic({ maxRetries: 0, timeout: 90000 });
     const model = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
@@ -243,13 +253,18 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
     messages.push({ role: "user", content: question });
     const system =
       instructions +
+      " Chart the observations supplied in the conversation or returned by a relevant tool. When measurements are missing, ask for them before drawing a chart or saving a dashboard. The library examples demonstrate syntax only." +
+      (sampleEnabled
+        ? " The person enabled the sample signup dataset. Use it only for requests about that sample. Prefer their own figures when supplied."
+        : "") +
       (workspace === "Travel"
         ? " You are helping plan a trip. Resolve places before quoting weather. When comparing neighborhoods or stays, show the tradeoffs in a StayComparison block. Use Timeline for a dated itinerary and Brief for undated steps. Ask for the traveler’s dates or budget when needed. State when prices or availability are unknown."
         : "") +
       "\nCurrent workspace: " +
       JSON.stringify({
-        dashboard: { ...board, filters },
-        signupDataThrough: "2026-12-08",
+        ...(sampleEnabled
+          ? { sampleDashboard: { ...board, filters }, signupDataThrough: "2026-12-08" }
+          : {}),
         activity: experience,
       });
     // Read tools can lead to a composed response or a preview of a dictionary result.
@@ -425,10 +440,10 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           question,
         ].join("\n\n");
         const artifactResponse = parsed.data.artifactId
-          ? await dashboards.edit({ id: parsed.data.artifactId, prompt }, owner, {
+          ? await suppliedDashboards.edit({ id: parsed.data.artifactId, prompt }, owner, {
               signal: abort.signal,
             })
-          : await dashboards.create({ title, prompt }, owner, { signal: abort.signal });
+          : await suppliedDashboards.create({ title, prompt }, owner, { signal: abort.signal });
         send({
           type: "tool.result",
           id,
