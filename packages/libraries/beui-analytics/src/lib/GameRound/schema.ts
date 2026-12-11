@@ -13,5 +13,11 @@ export const GameRoundSchema = z.object({
     .describe(
       "Optional Plinko landing labels in left-to-right order. Use the supplied choices for a draw.",
     ),
+  accent: z
+    .enum(["none", "confetti"])
+    .optional()
+    .describe(
+      "For a Plinko choice draw, use confetti only when the person requests a celebration after the result.",
+    ),
 });
 export type GameRoundProps = z.infer<typeof GameRoundSchema>;

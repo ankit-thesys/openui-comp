@@ -8,6 +8,14 @@ Chat and dashboard artifacts accept all 17 beUI charts, plus Metric, DataTable, 
 
 Each shared component lives under `src/lib/<Component>/`. Its `schema.ts` exports a described Zod schema and inferred props type. Its `index.tsx` binds that schema to the beUI renderer. `src/lib/defineComponents.ts` registers the same blocks in both roots. The chat and dashboard folders each own their library and prompt options. Run `pnpm generate` after changing the model-facing contract.
 
+## Data-driven blocks, actions and functions
+
+Both kits accept team rosters, status summaries, searchable records, file trees, tournament brackets, token budgets, breadcrumb paths and image boards. The [group-by-group review](docs/specs/preview-integration-review.md) records each of the 70 original preview-only entries.
+
+Use `@ShareOf(part, total)` for percent metrics and `@RemainingCount(total, completed)` for outstanding counts. Metrics accept a semantic accent when the status or threshold is known. Media boards can opt into pointer tilt, and a Plinko draw can celebrate its result. In chat, `FollowUp("Review delays", @DraftQuestion("Which routes were delayed?"))` dispatches an action on click. Embedders should put `event.params.text` in the composer on `DraftQuestion`; a plain follow-up or a next-step menu uses `ContinueConversation` with the draft in `event.humanFriendlyMessage`.
+
+With the local backend running, `pnpm test:live-promotions` checks model selection and rendered data through Chrome using real Anthropic requests. Pass a block name to run one case. `pnpm test:chat-browser` runs the offline model-output fixtures.
+
 ## Catalog coverage and research tools
 
 [The component audit](docs/specs/component-audit.md) lists every installed web registry entry, its actual chat and dashboard contracts, and the location of each schema. The Components dictionary groups registered blocks and catalog entries by task. Expand a group to see which blocks work in Chat or Dashboard, their signatures, and their examples. Both generated prompts and the agent’s `find_components` tool use the same group names. The integration filter also lets you browse host controls and gallery previews. Use **Use with my data** to edit a chat prompt for a supported block, or **Preview in chat** to open the upstream example.

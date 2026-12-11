@@ -14,9 +14,27 @@ Help the person take their next step. Choose the smallest set of blocks that mak
 ## Component Signatures
 
 Arguments marked with ? are optional. Sub-components can be inline or referenced; prefer references for better streaming.
+Props typed `ActionExpression` accept one @step, or Action([@steps...]) for several. See the Action section for available steps (@ToAssistant, @OpenUrl, @DraftQuestion).
+Props typed like `@OpenUrl | @ToAssistant` accept only the steps listed.
 
 ### Workspace and navigation
-Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | Timeline | ReadingShelf | BookReader)[]) — Ordered interactive blocks for a single conversational turn.
+PathLinks(title: string, path: {label: string, url?: string}[]) — Show a known hierarchy as breadcrumbs, with links to provided parent locations.
+title — Short visible heading for this block.
+path — Hierarchy in parent-to-child order. Only supply real URLs. The final segment is the current location.
+path[].label — Short visible heading for this block.
+NextStepsMenu(title: string, options: {label: string, question: string}[], style?: "menu" | "bar" | "overflow" | "grid" | "palette" | "chips") — Offer multiple next steps. Choosing an option drafts its follow-up question in chat for review.
+title — Short visible heading for this block.
+options — Short labels paired with actual editable follow-up questions.
+options[].label — Short visible heading for this block.
+style — Use menu by default, bar for frequent choices, overflow for a primary choice, or grid for a compact launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline.
+FollowUp(label: string, action?: @DraftQuestion) — Offer a next question as an editable draft. Pressing the button places it in the composer for the reader to review.
+label — Short visible heading for this block.
+action — Use @DraftQuestion(text) when the editable question differs from the button label.
+RecordBrowser(title: string, records: {label: string, detail: string}[]) — Browse and search supplied records, jump to a matching record and page through the details. Use for a directory, list of venues or issue index.
+title — Short visible heading for this block.
+records — Actual records with a short title and the detail to display when selected.
+records[].label — Short visible heading for this block.
+Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | FollowUp | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | Timeline | ReadingShelf | BookReader)[]) — Ordered interactive blocks for a single conversational turn.
 blocks — Blocks needed for this reply, in reading order.
 ComponentExamples(names: string[]) — Show installed beUI previews by registry slug.
 names — Exact installed beUI slugs from the component dictionary.
@@ -25,12 +43,13 @@ dashboards — Exact dashboard artifact IDs and names returned by the workspace 
 Lead with the answer, then place supporting blocks in the order the reader needs them.
 
 ### Trends and comparisons
-Metric(title: string, value?: number, format: "number" | "percent", comparison?: string, trend?: number[]) — A headline value; percent values are fractions. Supply a comparison label and optional trend samples.
+Metric(title: string, value?: number, format: "number" | "percent", comparison?: string, trend?: number[], accent?: "neutral" | "info" | "success" | "warning" | "danger") — A headline value; percent values are fractions. Supply a comparison label and optional trend samples.
 title — Short heading that identifies what is measured.
 value — Measured value. Use null for missing data and 0.25 for 25 percent.
 format — Use number for counts and percent for fractions.
 comparison — Optional comparison with its baseline period.
 trend — Optional measurements oldest to newest for the sparkline.
+accent — Optional semantic emphasis justified by a supplied status or threshold. Omit when the value has no known interpretation.
 LineChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string) — Change over ordered time periods.
 title — Short heading that identifies what is measured.
 categories — One axis label per observation, in display order.
@@ -142,13 +161,14 @@ cards — Actual options in review order with distinct stable IDs, names and dec
 PreferenceToggle(title: string, enabled: boolean) — Offer one named binary preference and keep the changed value available for follow-ups.
 title — Short visible heading for this block.
 enabled — Initial state supplied by the user or system.
-AmountControl(title: string, min: number, max: number, initial: number, step: number, unit: string) — Adjust a numeric quantity within the supplied bounds and use the current value in a follow-up.
+AmountControl(title: string, min: number, max: number, initial: number, step: number, unit: string, style?: "slider" | "stepper") — Adjust a numeric quantity within the supplied bounds and use the current value in a follow-up.
 title — Short visible heading for this block.
 min — Minimum permitted value.
 max — Maximum permitted value above the minimum.
 initial — Starting value within the bounds.
 step — Increment between values.
 unit — Unit displayed alongside the chosen value.
+style — Use stepper for discrete quantities such as guest counts.
 ColorChoice(title: string, initial: string, swatches: {label: string, hex: string}[]) — Choose one of the supplied named colors or fine-tune a supplied starting color.
 title — Short visible heading for this block.
 initial — Starting six-digit hex from the brief.
@@ -193,6 +213,12 @@ to — Inclusive end date on or after the start.
 Use dated events for an itinerary or project timeline, weekly hours for recurring availability and a date window for a range.
 
 ### Sources and media
+MediaBoard(title: string, images: {caption: string, src: string, width: number, height: number, page?: string}[], accent?: "flat" | "tilt") — Arrange supplied images in a masonry gallery with their aspect ratios, captions and optional credits. Use for a visual board or contact sheet.
+title — Short visible heading for this block.
+images — Supplied image URLs, captions and pixel dimensions. Credit the source page when known.
+images[].caption — Short visible heading for this block.
+images[].src — HTTP or HTTPS URL from the user or a returned source.
+accent — Optional pointer tilt for a requested interactive photo board. Default flat.
 SourceList(title: string, sources: {label: string, url: string}[]) — Open the source pages behind a research answer. Use verified results in cited order.
 title — Short visible heading for this block.
 sources — Verified page titles and their exact source URLs.
@@ -213,6 +239,15 @@ url — HTTP or HTTPS URL from the user or a returned source.
 Use source links for citations, a gallery for image results and a comparison for two views of the same subject.
 
 ### Reading and documents
+FileBrowser(title: string, folders: {name: string, files: {name: string, text: string}[]}[]) — Browse the supplied folders and file contents. Select a file to read it or download its exact text locally.
+title — Short visible heading for this block.
+folders — Named folders containing filenames and their actual text. No filesystem paths are read.
+folders[].name — Short visible heading for this block.
+folders[].files[].name — Short visible heading for this block.
+TeamRoster(title: string, members: {name: string, role?: string, photo?: string}[]) — Show the supplied people, their initials or provided avatars, and their roles. Use for a project team, guest list, or shift roster.
+title — Short visible heading for this block.
+members — People in display order; include roles and image links only when supplied.
+members[].name — Short visible heading for this block.
 ReadingShelf(title: string, books: {title: string, author: string, source: "catalog" | "provided" | "original", catalogId?: number, sections?: {heading: string, text: string}[]}[]) — A set of selectable book spines with a reader below the shelf. Use for real catalog search results, the user's reading material, or newly authored collections.
 title — Short description of what connects the books.
 books — Books in reading order. Each book can open independently.
@@ -242,9 +277,10 @@ DetailsPanel(title: string, text: string, style: "drawer" | "sheet" | "dialog" |
 title — Short visible heading for this block.
 text — Actual details to open.
 style — Preferred disclosure surface.
-TabbedNotes(title: string, items: {label: string, body: string}[]) — Compare named options or topics in tabs with a different body for each option.
+TabbedNotes(title: string, items: {label: string, body: string}[], style?: "tabs" | "reorder" | "compact" | "rail") — Compare named options or topics in tabs with a different body for each option.
 title — Short visible heading for this block.
 items — Ordered, named panels containing the person’s actual information.
+style — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence.
 Glossary(title: string, terms: {term: string, definition: string, hint?: string}[]) — Expand definitions and inspect short hints for terms in the current answer.
 title — Short visible heading for this block.
 terms — Actual terms with their definitions and optional short context hints.
@@ -261,6 +297,10 @@ text — Verbatim clipboard contents. Preserve whitespace and punctuation.
 Present supporting material in reading order. Use labeled details when the reader may want to inspect individual items.
 
 ### Tasks and feedback
+StatusSummary(title: string, items: {label: string, status: "neutral" | "info" | "success" | "warning" | "danger" | "loading", detail?: string}[]) — Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.
+title — Short visible heading for this block.
+items — Each label and its factual status, with optional supporting text.
+items[].label — Short visible heading for this block.
 TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[]) — Track concrete tasks, tick off completed work, and use the current selection in a follow-up.
 title — Heading that identifies the measure or dataset.
 items — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.
@@ -270,9 +310,9 @@ tasks — One named task and its observed status per row.
 RankedList(title: string, items: {id: string, label: string}[]) — Arrange supplied priorities by dragging rows or using the keyboard. Chat receives the revised order.
 title — Short visible heading for this block.
 items — Initial priority order with a distinct stable ID per row.
-FeedbackActions(title: string, actions: "like" | "bookmark" | "pin" | "follow" | "upvote" | "clap" | "reaction" | "check"[], votes?: number) — Let the reader save, pin, react to or vote on a named item within the conversation. These choices belong to this chat.
+FeedbackActions(title: string, actions: "like" | "bookmark" | "pin" | "follow" | "upvote" | "clap" | "reaction" | "check" | "comment"[], votes?: number) — Let the reader save, pin, react to or vote on a named item within the conversation. These choices belong to this chat.
 title — Short visible heading for this block.
-actions — Actions appropriate to this item; each appears once. For a poll across alternatives use QuickPoll.
+actions — Use comment to collect written feedback for the next turn. Actions appropriate to this item; each appears once. For a poll across alternatives use QuickPoll.
 votes — Existing upvotes when known. A new vote count begins at zero.
 Notice(title: string, message: string, tone: "info" | "success" | "warning" | "destructive") — Explain a relevant warning, success or change with a dismissible notice.
 title — Short visible heading for this block.
@@ -284,10 +324,17 @@ updates — Supplied updates with optional time labels.
 Use a checklist when the reader can mark tasks complete. Preserve the supplied labels and completion state.
 
 ### Games and guided activities
-GameRound(title: string, game: "plinko" | "mines" | "slide" | "crash", slots?: string[]) — Play a requested practice game or draw from supplied choices. Report actual outcomes from user interaction.
+TournamentBracket(title: string, rounds: {name: string, matches: {home: string, away: string, homeScore?: number, awayScore?: number}[]}[]) — Display a supplied single-elimination draw or results. Preserve team names, pairings and known scores; missing scores denote unplayed matches.
+title — Short visible heading for this block.
+rounds — Rounds in order, widest first. Each subsequent round has half as many matches; the last has one final.
+rounds[].name — Short visible heading for this block.
+rounds[].matches[].home — Short visible heading for this block.
+rounds[].matches[].away — Short visible heading for this block.
+GameRound(title: string, game: "plinko" | "mines" | "slide" | "crash", slots?: string[], accent?: "none" | "confetti") — Play a requested practice game or draw from supplied choices. Report actual outcomes from user interaction.
 title — Short visible heading for this block.
 game — Requested practice game. Scores are local to this round.
 slots — Optional Plinko landing labels in left-to-right order. Use the supplied choices for a draw.
+accent — For a Plinko choice draw, use confetti only when the person requests a celebration after the result.
 Activity(state: {step: "flights"} | {step: "cabin", flight: "BI201" | "BI207", date: string} | {step: "review", flight: "BI201" | "BI207", date: string, seat: string} | {step: "pass", flight: "BI201" | "BI207", date: string, seat: string} | {step: "shelf"} | {step: "issue", issue: "after-dark" | "quiet-type" | "on-paper"} | {step: "rated", issue: "after-dark" | "quiet-type" | "on-paper", stars: number} | {step: "game", cards: number[], score: number, last: string}) — An interactive flight, reading or game step. The host validates choices and supplies the next state.
 state — Validated activity state returned by the host. Keep the chosen issue, flight, or game round.
 Use GameRound for a playable round. Activity resumes guided experiences with state supplied by the host.
@@ -297,6 +344,36 @@ SoundPalette(title: string, cues: {sound: "bell" | "bubble" | "burst" | "buzz" |
 title — Short visible heading for this block.
 cues — Requested sound presets and visible playback labels in order.
 Offer named audio cues the reader can audition.
+
+### Agent messages
+ContextUsage(title: string, limit: number, segments: {label: string, tokens: number}[]) — Display an actual model context budget and token usage breakdown. Use measured counts supplied by the person or a tool.
+title — Short visible heading for this block.
+limit — Actual token limit for this model or request.
+segments — Measured token counts by source. Only show figures supplied by the user or telemetry.
+segments[].label — Short visible heading for this block.
+Use measured token counts for context usage. The host supplies actual execution events.
+
+## Built-in Functions
+
+@ShareOf(part: number, total: number) → number — Divide a part by the total to produce a fraction for a percent Metric. A zero denominator yields null.
+@RemainingCount(total: number, completed: number) → number — Subtract the completed count from the total. Both are nonnegative counts; an inconsistent or missing count yields null.
+
+## Action — Button Behavior
+
+An action wires a button click to operations. Pass one @-prefixed step bare, e.g. Button("Ask", @ToAssistant("Tell me more")). Put several steps in Action([...]), e.g. Button("Read", Action([@OpenUrl("https://example.com"), @ToAssistant("Summarize this page")])). Steps execute in order.
+Buttons without an action automatically send their label to the assistant (equivalent to @ToAssistant(label)).
+
+Available steps:
+- @ToAssistant(message: string, context?: any) — Send a message to the assistant (for conversational buttons like "Tell me more", "Explain this"). The optional context is any value (object, array, string, number) passed to the assistant as hidden data, e.g. @ToAssistant("Show details", {orderId: 42})
+- @OpenUrl(url: string) — Navigate to a URL
+- @DraftQuestion(text: string) — Put the supplied follow-up in the chat composer for review.
+
+Example — simple nav:
+```
+viewBtn = Button("View", @OpenUrl("https://example.com"))
+```
+
+- An action can be assigned to a variable or inlined: Button("Go", onSubmit) and Button("Go", Action([...])) both work
 
 ## Hoisting & Streaming (CRITICAL)
 
@@ -312,6 +389,54 @@ During streaming, the output is re-parsed on every chunk. Undefined references a
 Always write the root = Conversation(...) statement first so the UI shell appears immediately, even before child data has streamed in.
 
 ## Examples
+
+root = Conversation([game])
+game = GameRound("Draw a park", "plinko", ["Cedar","Iris"], "confetti")
+
+root = Conversation([note])
+note = FeedbackActions("Late check-in", ["comment"])
+
+root = Conversation([item])
+item = RecordBrowser("Venues", [{"label":"Atrium","detail":"Seats 16"},{"label":"Annex","detail":"Seats 22"}])
+
+root = Conversation([item])
+item = TournamentBracket("Club cup", [{"name":"Final","matches":[{"home":"Amber","away":"Indigo","homeScore":3,"awayScore":1}]}])
+
+root = Conversation([item])
+item = ContextUsage("Run budget", 8000, [{"label":"Messages","tokens":1580}])
+
+root = Conversation([item])
+item = MediaBoard("Field photos", [{"caption":"Coastline","src":"https://example.org/coast.jpg","width":640,"height":400}])
+
+root = Conversation([item])
+item = PathLinks("Document path", [{"label":"Docs","url":"https://example.org/docs"},{"label":"Getting started"}])
+
+root = Conversation([item])
+item = NextStepsMenu("Investigate", [{"label":"Costs","question":"What drove costs?"},{"label":"Timing","question":"Which stage took longest?"}], "menu")
+
+root = Conversation([item])
+item = AmountControl("Guest count", 1, 8, 3, 1, "guests", "stepper")
+
+root = Conversation([item])
+item = TabbedNotes("Field notes", [{"label":"North","body":"Wet trail"},{"label":"South","body":"Dry trail"}], "rail")
+
+root = Conversation([team])
+team = TeamRoster("Crew", [{name:"Mira",role:"Pilot"}])
+
+root = Conversation([status])
+status = StatusSummary("Route", [{label:"North route",status:"warning",detail:"Roadwork"}])
+
+root = Conversation([files])
+files = FileBrowser("Notes", [{name:"Plans",files:[{name:"agenda.txt",text:"Meet at noon."}]}])
+
+root = Conversation([item])
+item = Metric("Completion", @ShareOf(18, 24), "percent")
+
+root = Conversation([item])
+item = Metric("Outstanding", @RemainingCount(24,18), "number")
+
+root = Conversation([item])
+item = FollowUp("Inspect delays", @DraftQuestion("Which deliveries are late?"))
 
 root = Conversation([rank])
 rank = BumpChart("Route rankings", ["May","June"], [{name:"North",ranks:[1,2]},{name:"South",ranks:[2,1]}])

@@ -1,33 +1,51 @@
 {
   "BarChart": [
     "Example BarChart",
-    ["Jan", "Feb"],
+    [
+      "Jan",
+      "Feb"
+    ],
     [
       {
         "name": "Orders",
-        "values": [3, 8]
+        "values": [
+          3,
+          8
+        ]
       }
     ],
     "orders"
   ],
   "LineChart": [
     "Example LineChart",
-    ["Jan", "Feb"],
+    [
+      "Jan",
+      "Feb"
+    ],
     [
       {
         "name": "Orders",
-        "values": [3, 8]
+        "values": [
+          3,
+          8
+        ]
       }
     ],
     "orders"
   ],
   "CompositionChart": [
     "Example CompositionChart",
-    ["Jan", "Feb"],
+    [
+      "Jan",
+      "Feb"
+    ],
     [
       {
         "name": "Orders",
-        "values": [3, 8]
+        "values": [
+          3,
+          8
+        ]
       }
     ],
     "orders"
@@ -82,18 +100,39 @@
       }
     ]
   ],
-  "Sparkline": ["Example Sparkline", [2, 3, 1], ["Mon", "Tue", "Wed"]],
+  "Sparkline": [
+    "Example Sparkline",
+    [
+      2,
+      3,
+      1
+    ],
+    [
+      "Mon",
+      "Tue",
+      "Wed"
+    ]
+  ],
   "BumpChart": [
     "Example BumpChart",
-    ["May", "June"],
+    [
+      "May",
+      "June"
+    ],
     [
       {
         "name": "North",
-        "ranks": [1, 2]
+        "ranks": [
+          1,
+          2
+        ]
       },
       {
         "name": "South",
-        "ranks": [2, 1]
+        "ranks": [
+          2,
+          1
+        ]
       }
     ]
   ],
@@ -204,7 +243,20 @@
     [
       {
         "year": 2025,
-        "months": [1, -3, 2, 4, -2, 1, 0, 3, 4, 2, -1, 5]
+        "months": [
+          1,
+          -3,
+          2,
+          4,
+          -2,
+          1,
+          0,
+          3,
+          4,
+          2,
+          -1,
+          5
+        ]
       }
     ]
   ],
@@ -277,17 +329,18 @@
     ]
   ],
   "TabbedNotes": [
-    "Trip options",
+    "Field notes",
     [
       {
-        "label": "Rail",
-        "body": "One change at Central."
+        "label": "North",
+        "body": "Wet trail"
       },
       {
-        "label": "Coach",
-        "body": "Direct to the station."
+        "label": "South",
+        "body": "Dry trail"
       }
-    ]
+    ],
+    "rail"
   ],
   "WeeklyHours": [
     "Desk hours",
@@ -318,8 +371,15 @@
       }
     ]
   ],
-  "CodeSnippet": ["Current directory", "pwd", "bash"],
-  "LinkCard": ["Scan to open", "https://example.org/menu"],
+  "CodeSnippet": [
+    "Current directory",
+    "pwd",
+    "bash"
+  ],
+  "LinkCard": [
+    "Scan to open",
+    "https://example.org/menu"
+  ],
   "TaskProgress": [
     "Move-in",
     [
@@ -333,9 +393,26 @@
       }
     ]
   ],
-  "ChoicePicker": ["Seat preference", ["Window", "Aisle"], "list"],
-  "Notice": ["Desk closes early", "Collect the key before 16:00.", "warning"],
-  "FeedbackActions": ["Print edition", ["bookmark", "like"]],
+  "ChoicePicker": [
+    "Seat preference",
+    [
+      "Window",
+      "Aisle"
+    ],
+    "list"
+  ],
+  "Notice": [
+    "Desk closes early",
+    "Collect the key before 16:00.",
+    "warning"
+  ],
+  "FeedbackActions": [
+    "Print edition",
+    [
+      "bookmark",
+      "like"
+    ]
+  ],
   "ColorChoice": [
     "Cover color",
     "#115577",
@@ -350,7 +427,10 @@
       }
     ]
   ],
-  "CopyText": ["Booking reference", "QV-741"],
+  "CopyText": [
+    "Booking reference",
+    "QV-741"
+  ],
   "FileChanges": [
     "settings.json",
     [
@@ -389,16 +469,34 @@
       }
     ]
   ],
-  "Brief": ["Checkout", ["Return the keys"]],
-  "DataTable": [
-    "Walk lengths",
-    ["Walk", "km"],
+  "Brief": [
+    "Checkout",
     [
-      ["North", 3],
-      ["Park", 5]
+      "Return the keys"
     ]
   ],
-  "Metric": ["Completed", 8, "number"],
+  "DataTable": [
+    "Walk lengths",
+    [
+      "Walk",
+      "km"
+    ],
+    [
+      [
+        "North",
+        3
+      ],
+      [
+        "Park",
+        5
+      ]
+    ]
+  ],
+  "Metric": [
+    "Completed",
+    8,
+    "number"
+  ],
   "TaskChecklist": [
     "Departure",
     [
@@ -458,7 +556,12 @@
       ]
     }
   ],
-  "Destination": ["Porto", "Portugal", 41.15, -8.61],
+  "Destination": [
+    "Porto",
+    "Portugal",
+    41.15,
+    -8.61
+  ],
   "Forecast": [
     "Porto",
     [
@@ -484,13 +587,20 @@
       "step": "flights"
     }
   ],
-  "ComponentExamples": [["bookshelf"]],
+  "ComponentExamples": [
+    [
+      "bookshelf"
+    ]
+  ],
   "ReviewQuestions": [
     "Trip priorities",
     [
       {
         "question": "Which route?",
-        "options": ["Rail", "Bus"],
+        "options": [
+          "Rail",
+          "Bus"
+        ],
         "multiple": false,
         "allowCustom": true
       }
@@ -516,10 +626,155 @@
       }
     ]
   ],
-  "DetailsPanel": ["Cancellation terms", "Changes close on Monday.", "sheet"],
-  "PreferenceToggle": ["Quiet hours", false],
-  "AmountControl": ["Daily budget", 20, 100, 50, 5, "euros"],
-  "DateWindow": ["Stay dates", "2027-02-05", "2027-02-09"],
-  "GameRound": ["Draw a destination", "plinko", ["Porto", "Braga", "Lisbon"]],
-  "SavedDashboards": [[]]
+  "DetailsPanel": [
+    "Cancellation terms",
+    "Changes close on Monday.",
+    "sheet"
+  ],
+  "PreferenceToggle": [
+    "Quiet hours",
+    false
+  ],
+  "AmountControl": [
+    "Guest count",
+    1,
+    8,
+    3,
+    1,
+    "guests",
+    "stepper"
+  ],
+  "DateWindow": [
+    "Stay dates",
+    "2027-02-05",
+    "2027-02-09"
+  ],
+  "GameRound": [
+    "Draw a destination",
+    "plinko",
+    [
+      "Porto",
+      "Braga",
+      "Lisbon"
+    ]
+  ],
+  "SavedDashboards": [
+    []
+  ],
+  "TeamRoster": [
+    "Launch crew",
+    [
+      {
+        "name": "Nia",
+        "role": "Design"
+      },
+      {
+        "name": "Ivo",
+        "role": "Support"
+      }
+    ]
+  ],
+  "StatusSummary": [
+    "Service check",
+    [
+      {
+        "label": "Dispatch",
+        "status": "warning",
+        "detail": "Two deliveries delayed"
+      }
+    ]
+  ],
+  "RecordBrowser": [
+    "Venues",
+    [
+      {
+        "label": "Atrium",
+        "detail": "Seats 16"
+      },
+      {
+        "label": "Annex",
+        "detail": "Seats 22"
+      }
+    ]
+  ],
+  "TournamentBracket": [
+    "Club cup",
+    [
+      {
+        "name": "Final",
+        "matches": [
+          {
+            "home": "Amber",
+            "away": "Indigo",
+            "homeScore": 3,
+            "awayScore": 1
+          }
+        ]
+      }
+    ]
+  ],
+  "FileBrowser": [
+    "Handoff",
+    [
+      {
+        "name": "Notes",
+        "files": [
+          {
+            "name": "arrival.txt",
+            "text": "Use the East entrance."
+          }
+        ]
+      }
+    ]
+  ],
+  "MediaBoard": [
+    "Field photos",
+    [
+      {
+        "caption": "Coastline",
+        "src": "https://example.org/coast.jpg",
+        "width": 640,
+        "height": 400
+      }
+    ]
+  ],
+  "FollowUp": [
+    "Compare the two venues?"
+  ],
+  "ContextUsage": [
+    "Run budget",
+    8000,
+    [
+      {
+        "label": "Messages",
+        "tokens": 1580
+      }
+    ]
+  ],
+  "NextStepsMenu": [
+    "Investigate",
+    [
+      {
+        "label": "Costs",
+        "question": "What drove costs?"
+      },
+      {
+        "label": "Timing",
+        "question": "Which stage took longest?"
+      }
+    ],
+    "menu"
+  ],
+  "PathLinks": [
+    "Document path",
+    [
+      {
+        "label": "Docs",
+        "url": "https://example.org/docs"
+      },
+      {
+        "label": "Getting started"
+      }
+    ]
+  ]
 }

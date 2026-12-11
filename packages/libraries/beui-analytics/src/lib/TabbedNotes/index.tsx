@@ -1,6 +1,11 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { FileText } from "lucide-react";
+import { useState } from "react";
 import { Panel } from "../../components/Panel";
+import { ExpandableTabs } from "../../vendor/components/motion/expandable-tabs";
+import { MorphingTabs } from "../../vendor/components/motion/morphing-tabs";
+import { PreviewRail } from "../../vendor/components/motion/preview-rail";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../vendor/components/motion/tabs";
 import { TabbedNotesSchema } from "./schema";
 
@@ -9,9 +14,42 @@ export const TabbedNotes = defineComponent({
   description: "Compare named options or topics in tabs with a different body for each option.",
   props: TabbedNotesSchema,
   component: ({ props }) => {
+    const [active, setActive] = useState("0");
     const parsed = TabbedNotesSchema.safeParse(props);
     if (!parsed.success) return null;
     const p = parsed.data;
+    const items = p.items.map((item, i) => ({
+      id: String(i),
+      label: item.label,
+      content: <p>{item.body}</p>,
+      icon: <FileText />,
+    }));
+    if (p.style === "rail")
+      return (
+        <Panel title={p.title}>
+          <PreviewRail
+            label={p.title}
+            orientation="horizontal"
+            items={items}
+            activeId={active}
+            onActiveChange={setActive}
+          />
+          <h4>{p.items[Number(active)]?.label}</h4>
+          <p>{p.items[Number(active)]?.body}</p>
+        </Panel>
+      );
+    if (p.style === "compact")
+      return (
+        <Panel title={p.title}>
+          <ExpandableTabs items={items} />
+        </Panel>
+      );
+    if (p.style === "reorder")
+      return (
+        <Panel title={p.title}>
+          <MorphingTabs items={items} />
+        </Panel>
+      );
     return (
       <Panel title={p.title}>
         <Tabs defaultValue="0">

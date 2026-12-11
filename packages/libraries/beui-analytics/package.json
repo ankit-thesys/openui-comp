@@ -26,7 +26,8 @@
     "generate": "openui --no-telemetry generate src/index.tsx --export library --prompt-options promptOptions --out src/generated/dashboard.txt && openui --no-telemetry generate src/conversation.tsx --export conversationLibrary --prompt-options promptOptions --out src/generated/chat.txt",
     "audit:components": "node scripts/audit-components.mjs",
     "test": "node --test demo/*.test.mjs && node scripts/audit-components.mjs --check",
-    "test:chat-browser": "node scripts/check-chat-rendering.mjs"
+    "test:chat-browser": "node scripts/check-chat-rendering.mjs",
+    "test:live-promotions": "node scripts/check-live-promotions.mjs"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.7.0",
@@ -51,6 +52,7 @@
   "devDependencies": {
     "@anthropic-ai/sdk": "^0.80.0",
     "@openuidev/cli": "0.6.3",
+    "@openuidev/lang-core": "1.3.0",
     "@openuidev/react-lang": "1.1.1",
     "@openuidev/react-ui": "0.18.12",
     "@openuidev/server": "0.5.1",

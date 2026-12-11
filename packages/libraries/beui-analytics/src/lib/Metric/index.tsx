@@ -2,6 +2,7 @@
 import { defineComponent } from "@openuidev/react-lang";
 import { Panel, empty } from "../../components/Panel";
 import { Sparkline } from "../../vendor/components/charts/sparkline";
+import { AnimatedBadge } from "../../vendor/components/motion/animated-badge";
 import { AnimatedNumber } from "../../vendor/components/motion/animated-number";
 import { MetricSchema } from "./schema";
 const formats = {
@@ -18,6 +19,7 @@ export const Metric = defineComponent({
   props: MetricSchema,
   component: ({ props: p }) => (
     <Panel title={p.title}>
+      {p.accent && <AnimatedBadge status={p.accent}>{p.accent}</AnimatedBadge>}
       {p.value == null ? (
         empty
       ) : (

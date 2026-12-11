@@ -8,5 +8,11 @@ export const TabbedNotesSchema = z.object({
     .min(1)
     .max(12)
     .describe("Ordered, named panels containing the person’s actual information."),
+  style: z
+    .enum(["tabs", "reorder", "compact", "rail"])
+    .optional()
+    .describe(
+      "Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence.",
+    ),
 });
 export type TabbedNotesProps = z.infer<typeof TabbedNotesSchema>;

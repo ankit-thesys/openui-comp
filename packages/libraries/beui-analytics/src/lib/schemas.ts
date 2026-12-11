@@ -2,24 +2,40 @@ import { BarChartSchema } from "./BarChart/schema";
 import { BumpChartSchema } from "./BumpChart/schema";
 import { CandlestickChartSchema } from "./CandlestickChart/schema";
 import { CompositionChartSchema } from "./CompositionChart/schema";
+import { ContextUsageSchema } from "./ContextUsage/schema";
 import { DataTableSchema } from "./DataTable/schema";
 import { DetailListSchema } from "./DetailList/schema";
 import { DonutChartSchema } from "./DonutChart/schema";
+import { FileBrowserSchema } from "./FileBrowser/schema";
 import { FunnelChartSchema } from "./FunnelChart/schema";
 import { HeatCalendarSchema } from "./HeatCalendar/schema";
 import { LineChartSchema } from "./LineChart/schema";
 import { LiquidityHeatmapSchema } from "./LiquidityHeatmap/schema";
+import { MediaBoardSchema } from "./MediaBoard/schema";
 import { MetricSchema } from "./Metric/schema";
 import { OrderBookSchema } from "./OrderBook/schema";
+import { PathLinksSchema } from "./PathLinks/schema";
 import { PriceTargetFanSchema } from "./PriceTargetFan/schema";
+import { RecordBrowserSchema } from "./RecordBrowser/schema";
 import { ReturnsCalendarSchema } from "./ReturnsCalendar/schema";
 import { SankeyChartSchema } from "./SankeyChart/schema";
 import { SparklineSchema } from "./Sparkline/schema";
 import { StatusBarSchema } from "./StatusBar/schema";
+import { StatusSummarySchema } from "./StatusSummary/schema";
 import { TaskChecklistSchema } from "./TaskChecklist/schema";
+import { TeamRosterSchema } from "./TeamRoster/schema";
+import { TournamentBracketSchema } from "./TournamentBracket/schema";
 import { TreemapSchema } from "./Treemap/schema";
 import { VolumeProfileSchema } from "./VolumeProfile/schema";
 export const dataSchemas = {
+  PathLinks: PathLinksSchema,
+  ContextUsage: ContextUsageSchema,
+  MediaBoard: MediaBoardSchema,
+  FileBrowser: FileBrowserSchema,
+  TournamentBracket: TournamentBracketSchema,
+  RecordBrowser: RecordBrowserSchema,
+  StatusSummary: StatusSummarySchema,
+  TeamRoster: TeamRosterSchema,
   Metric: MetricSchema,
   LineChart: LineChartSchema,
   BarChart: BarChartSchema,

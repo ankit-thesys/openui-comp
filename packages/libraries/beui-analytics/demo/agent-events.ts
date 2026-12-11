@@ -32,6 +32,7 @@ export type AgentEvent =
       chatProgram?: string;
       artifactResponse?: string;
       summary: string;
+      failed?: boolean;
       experience?: Experience;
       components?: string[];
       references?: { name: string; url: string }[];

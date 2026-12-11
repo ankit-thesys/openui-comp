@@ -13,12 +13,14 @@ import { DetailsPanelSchema } from "../DetailsPanel/schema";
 import { DocumentFolderSchema } from "../DocumentFolder/schema";
 import { FeedbackActionsSchema } from "../FeedbackActions/schema";
 import { FileChangesSchema } from "../FileChanges/schema";
+import { FollowUpSchema } from "../FollowUp/schema";
 import { ForecastSchema } from "../Forecast/schema";
 import { GameRoundSchema } from "../GameRound/schema";
 import { GlossarySchema } from "../Glossary/schema";
 import { ImageComparisonSchema } from "../ImageComparison/schema";
 import { ImageGallerySchema } from "../ImageGallery/schema";
 import { LinkCardSchema } from "../LinkCard/schema";
+import { NextStepsMenuSchema } from "../NextStepsMenu/schema";
 import { NoticeSchema } from "../Notice/schema";
 import { PreferenceToggleSchema } from "../PreferenceToggle/schema";
 import { QuickPollSchema } from "../QuickPoll/schema";
@@ -36,6 +38,8 @@ import { TimelineSchema } from "../Timeline/schema";
 import { UpdateStackSchema } from "../UpdateStack/schema";
 import { WeeklyHoursSchema } from "../WeeklyHours/schema";
 export const chatSchemas = {
+  NextStepsMenu: NextStepsMenuSchema,
+  FollowUp: FollowUpSchema,
   ReadingShelf: ReadingShelfSchema,
   BookReader: BookReaderSchema,
   Timeline: TimelineSchema,

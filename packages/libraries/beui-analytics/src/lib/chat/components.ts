@@ -8,11 +8,13 @@ import { DetailsPanel } from "../DetailsPanel";
 import { DocumentFolder } from "../DocumentFolder";
 import { FeedbackActions } from "../FeedbackActions";
 import { FileChanges } from "../FileChanges";
+import { FollowUp } from "../FollowUp";
 import { GameRound } from "../GameRound";
 import { Glossary } from "../Glossary";
 import { ImageComparison } from "../ImageComparison";
 import { ImageGallery } from "../ImageGallery";
 import { LinkCard } from "../LinkCard";
+import { NextStepsMenu } from "../NextStepsMenu";
 import { Notice } from "../Notice";
 import { PreferenceToggle } from "../PreferenceToggle";
 import { QuickPoll } from "../QuickPoll";
@@ -27,6 +29,8 @@ import { TaskProgress } from "../TaskProgress";
 import { UpdateStack } from "../UpdateStack";
 import { WeeklyHours } from "../WeeklyHours";
 export const chatBlocks = [
+  NextStepsMenu,
+  FollowUp,
   SavedDashboards,
   GameRound,
   DateWindow,

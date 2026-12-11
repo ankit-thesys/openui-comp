@@ -19,6 +19,7 @@ import {
 } from "../../vendor/components/motion/select";
 import { groupsFor } from "../component-groups";
 import { dataBlockRefs, dataBlocks } from "../defineComponents";
+import { functions } from "../operations";
 
 export interface AnalyticsFilters {
   range: Required<DateRange>;
@@ -125,5 +126,6 @@ export const library = createLibrary({
   root: "Dashboard",
   components,
   componentGroups,
+  functions,
 });
 export { promptOptions } from "./prompt-options";

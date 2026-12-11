@@ -12,5 +12,11 @@ export const MetricSchema = z.object({
     .array(z.number())
     .optional()
     .describe("Optional measurements oldest to newest for the sparkline."),
+  accent: z
+    .enum(["neutral", "info", "success", "warning", "danger"])
+    .optional()
+    .describe(
+      "Optional semantic emphasis justified by a supplied status or threshold. Omit when the value has no known interpretation.",
+    ),
 });
 export type MetricProps = z.infer<typeof MetricSchema>;

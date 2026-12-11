@@ -1,4 +1,4 @@
-import { Renderer } from "@openuidev/react-lang";
+import { BuiltinActionType, Renderer } from "@openuidev/react-lang";
 import { ArrowUpRight, Bot, MessageSquare, PanelLeft } from "lucide-react";
 import { ThemeProvider } from "next-themes";
 import { useEffect, useRef, useState } from "react";
@@ -17,6 +17,7 @@ import {
   type AgentActivityItem,
 } from "../src/chat";
 import "../src/styles.css";
+import { ToolResult } from "../src/vendor/components/agents/tool-result";
 import { AnimatedSidebarTrigger } from "../src/vendor/components/motion/animated-sidebar";
 import { Button } from "../src/vendor/components/motion/button";
 import { ThemeToggle } from "../src/vendor/components/motion/theme-toggle";
@@ -59,6 +60,7 @@ type Turn = {
   components?: string[];
   references?: { name: string; url: string }[];
   activity: AgentActivityItem[];
+  toolResults?: { id: string; name: string; summary: string; failed?: boolean }[];
   phase: string;
   program?: string;
   usedSignupTool?: boolean;
@@ -177,6 +179,7 @@ function App() {
       const chatPrograms: string[] = [];
       let pendingBoard: Board | undefined;
       const activity: AgentActivityItem[] = [];
+      const toolResults: NonNullable<Turn["toolResults"]> = [];
       for (;;) {
         const part = await reader.read();
         if (part.done) break;
@@ -216,6 +219,13 @@ function App() {
               });
               break;
             case "tool.result":
+              toolResults.push({
+                id: packet.id,
+                name: packet.name,
+                summary: packet.summary,
+                failed: packet.failed,
+              });
+              update(id, { toolResults: [...toolResults] });
               if (packet.name === "query_signups" || packet.name === "update_dashboard")
                 update(id, { usedSignupTool: true });
               pendingBoard = packet.board ?? pendingBoard;
@@ -407,6 +417,21 @@ function App() {
                           }
                           collapseOnComplete
                         />
+                        {t.toolResults?.length ? (
+                          <details>
+                            <summary>Tool results</summary>
+                            {t.toolResults.map((item) => (
+                              <ToolResult
+                                key={item.id}
+                                tool={item.name}
+                                title={item.name}
+                                status={item.failed ? "error" : "success"}
+                              >
+                                {item.summary}
+                              </ToolResult>
+                            ))}
+                          </details>
+                        ) : null}
                         {(t.insight || t.error || t.status === "stopped") && (
                           <StreamingResponse
                             status={
@@ -495,6 +520,15 @@ function App() {
                                       <Renderer
                                         key={i}
                                         library={conversationLibrary}
+                                        onAction={(event) => {
+                                          if (event.type === "DraftQuestion")
+                                            setDraft(event.params.text);
+                                          else if (
+                                            event.type === BuiltinActionType.ContinueConversation &&
+                                            event.humanFriendlyMessage
+                                          )
+                                            setDraft(event.humanFriendlyMessage);
+                                        }}
                                         response={response}
                                       />
                                     ))}

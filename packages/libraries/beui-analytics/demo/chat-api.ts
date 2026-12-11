@@ -21,6 +21,7 @@ import { createParser } from "@openuidev/react-lang";
 import { readFileSync } from "node:fs";
 import chatSpec from "../src/generated/chat.spec.json";
 import { chatSchemas } from "../src/lib/chat/schemas";
+import { evaluatedFollowUpSchema } from "../src/lib/FollowUp/schema";
 import { dataSchemas } from "../src/lib/schemas";
 import type { AgentEvent, ToolName } from "./agent-events";
 import {
@@ -33,6 +34,7 @@ import {
   scope,
   suppliedDashboards,
 } from "./dashboard";
+import { evaluateReply } from "./evaluate-chat";
 import { bookSearch, readingProblems, searchBooks } from "./reading-api";
 import { searchInput, searchThesys } from "./thesys-search";
 import { lookupTrip, tripLookup } from "./travel";
@@ -422,6 +424,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
             name,
             id,
             summary: message,
+            failed: true,
             filters,
             views: [],
             program: "",
@@ -469,6 +472,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
             name,
             id,
             summary: "Location lookup unavailable",
+            failed: true,
             filters,
             views: [],
             program: "",
@@ -515,6 +519,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
             views: [],
             program: "",
             summary: "Catalog unavailable",
+            failed: true,
           });
           evidenceForReply = {
             error: "Catalog unavailable. Offer a retry or to read text the user supplies.",
@@ -568,7 +573,9 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           .parse(argsInput);
         const parsedReply = replyParser.parse(chatProgram);
         const problems = parsedReply.meta.errors.map((e) => e.message);
-        const blocks = parsedReply.root?.props.blocks;
+        const evaluated = evaluateReply(parsedReply);
+        problems.push(...evaluated.errors.map((e) => e.message));
+        const blocks = evaluated.root?.props.blocks;
         if (Array.isArray(blocks) && blocks.some((b) => b?.typeName === "SavedDashboards"))
           problems.push("Use list_dashboards to display saved dashboards.");
         const duplicates = Array.isArray(blocks)
@@ -585,7 +592,10 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
         if (Array.isArray(blocks))
           for (const block of blocks) {
             if (!block || !Object.hasOwn(replySchemas, block.typeName)) continue;
-            const schema = replySchemas[block.typeName as keyof typeof replySchemas];
+            const schema =
+              block.typeName === "FollowUp"
+                ? evaluatedFollowUpSchema
+                : replySchemas[block.typeName as keyof typeof replySchemas];
             const result = schema.safeParse(block.props);
             if (!result.success)
               problems.push(
@@ -595,10 +605,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
               );
           }
         problems.push(
-          ...(await readingProblems(parsedReply.root?.props.blocks, [
-            ...history.map((t) => t.question),
-            question,
-          ])),
+          ...(await readingProblems(blocks, [...history.map((t) => t.question), question])),
         );
         if (parsedReply.root?.typeName !== chatSpec.root)
           problems.push("Start with root = Conversation([...]).");

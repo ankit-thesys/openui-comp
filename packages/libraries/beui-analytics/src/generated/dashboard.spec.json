@@ -2,16 +2,48 @@
   "root": "Dashboard",
   "components": {
     "Dashboard": {
-      "signature": "Dashboard(title: string, children: (Section | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
+      "signature": "Dashboard(title: string, children: (Section | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
       "description": "Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.\ntitle — Name of the dashboard.\nchildren — Lead with the answer, then supporting panels or labeled sections."
     },
     "Section": {
-      "signature": "Section(heading: string, panels: (Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
+      "signature": "Section(heading: string, panels: (PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
       "description": "Group related dashboard panels under a question or topic.\nheading — Short heading that relates these panels.\npanels — Related cards in reading order."
     },
+    "PathLinks": {
+      "signature": "PathLinks(title: string, path: {label: string, url?: string}[])",
+      "description": "Show a known hierarchy as breadcrumbs, with links to provided parent locations.\ntitle — Short visible heading for this block.\npath — Hierarchy in parent-to-child order. Only supply real URLs. The final segment is the current location.\npath[].label — Short visible heading for this block."
+    },
+    "ContextUsage": {
+      "signature": "ContextUsage(title: string, limit: number, segments: {label: string, tokens: number}[])",
+      "description": "Display an actual model context budget and token usage breakdown. Use measured counts supplied by the person or a tool.\ntitle — Short visible heading for this block.\nlimit — Actual token limit for this model or request.\nsegments — Measured token counts by source. Only show figures supplied by the user or telemetry.\nsegments[].label — Short visible heading for this block."
+    },
+    "MediaBoard": {
+      "signature": "MediaBoard(title: string, images: {caption: string, src: string, width: number, height: number, page?: string}[], accent?: \"flat\" | \"tilt\")",
+      "description": "Arrange supplied images in a masonry gallery with their aspect ratios, captions and optional credits. Use for a visual board or contact sheet.\ntitle — Short visible heading for this block.\nimages — Supplied image URLs, captions and pixel dimensions. Credit the source page when known.\nimages[].caption — Short visible heading for this block.\nimages[].src — HTTP or HTTPS URL from the user or a returned source.\naccent — Optional pointer tilt for a requested interactive photo board. Default flat."
+    },
+    "FileBrowser": {
+      "signature": "FileBrowser(title: string, folders: {name: string, files: {name: string, text: string}[]}[])",
+      "description": "Browse the supplied folders and file contents. Select a file to read it or download its exact text locally.\ntitle — Short visible heading for this block.\nfolders — Named folders containing filenames and their actual text. No filesystem paths are read.\nfolders[].name — Short visible heading for this block.\nfolders[].files[].name — Short visible heading for this block."
+    },
+    "TournamentBracket": {
+      "signature": "TournamentBracket(title: string, rounds: {name: string, matches: {home: string, away: string, homeScore?: number, awayScore?: number}[]}[])",
+      "description": "Display a supplied single-elimination draw or results. Preserve team names, pairings and known scores; missing scores denote unplayed matches.\ntitle — Short visible heading for this block.\nrounds — Rounds in order, widest first. Each subsequent round has half as many matches; the last has one final.\nrounds[].name — Short visible heading for this block.\nrounds[].matches[].home — Short visible heading for this block.\nrounds[].matches[].away — Short visible heading for this block."
+    },
+    "RecordBrowser": {
+      "signature": "RecordBrowser(title: string, records: {label: string, detail: string}[])",
+      "description": "Browse and search supplied records, jump to a matching record and page through the details. Use for a directory, list of venues or issue index.\ntitle — Short visible heading for this block.\nrecords — Actual records with a short title and the detail to display when selected.\nrecords[].label — Short visible heading for this block."
+    },
+    "StatusSummary": {
+      "signature": "StatusSummary(title: string, items: {label: string, status: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"loading\", detail?: string}[])",
+      "description": "Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.\ntitle — Short visible heading for this block.\nitems — Each label and its factual status, with optional supporting text.\nitems[].label — Short visible heading for this block."
+    },
+    "TeamRoster": {
+      "signature": "TeamRoster(title: string, members: {name: string, role?: string, photo?: string}[])",
+      "description": "Show the supplied people, their initials or provided avatars, and their roles. Use for a project team, guest list, or shift roster.\ntitle — Short visible heading for this block.\nmembers — People in display order; include roles and image links only when supplied.\nmembers[].name — Short visible heading for this block."
+    },
     "Metric": {
-      "signature": "Metric(title: string, value?: number, format: \"number\" | \"percent\", comparison?: string, trend?: number[])",
-      "description": "A headline value; percent values are fractions. Supply a comparison label and optional trend samples.\ntitle — Short heading that identifies what is measured.\nvalue — Measured value. Use null for missing data and 0.25 for 25 percent.\nformat — Use number for counts and percent for fractions.\ncomparison — Optional comparison with its baseline period.\ntrend — Optional measurements oldest to newest for the sparkline."
+      "signature": "Metric(title: string, value?: number, format: \"number\" | \"percent\", comparison?: string, trend?: number[], accent?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\")",
+      "description": "A headline value; percent values are fractions. Supply a comparison label and optional trend samples.\ntitle — Short heading that identifies what is measured.\nvalue — Measured value. Use null for missing data and 0.25 for 25 percent.\nformat — Use number for counts and percent for fractions.\ncomparison — Optional comparison with its baseline period.\ntrend — Optional measurements oldest to newest for the sparkline.\naccent — Optional semantic emphasis justified by a supplied status or threshold. Omit when the value has no known interpretation."
     },
     "LineChart": {
       "signature": "LineChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string)",
@@ -106,6 +138,8 @@
     {
       "name": "Workspace and navigation",
       "components": [
+        "PathLinks",
+        "RecordBrowser",
         "Dashboard",
         "Section"
       ],
@@ -167,8 +201,19 @@
       ]
     },
     {
+      "name": "Sources and media",
+      "components": [
+        "MediaBoard"
+      ],
+      "notes": [
+        "Use source links for citations, a gallery for image results and a comparison for two views of the same subject."
+      ]
+    },
+    {
       "name": "Reading and documents",
       "components": [
+        "FileBrowser",
+        "TeamRoster",
         "DetailList"
       ],
       "notes": [
@@ -178,13 +223,42 @@
     {
       "name": "Tasks and feedback",
       "components": [
+        "StatusSummary",
         "TaskChecklist"
       ],
       "notes": [
         "Use a checklist when the reader can mark tasks complete. Preserve the supplied labels and completion state."
       ]
+    },
+    {
+      "name": "Games and guided activities",
+      "components": [
+        "TournamentBracket"
+      ],
+      "notes": [
+        "Use GameRound for a playable round. Activity resumes guided experiences with state supplied by the host."
+      ]
+    },
+    {
+      "name": "Agent messages",
+      "components": [
+        "ContextUsage"
+      ],
+      "notes": [
+        "Use measured token counts for context usage. The host supplies actual execution events."
+      ]
     }
   ],
+  "functions": {
+    "ShareOf": {
+      "signature": "ShareOf(part: number, total: number) → number",
+      "description": "Divide a part by the total to produce a fraction for a percent Metric. A zero denominator yields null."
+    },
+    "RemainingCount": {
+      "signature": "RemainingCount(total: number, completed: number) → number",
+      "description": "Subtract the completed count from the total. Both are nonnegative counts; an inconsistent or missing count yields null."
+    }
+  },
   "schema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
@@ -194,6 +268,30 @@
       },
       "Section": {
         "$ref": "#/$defs/Section"
+      },
+      "PathLinks": {
+        "$ref": "#/$defs/PathLinks"
+      },
+      "ContextUsage": {
+        "$ref": "#/$defs/ContextUsage"
+      },
+      "MediaBoard": {
+        "$ref": "#/$defs/MediaBoard"
+      },
+      "FileBrowser": {
+        "$ref": "#/$defs/FileBrowser"
+      },
+      "TournamentBracket": {
+        "$ref": "#/$defs/TournamentBracket"
+      },
+      "RecordBrowser": {
+        "$ref": "#/$defs/RecordBrowser"
+      },
+      "StatusSummary": {
+        "$ref": "#/$defs/StatusSummary"
+      },
+      "TeamRoster": {
+        "$ref": "#/$defs/TeamRoster"
       },
       "Metric": {
         "$ref": "#/$defs/Metric"
@@ -268,6 +366,14 @@
     "required": [
       "Dashboard",
       "Section",
+      "PathLinks",
+      "ContextUsage",
+      "MediaBoard",
+      "FileBrowser",
+      "TournamentBracket",
+      "RecordBrowser",
+      "StatusSummary",
+      "TeamRoster",
       "Metric",
       "LineChart",
       "BarChart",
@@ -309,6 +415,30 @@
                 },
                 {
                   "anyOf": [
+                    {
+                      "$ref": "#/$defs/PathLinks"
+                    },
+                    {
+                      "$ref": "#/$defs/ContextUsage"
+                    },
+                    {
+                      "$ref": "#/$defs/MediaBoard"
+                    },
+                    {
+                      "$ref": "#/$defs/FileBrowser"
+                    },
+                    {
+                      "$ref": "#/$defs/TournamentBracket"
+                    },
+                    {
+                      "$ref": "#/$defs/RecordBrowser"
+                    },
+                    {
+                      "$ref": "#/$defs/StatusSummary"
+                    },
+                    {
+                      "$ref": "#/$defs/TeamRoster"
+                    },
                     {
                       "$ref": "#/$defs/Metric"
                     },
@@ -402,6 +532,30 @@
             "items": {
               "anyOf": [
                 {
+                  "$ref": "#/$defs/PathLinks"
+                },
+                {
+                  "$ref": "#/$defs/ContextUsage"
+                },
+                {
+                  "$ref": "#/$defs/MediaBoard"
+                },
+                {
+                  "$ref": "#/$defs/FileBrowser"
+                },
+                {
+                  "$ref": "#/$defs/TournamentBracket"
+                },
+                {
+                  "$ref": "#/$defs/RecordBrowser"
+                },
+                {
+                  "$ref": "#/$defs/StatusSummary"
+                },
+                {
+                  "$ref": "#/$defs/TeamRoster"
+                },
+                {
                   "$ref": "#/$defs/Metric"
                 },
                 {
@@ -481,6 +635,422 @@
         "additionalProperties": false,
         "description": "Group related dashboard panels under a question or topic.\nheading — Short heading that relates these panels.\npanels — Related cards in reading order."
       },
+      "PathLinks": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "path": {
+            "minItems": 1,
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "path"
+        ],
+        "additionalProperties": false,
+        "description": "Show a known hierarchy as breadcrumbs, with links to provided parent locations.\ntitle — Short visible heading for this block.\npath — Hierarchy in parent-to-child order. Only supply real URLs. The final segment is the current location.\npath[].label — Short visible heading for this block."
+      },
+      "ContextUsage": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "limit": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "segments": {
+            "minItems": 1,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "tokens": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "label",
+                "tokens"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "limit",
+          "segments"
+        ],
+        "additionalProperties": false,
+        "description": "Display an actual model context budget and token usage breakdown. Use measured counts supplied by the person or a tool.\ntitle — Short visible heading for this block.\nlimit — Actual token limit for this model or request.\nsegments — Measured token counts by source. Only show figures supplied by the user or telemetry.\nsegments[].label — Short visible heading for this block."
+      },
+      "MediaBoard": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "images": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "caption": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "src": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "format": "uri"
+                },
+                "width": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "height": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "page": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "caption",
+                "src",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "accent": {
+            "type": "string",
+            "enum": [
+              "flat",
+              "tilt"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "images"
+        ],
+        "additionalProperties": false,
+        "description": "Arrange supplied images in a masonry gallery with their aspect ratios, captions and optional credits. Use for a visual board or contact sheet.\ntitle — Short visible heading for this block.\nimages — Supplied image URLs, captions and pixel dimensions. Credit the source page when known.\nimages[].caption — Short visible heading for this block.\nimages[].src — HTTP or HTTPS URL from the user or a returned source.\naccent — Optional pointer tilt for a requested interactive photo board. Default flat."
+      },
+      "FileBrowser": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "folders": {
+            "minItems": 1,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "files": {
+                  "minItems": 1,
+                  "maxItems": 60,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "text": {
+                        "type": "string",
+                        "maxLength": 40000
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "files"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "folders"
+        ],
+        "additionalProperties": false,
+        "description": "Browse the supplied folders and file contents. Select a file to read it or download its exact text locally.\ntitle — Short visible heading for this block.\nfolders — Named folders containing filenames and their actual text. No filesystem paths are read.\nfolders[].name — Short visible heading for this block.\nfolders[].files[].name — Short visible heading for this block."
+      },
+      "TournamentBracket": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "rounds": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "matches": {
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "home": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "away": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "homeScore": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "awayScore": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "home",
+                      "away"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "matches"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "rounds"
+        ],
+        "additionalProperties": false,
+        "description": "Display a supplied single-elimination draw or results. Preserve team names, pairings and known scores; missing scores denote unplayed matches.\ntitle — Short visible heading for this block.\nrounds — Rounds in order, widest first. Each subsequent round has half as many matches; the last has one final.\nrounds[].name — Short visible heading for this block.\nrounds[].matches[].home — Short visible heading for this block.\nrounds[].matches[].away — Short visible heading for this block."
+      },
+      "RecordBrowser": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "records": {
+            "minItems": 1,
+            "maxItems": 150,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "label",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "records"
+        ],
+        "additionalProperties": false,
+        "description": "Browse and search supplied records, jump to a matching record and page through the details. Use for a directory, list of venues or issue index.\ntitle — Short visible heading for this block.\nrecords — Actual records with a short title and the detail to display when selected.\nrecords[].label — Short visible heading for this block."
+      },
+      "StatusSummary": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "neutral",
+                    "info",
+                    "success",
+                    "warning",
+                    "danger",
+                    "loading"
+                  ]
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.\ntitle — Short visible heading for this block.\nitems — Each label and its factual status, with optional supporting text.\nitems[].label — Short visible heading for this block."
+      },
+      "TeamRoster": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "members": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "role": {
+                  "type": "string"
+                },
+                "photo": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "members"
+        ],
+        "additionalProperties": false,
+        "description": "Show the supplied people, their initials or provided avatars, and their roles. Use for a project team, guest list, or shift roster.\ntitle — Short visible heading for this block.\nmembers — People in display order; include roles and image links only when supplied.\nmembers[].name — Short visible heading for this block."
+      },
       "Metric": {
         "type": "object",
         "properties": {
@@ -512,6 +1082,16 @@
             "items": {
               "type": "number"
             }
+          },
+          "accent": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "info",
+              "success",
+              "warning",
+              "danger"
+            ]
           }
         },
         "required": [
@@ -520,7 +1100,7 @@
           "format"
         ],
         "additionalProperties": false,
-        "description": "A headline value; percent values are fractions. Supply a comparison label and optional trend samples.\ntitle — Short heading that identifies what is measured.\nvalue — Measured value. Use null for missing data and 0.25 for 25 percent.\nformat — Use number for counts and percent for fractions.\ncomparison — Optional comparison with its baseline period.\ntrend — Optional measurements oldest to newest for the sparkline."
+        "description": "A headline value; percent values are fractions. Supply a comparison label and optional trend samples.\ntitle — Short heading that identifies what is measured.\nvalue — Measured value. Use null for missing data and 0.25 for 25 percent.\nformat — Use number for counts and percent for fractions.\ncomparison — Optional comparison with its baseline period.\ntrend — Optional measurements oldest to newest for the sparkline.\naccent — Optional semantic emphasis justified by a supplied status or threshold. Omit when the value has no known interpretation."
       },
       "LineChart": {
         "type": "object",
@@ -1506,6 +2086,70 @@
         ],
         "additionalProperties": false,
         "description": "A single-choice filter backed by OpenUI state. Pass its $variable to the relevant queries so changing the selection updates all related panels.\nlabel — Visible name of the dimension, such as Channel.\nvalue — The $variable holding the selected option. Initialize it to an exact value from options.\noptions — Allowed data-tool argument values in display order, including the initial selection."
+      }
+    },
+    "functions": {
+      "ShareOf": {
+        "description": "Divide a part by the total to produce a fraction for a percent Metric. A zero denominator yields null.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "part": {
+              "type": "number"
+            },
+            "total": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "part",
+            "total"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "RemainingCount": {
+        "description": "Subtract the completed count from the total. Both are nonnegative counts; an inconsistent or missing count yields null.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "completed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "total",
+            "completed"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
       }
     }
   }

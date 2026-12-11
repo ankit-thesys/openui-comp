@@ -26,21 +26,30 @@ Arguments marked with ? are optional. Sub-components can be inline or referenced
 Props marked `$binding<type>` accept a `$variable` reference for two-way binding.
 
 ### Workspace and navigation
-Dashboard(title: string, children: (Section | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
+PathLinks(title: string, path: {label: string, url?: string}[]) — Show a known hierarchy as breadcrumbs, with links to provided parent locations.
+title — Short visible heading for this block.
+path — Hierarchy in parent-to-child order. Only supply real URLs. The final segment is the current location.
+path[].label — Short visible heading for this block.
+RecordBrowser(title: string, records: {label: string, detail: string}[]) — Browse and search supplied records, jump to a matching record and page through the details. Use for a directory, list of venues or issue index.
+title — Short visible heading for this block.
+records — Actual records with a short title and the detail to display when selected.
+records[].label — Short visible heading for this block.
+Dashboard(title: string, children: (Section | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
 title — Name of the dashboard.
 children — Lead with the answer, then supporting panels or labeled sections.
-Section(heading: string, panels: (Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Group related dashboard panels under a question or topic.
+Section(heading: string, panels: (PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Group related dashboard panels under a question or topic.
 heading — Short heading that relates these panels.
 panels — Related cards in reading order.
 Lead with the answer, then place supporting blocks in the order the reader needs them.
 
 ### Trends and comparisons
-Metric(title: string, value?: number, format: "number" | "percent", comparison?: string, trend?: number[]) — A headline value; percent values are fractions. Supply a comparison label and optional trend samples.
+Metric(title: string, value?: number, format: "number" | "percent", comparison?: string, trend?: number[], accent?: "neutral" | "info" | "success" | "warning" | "danger") — A headline value; percent values are fractions. Supply a comparison label and optional trend samples.
 title — Short heading that identifies what is measured.
 value — Measured value. Use null for missing data and 0.25 for 25 percent.
 format — Use number for counts and percent for fractions.
 comparison — Optional comparison with its baseline period.
 trend — Optional measurements oldest to newest for the sparkline.
+accent — Optional semantic emphasis justified by a supplied status or threshold. Omit when the value has no known interpretation.
 LineChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string) — Change over ordered time periods.
 title — Short heading that identifies what is measured.
 categories — One axis label per observation, in display order.
@@ -143,17 +152,56 @@ value — The $variable holding the selected option. Initialize it to an exact v
 options — Allowed data-tool argument values in display order, including the initial selection.
 Offer choices from the available data and preserve the selected value for the next step.
 
+### Sources and media
+MediaBoard(title: string, images: {caption: string, src: string, width: number, height: number, page?: string}[], accent?: "flat" | "tilt") — Arrange supplied images in a masonry gallery with their aspect ratios, captions and optional credits. Use for a visual board or contact sheet.
+title — Short visible heading for this block.
+images — Supplied image URLs, captions and pixel dimensions. Credit the source page when known.
+images[].caption — Short visible heading for this block.
+images[].src — HTTP or HTTPS URL from the user or a returned source.
+accent — Optional pointer tilt for a requested interactive photo board. Default flat.
+Use source links for citations, a gallery for image results and a comparison for two views of the same subject.
+
 ### Reading and documents
+FileBrowser(title: string, folders: {name: string, files: {name: string, text: string}[]}[]) — Browse the supplied folders and file contents. Select a file to read it or download its exact text locally.
+title — Short visible heading for this block.
+folders — Named folders containing filenames and their actual text. No filesystem paths are read.
+folders[].name — Short visible heading for this block.
+folders[].files[].name — Short visible heading for this block.
+TeamRoster(title: string, members: {name: string, role?: string, photo?: string}[]) — Show the supplied people, their initials or provided avatars, and their roles. Use for a project team, guest list, or shift roster.
+title — Short visible heading for this block.
+members — People in display order; include roles and image links only when supplied.
+members[].name — Short visible heading for this block.
 DetailList(title: string, items: {title: string, detail: string}[]) — Let the reader open individual explanations or incident notes.
 title — Heading that identifies the measure or dataset.
 items — Expandable headings and their full explanations, for example incident notes, FAQs or travel details.
 Present supporting material in reading order. Use labeled details when the reader may want to inspect individual items.
 
 ### Tasks and feedback
+StatusSummary(title: string, items: {label: string, status: "neutral" | "info" | "success" | "warning" | "danger" | "loading", detail?: string}[]) — Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.
+title — Short visible heading for this block.
+items — Each label and its factual status, with optional supporting text.
+items[].label — Short visible heading for this block.
 TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[]) — Track concrete tasks, tick off completed work, and use the current selection in a follow-up.
 title — Heading that identifies the measure or dataset.
 items — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.
 Use a checklist when the reader can mark tasks complete. Preserve the supplied labels and completion state.
+
+### Games and guided activities
+TournamentBracket(title: string, rounds: {name: string, matches: {home: string, away: string, homeScore?: number, awayScore?: number}[]}[]) — Display a supplied single-elimination draw or results. Preserve team names, pairings and known scores; missing scores denote unplayed matches.
+title — Short visible heading for this block.
+rounds — Rounds in order, widest first. Each subsequent round has half as many matches; the last has one final.
+rounds[].name — Short visible heading for this block.
+rounds[].matches[].home — Short visible heading for this block.
+rounds[].matches[].away — Short visible heading for this block.
+Use GameRound for a playable round. Activity resumes guided experiences with state supplied by the host.
+
+### Agent messages
+ContextUsage(title: string, limit: number, segments: {label: string, tokens: number}[]) — Display an actual model context budget and token usage breakdown. Use measured counts supplied by the person or a tool.
+title — Short visible heading for this block.
+limit — Actual token limit for this model or request.
+segments — Measured token counts by source. Only show figures supplied by the user or telemetry.
+segments[].label — Short visible heading for this block.
+Use measured token counts for context usage. The host supplies actual execution events.
 
 ## Built-in Functions
 
@@ -174,6 +222,8 @@ Use @-prefixed built-in functions (@Count, @Sum, @Avg, @Min, @Max, @Round) on da
 @Floor(number: number | number[]) → number | number[] — Round down to nearest integer
 @Ceil(number: number | number[]) → number | number[] — Round up to nearest integer
 @Each(array: any[], varName: string, template: any) — Evaluate template for each element. varName is the loop variable — use it ONLY inside the template expression (inline). Do NOT create a separate statement for the template.
+@ShareOf(part: number, total: number) → number — Divide a part by the total to produce a fraction for a percent Metric. A zero denominator yields null.
+@RemainingCount(total: number, completed: number) → number — Subtract the completed count from the total. Both are nonnegative counts; an inconsistent or missing count yields null.
 
 Builtins compose — output of one is input to the next:
 `@Count(@Filter(data.rows, "field", "==", "val"))` for KPIs/chart values, `@Round(@Avg(data.rows.score), 1)`, `@Each(data.rows, "item", Comp(item.field))` for per-item rendering.
@@ -198,6 +248,36 @@ During streaming, the output is re-parsed on every chunk. Undefined references a
 Always write the root = Dashboard(...) statement first so the UI shell appears immediately, even before child data has streamed in.
 
 ## Examples
+
+root = Dashboard("Report", [item])
+item = RecordBrowser("Venues", [{"label":"Atrium","detail":"Seats 16"},{"label":"Annex","detail":"Seats 22"}])
+
+root = Dashboard("Report", [item])
+item = TournamentBracket("Club cup", [{"name":"Final","matches":[{"home":"Amber","away":"Indigo","homeScore":3,"awayScore":1}]}])
+
+root = Dashboard("Report", [item])
+item = ContextUsage("Run budget", 8000, [{"label":"Messages","tokens":1580}])
+
+root = Dashboard("Report", [item])
+item = MediaBoard("Field photos", [{"caption":"Coastline","src":"https://example.org/coast.jpg","width":640,"height":400}])
+
+root = Dashboard("Report", [item])
+item = PathLinks("Document path", [{"label":"Docs","url":"https://example.org/docs"},{"label":"Getting started"}])
+
+root = Dashboard("Summary", [team])
+team = TeamRoster("Crew", [{name:"Mira",role:"Pilot"}])
+
+root = Dashboard("Summary", [status])
+status = StatusSummary("Route", [{label:"North route",status:"warning",detail:"Roadwork"}])
+
+root = Dashboard("Summary", [files])
+files = FileBrowser("Notes", [{name:"Plans",files:[{name:"agenda.txt",text:"Meet at noon."}]}])
+
+root = Dashboard("Summary", [item])
+item = Metric("Completion", @ShareOf(18, 24), "percent")
+
+root = Dashboard("Summary", [item])
+item = Metric("Outstanding", @RemainingCount(24,18), "number")
 
 root = Dashboard("Operations review", [rank])
 rank = BumpChart("Route rankings", ["May","June"], [{name:"North",ranks:[1,2]},{name:"South",ranks:[2,1]}])

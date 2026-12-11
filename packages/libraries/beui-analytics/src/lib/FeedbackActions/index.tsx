@@ -5,6 +5,7 @@ import { Panel } from "../../components/Panel";
 import { SelectionContext } from "../../shared/selection";
 import { BookmarkButton } from "../../vendor/components/motion/bookmark-button";
 import { ClapButton } from "../../vendor/components/motion/clap-button";
+import { FeedbackWidget } from "../../vendor/components/motion/feedback-widget";
 import { FollowButton } from "../../vendor/components/motion/follow-button";
 import { LikeButton } from "../../vendor/components/motion/like-button";
 import { PinButton } from "../../vendor/components/motion/pin-button";
@@ -28,6 +29,18 @@ export const FeedbackActions = defineComponent({
           {[...new Set(p.actions)].map((action) => {
             const key = p.title + " / " + action;
             switch (action) {
+              case "comment":
+                return (
+                  <div key={key} className="relative min-h-24 w-full">
+                    <FeedbackWidget
+                      title={"Feedback on " + p.title}
+                      labels={{
+                        sentDescription: "Your comment is available in this conversation.",
+                      }}
+                      onSubmit={({ message }) => emit?.(key, message)}
+                    />
+                  </div>
+                );
               case "like":
                 return <LikeButton key={key} onLikedChange={(v) => emit?.(key, String(v ?? ""))} />;
               case "bookmark":

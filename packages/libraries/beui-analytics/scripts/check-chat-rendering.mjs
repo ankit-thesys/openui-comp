@@ -74,6 +74,64 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log("Opened and closed all five DetailsPanel styles.");
+  const shared = [
+    "TeamRoster",
+    "StatusSummary",
+    "RecordBrowser",
+    "FileBrowser",
+    "TournamentBracket",
+    "PathLinks",
+    "ContextUsage",
+    "MediaBoard",
+  ];
+  const statements = shared.map(
+    (name, index) =>
+      "p" +
+      index +
+      " = " +
+      name +
+      "(" +
+      examples[name].map((v) => JSON.stringify(v)).join(",") +
+      ")",
+  );
+  const program =
+    'root = Dashboard("Shift board", [' +
+    shared.map((_, index) => "p" + index).join(",") +
+    "])\n" +
+    statements.join("\n");
+  await show("Shared dashboard blocks", {
+    program,
+    chatProgram: 'root = Conversation([b])\nb = Brief("Summary", ["Shift board"])',
+  });
+  const board = page.getByRole("region", { name: "Shift board" });
+  for (const name of shared)
+    await board.getByRole("heading", { name: examples[name][0], exact: true }).waitFor();
+  const downloadPromise = page.waitForEvent("download");
+  await board.getByRole("button", { name: "Download arrival.txt" }).click();
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), "arrival.txt");
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  assert.equal(Buffer.concat(chunks).toString(), "Use the East entrance.");
+  const next = await show("Draft and calculate", {
+    chatProgram:
+      'root = Conversation([b,m])\nb = FollowUp("Inspect", @DraftQuestion("Which pier?"))\nm = Metric("Remaining", @RemainingCount(23,7), "number")',
+  });
+  await next.getByText("16", { exact: true }).waitFor();
+  await next.getByRole("button", { name: "Inspect" }).click();
+  assert.equal(await page.getByPlaceholder("Message Claude…").inputValue(), "Which pier?");
+  const feedback = await show("Comment", {
+    chatProgram: 'root = Conversation([b])\nb = FeedbackActions("Iris route", ["comment"])',
+  });
+  await feedback.getByRole("button", { name: "Feedback on Iris route" }).click();
+  await feedback.getByRole("textbox").fill("Open the west gate.");
+  await feedback.getByRole("button", { name: "Submit", exact: true }).click();
+  await feedback.getByText("Your comment is available in this conversation.").waitFor();
+  assert.deepEqual(errors, []);
+  console.log(
+    "Verified eight shared blocks in Dashboard, file contents, written feedback, draft actions and calculated metrics.",
+  );
   const root = await show("Catalog", { name: "show_components", components: slugs });
   for (let i = 0; i < slugs.length; i += 4) {
     const group = slugs.slice(i, i + 4);

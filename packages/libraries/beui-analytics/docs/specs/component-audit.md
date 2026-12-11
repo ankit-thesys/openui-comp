@@ -2,17 +2,17 @@
 
 The installed web registry contains 205 entries and the app adds one Approval Card variant. Each row records the published registry slug, its preview, and the OpenUI blocks that use it. App controls receive state from the host. Gallery previews use example data. A dash means that kit has no model-facing block for the entry.
 
-Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-only mappings, 10 are controls used by the app and 70 are available only with their preview data.
+Of the 206 rows, 154 are used by schema-backed chat blocks, 0 have dashboard-only mappings, 11 are controls used by the app and 41 are available only with their preview data.
 
 | # | Component | Registry slug | Category | Task group | Chat schema | Dashboard schema | Integration |
 |---:|---|---|---|---|---|---|---|
 | 1 | [Bookshelf](../../demo/./components/previews/motion/bookshelf.preview.tsx) | bookshelf | motion | Reading and documents | ReadingShelf | — | Chat block |
-| 2 | [Dropdown Menu](../../demo/./components/previews/motion/dropdown-menu.preview.tsx) | dropdown-menu | motion | Workspace and navigation | — | — | Gallery preview |
+| 2 | [Dropdown Menu](../../demo/./components/previews/motion/dropdown-menu.preview.tsx) | dropdown-menu | motion | Workspace and navigation | NextStepsMenu | — | Chat block |
 | 3 | [Before After Slider](../../demo/./components/previews/motion/before-after-slider.preview.tsx) | before-after-slider | motion | Sources and media | ImageComparison | — | Chat block |
 | 4 | [Timeline](../../demo/./components/previews/motion/timeline.preview.tsx) | timeline | motion | Travel and schedules | Timeline | — | Chat block |
 | 5 | [Animated Alert](../../demo/./components/previews/motion/alert.preview.tsx) | alert | motion | Tasks and feedback | Notice | — | Chat block |
 | 6 | [Animated Collapsible](../../demo/./components/previews/motion/collapsible.preview.tsx) | collapsible | motion | Reading and documents | Glossary | — | Chat block |
-| 7 | [Aspect Ratio](../../demo/./components/previews/motion/aspect-ratio.preview.tsx) | aspect-ratio | motion | Visual effects | — | — | Gallery preview |
+| 7 | [Aspect Ratio](../../demo/./components/previews/motion/aspect-ratio.preview.tsx) | aspect-ratio | motion | Visual effects | MediaBoard | MediaBoard | Chat block |
 | 8 | [Arc Picker](../../demo/./components/previews/motion/arc-picker.preview.tsx) | arc-picker | motion | Choices and filters | ChoicePicker | — | Chat block |
 | 9 | [Sortable List](../../demo/./components/previews/motion/sortable-stack.preview.tsx) | sortable-stack | motion | Tasks and feedback | RankedList | — | Chat block |
 | 10 | [Image Viewer](../../demo/./components/previews/motion/morphing-lightbox.preview.tsx) | image-viewer | motion | Sources and media | ImageGallery | — | Chat block |
@@ -20,14 +20,14 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | 12 | [Card](../../demo/./components/previews/motion/card.preview.tsx) | card | motion | Reading and documents | Brief, Metric | Metric | Chat block |
 | 13 | [Color Picker](../../demo/./components/previews/motion/color-picker.preview.tsx) | color-picker | motion | Choices and filters | ColorChoice | — | Chat block |
 | 14 | [Animated Color Selector](../../demo/./components/previews/motion/color-selector.preview.tsx) | color-selector | motion | Choices and filters | ColorChoice | — | Chat block |
-| 15 | [Animated Pagination](../../demo/./components/previews/motion/pagination.preview.tsx) | pagination | motion | Workspace and navigation | — | — | Gallery preview |
-| 16 | [Animated Avatar Group](../../demo/./components/previews/motion/avatar-group.preview.tsx) | avatar-group | motion | Visual effects | — | — | Gallery preview |
-| 17 | [Animated Breadcrumb](../../demo/./components/previews/motion/breadcrumb.preview.tsx) | breadcrumb | motion | Workspace and navigation | — | — | Gallery preview |
-| 18 | [Tilt Card](../../demo/./components/previews/motion/tilt-card.preview.tsx) | tilt-card | motion | Visual effects | — | — | Gallery preview |
+| 15 | [Animated Pagination](../../demo/./components/previews/motion/pagination.preview.tsx) | pagination | motion | Workspace and navigation | RecordBrowser | RecordBrowser | Chat block |
+| 16 | [Animated Avatar Group](../../demo/./components/previews/motion/avatar-group.preview.tsx) | avatar-group | motion | Visual effects | TeamRoster | TeamRoster | Chat block |
+| 17 | [Animated Breadcrumb](../../demo/./components/previews/motion/breadcrumb.preview.tsx) | breadcrumb | motion | Workspace and navigation | PathLinks | PathLinks | Chat block |
+| 18 | [Tilt Card](../../demo/./components/previews/motion/tilt-card.preview.tsx) | tilt-card | motion | Visual effects | MediaBoard | MediaBoard | Chat block |
 | 19 | [Button](../../demo/./components/previews/motion/button-base.preview.tsx) | button | motion | Workspace and navigation | BookReader | — | Chat block |
-| 20 | [Animated CTA Buttons](../../demo/./components/previews/motion/expanding-arrow-button.preview.tsx) | expanding-arrow-button | motion | Workspace and navigation | — | — | Gallery preview |
-| 21 | [Expandable Control](../../demo/./components/previews/motion/expandable-control.preview.tsx) | expandable-control | motion | Choices and filters | — | — | Gallery preview |
-| 22 | [Adaptive Stepper](../../demo/./components/previews/motion/adaptive-stepper.preview.tsx) | adaptive-stepper | motion | Tasks and feedback | — | — | Gallery preview |
+| 20 | [Animated CTA Buttons](../../demo/./components/previews/motion/expanding-arrow-button.preview.tsx) | expanding-arrow-button | motion | Workspace and navigation | FollowUp | — | Chat block |
+| 21 | [Expandable Control](../../demo/./components/previews/motion/expandable-control.preview.tsx) | expandable-control | motion | Choices and filters | NextStepsMenu | — | Chat block |
+| 22 | [Adaptive Stepper](../../demo/./components/previews/motion/adaptive-stepper.preview.tsx) | adaptive-stepper | motion | Tasks and feedback | AmountControl | — | Chat block |
 | 23 | [Marquee](../../demo/./components/previews/motion/marquee.preview.tsx) | marquee | motion | Visual effects | — | — | Gallery preview |
 | 24 | [Tabs](../../demo/./components/previews/motion/tabs.preview.tsx) | tabs | motion | Workspace and navigation | TabbedNotes | — | Chat block |
 | 25 | [Switch](../../demo/./components/previews/motion/switch.preview.tsx) | switch | motion | Choices and filters | PreferenceToggle | — | Chat block |
@@ -42,8 +42,8 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | 34 | [Shared Layout Background](../../demo/./components/previews/motion/shared-layout-bg.preview.tsx) | shared-layout-bg | motion | Visual effects | — | — | Gallery preview |
 | 35 | [Bounce Sidebar](../../demo/./components/previews/motion/bounce-sidebar.preview.tsx) | bounce-sidebar | motion | Workspace and navigation | — | — | Gallery preview |
 | 36 | [Animated Sidebar](../../demo/./components/previews/motion/animated-sidebar.preview.tsx) | animated-sidebar | motion | Workspace and navigation | — | — | Workspace navigation |
-| 37 | [File Tree](../../demo/./components/previews/motion/file-tree.preview.tsx) | file-tree | motion | Reading and documents | — | — | Gallery preview |
-| 38 | [Preview Rail](../../demo/./components/previews/motion/preview-rail.preview.tsx) | preview-rail | motion | Workspace and navigation | — | — | Gallery preview |
+| 37 | [File Tree](../../demo/./components/previews/motion/file-tree.preview.tsx) | file-tree | motion | Reading and documents | FileBrowser | FileBrowser | Chat block |
+| 38 | [Preview Rail](../../demo/./components/previews/motion/preview-rail.preview.tsx) | preview-rail | motion | Workspace and navigation | TabbedNotes | — | Chat block |
 | 39 | [Dock](../../demo/./components/previews/motion/dock.preview.tsx) | dock | motion | Workspace and navigation | — | — | Gallery preview |
 | 40 | [Tooltip](../../demo/./components/previews/motion/tooltip.preview.tsx) | tooltip | motion | Reading and documents | Glossary | — | Chat block |
 | 41 | [Animated Context Menu](../../demo/./components/previews/motion/context-menu.preview.tsx) | context-menu | motion | Workspace and navigation | — | — | Gallery preview |
@@ -52,7 +52,7 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | 44 | [Center Morph Modal](../../demo/./components/previews/motion/center-morph-modal.preview.tsx) | center-morph-modal | motion | Reading and documents | DetailsPanel | — | Chat block |
 | 45 | [Text Animation](../../demo/./components/previews/motion/text-animation.preview.tsx) | text-animation | motion | Visual effects | — | — | Gallery preview |
 | 46 | [Number Animation](../../demo/./components/previews/motion/number.preview.tsx) | number | motion | Trends and comparisons | Metric | Metric | Chat block |
-| 47 | [Animated Badge](../../demo/./components/previews/motion/animated-badge.preview.tsx) | animated-badge | motion | Tasks and feedback | — | — | Gallery preview |
+| 47 | [Animated Badge](../../demo/./components/previews/motion/animated-badge.preview.tsx) | animated-badge | motion | Tasks and feedback | StatusSummary | StatusSummary | Chat block |
 | 48 | [Action Swap](../../demo/./components/previews/motion/action-swap.preview.tsx) | action-swap | motion | Visual effects | — | — | Gallery preview |
 | 49 | [Animated Toast Stack](../../demo/./components/previews/motion/animated-toast-stack.preview.tsx) | animated-toast-stack | motion | Tasks and feedback | — | — | Gallery preview |
 | 50 | [Theme Toggle](../../demo/./components/previews/motion/theme-toggle.preview.tsx) | theme-toggle | motion | Workspace and navigation | — | — | Workspace theme |
@@ -97,18 +97,18 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | 89 | [Star Rating](../../demo/./components/previews/micro-interactions/star-rating.preview.tsx) | star-rating | micro-interactions | Reading and documents | BookReader | — | Chat block |
 | 90 | [Add to Cart](../../demo/./components/previews/micro-interactions/add-to-cart.preview.tsx) | add-to-cart | micro-interactions | Choices and filters | — | — | Gallery preview |
 | 91 | [Delete Button](../../demo/./components/previews/micro-interactions/delete-button.preview.tsx) | delete-button | micro-interactions | Tasks and feedback | — | — | Gallery preview |
-| 92 | [Download Button](../../demo/./components/previews/micro-interactions/download-button.preview.tsx) | download-button | micro-interactions | Reading and documents | — | — | Gallery preview |
+| 92 | [Download Button](../../demo/./components/previews/micro-interactions/download-button.preview.tsx) | download-button | micro-interactions | Reading and documents | FileBrowser | FileBrowser | Chat block |
 | 93 | [Send Button](../../demo/./components/previews/micro-interactions/send-button.preview.tsx) | send-button | micro-interactions | Agent messages | — | — | Gallery preview |
 | 94 | [Refresh Button](../../demo/./components/previews/micro-interactions/refresh-button.preview.tsx) | refresh-button | micro-interactions | Tasks and feedback | — | — | Gallery preview |
 | 95 | [Message Status](../../demo/./components/previews/micro-interactions/message-status.preview.tsx) | message-status | micro-interactions | Agent messages | — | — | Gallery preview |
 | 96 | [Notification Bell](../../demo/./components/previews/micro-interactions/notification-bell.preview.tsx) | notification-bell | micro-interactions | Tasks and feedback | — | — | Gallery preview |
 | 97 | [Reaction Picker](../../demo/./components/previews/micro-interactions/reaction-picker.preview.tsx) | reaction-picker | micro-interactions | Tasks and feedback | FeedbackActions | — | Chat block |
-| 98 | [Share Button](../../demo/./components/previews/micro-interactions/share-button.preview.tsx) | share-button | micro-interactions | Sources and media | — | — | Gallery preview |
-| 99 | [Mute Toggle](../../demo/./components/previews/micro-interactions/mute-toggle.preview.tsx) | mute-toggle | micro-interactions | Sound | — | — | Gallery preview |
+| 98 | [Share Button](../../demo/./components/previews/micro-interactions/share-button.preview.tsx) | share-button | micro-interactions | Sources and media | LinkCard | — | Chat block |
+| 99 | [Mute Toggle](../../demo/./components/previews/micro-interactions/mute-toggle.preview.tsx) | mute-toggle | micro-interactions | Sound | SoundPalette | — | Chat block |
 | 100 | [Lock Toggle](../../demo/./components/previews/micro-interactions/lock-toggle.preview.tsx) | lock-toggle | micro-interactions | Choices and filters | — | — | Gallery preview |
 | 101 | [Poll Vote](../../demo/./components/previews/micro-interactions/poll-vote.preview.tsx) | poll-vote | micro-interactions | Choices and filters | QuickPoll | — | Chat block |
-| 102 | [Status Icon](../../demo/./components/previews/micro-interactions/status-icon.preview.tsx) | status-icon | micro-interactions | Tasks and feedback | — | — | Gallery preview |
-| 103 | [Confetti](../../demo/./components/previews/micro-interactions/confetti.preview.tsx) | confetti | micro-interactions | Visual effects | — | — | Gallery preview |
+| 102 | [Status Icon](../../demo/./components/previews/micro-interactions/status-icon.preview.tsx) | status-icon | micro-interactions | Tasks and feedback | StatusSummary | StatusSummary | Chat block |
+| 103 | [Confetti](../../demo/./components/previews/micro-interactions/confetti.preview.tsx) | confetti | micro-interactions | Visual effects | GameRound | — | Chat block |
 | 104 | [Click Burst](../../demo/./components/previews/micro-interactions/click-burst.preview.tsx) | click-burst | micro-interactions | Visual effects | — | — | Gallery preview |
 | 105 | [Clap Button](../../demo/./components/previews/micro-interactions/clap-button.preview.tsx) | clap-button | micro-interactions | Tasks and feedback | FeedbackActions | — | Chat block |
 | 106 | [Password Reveal](../../demo/./components/previews/micro-interactions/password-reveal.preview.tsx) | password-reveal | micro-interactions | Choices and filters | — | — | Gallery preview |
@@ -167,7 +167,7 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | 159 | [Whisper Sound](../../demo/./components/previews/sounds/whisper-sound.preview.tsx) | whisper-sound | sounds | Sound | SoundPalette | — | Chat block |
 | 160 | [Voice Orb](../../demo/./components/previews/agents/voice-orb.preview.tsx) | voice-orb | agents | Agent messages | — | — | Gallery preview |
 | 161 | [Voice Note](../../demo/./components/previews/agents/voice-note.preview.tsx) | voice-note | agents | Agent messages | — | — | Gallery preview |
-| 162 | [Context Meter](../../demo/./components/previews/agents/context-meter.preview.tsx) | context-meter | agents | Agent messages | — | — | Gallery preview |
+| 162 | [Context Meter](../../demo/./components/previews/agents/context-meter.preview.tsx) | context-meter | agents | Agent messages | ContextUsage | ContextUsage | Chat block |
 | 163 | [Message Bubble](../../demo/./components/previews/agents/message-bubble.preview.tsx) | message-bubble | agents | Agent messages | — | — | User message |
 | 164 | [Message](../../demo/./components/previews/agents/message.preview.tsx) | message | agents | Agent messages | — | — | Conversation turn |
 | 165 | [Message Scroller](../../demo/./components/previews/agents/message-scroller.preview.tsx) | message-scroller | agents | Agent messages | — | — | Message history |
@@ -176,7 +176,7 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | 168 | [Code Block](../../demo/./components/previews/agents/code-block.preview.tsx) | code-block | agents | Reading and documents | CodeSnippet | — | Chat block |
 | 169 | [Approval Card](../../demo/./components/previews/agents/approval-card-question.preview.tsx) | approval-card | agents | Games and guided activities | Activity, ReviewQuestions | — | Chat block |
 | 170 | [File Diff](../../demo/./components/previews/agents/file-diff.preview.tsx) | file-diff | agents | Reading and documents | FileChanges | — | Chat block |
-| 171 | [Tool Result](../../demo/./components/previews/agents/tool-result-terminal.preview.tsx) | tool-result | agents | Agent messages | — | — | Gallery preview |
+| 171 | [Tool Result](../../demo/./components/previews/agents/tool-result-terminal.preview.tsx) | tool-result | agents | Agent messages | — | — | Actual tool call results in the conversation |
 | 172 | [Streaming Response](../../demo/./components/previews/agents/streaming-response.preview.tsx) | streaming-response | agents | Agent messages | — | — | Streaming answer |
 | 173 | [Image Generation](../../demo/./components/previews/agents/image-generation.preview.tsx) | image-generation | agents | Sources and media | — | — | Gallery preview |
 | 174 | [Tool Approval](../../demo/./components/previews/agents/tool-approval.preview.tsx) | tool-approval | agents | Agent messages | — | — | Gallery preview |
@@ -185,21 +185,21 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | 177 | [Agent Loading States](../../demo/./components/previews/agents/reasoning-text.preview.tsx) | loading-states | agents | Agent messages | — | — | Gallery preview |
 | 178 | [AI Sidebar](../../demo/./components/previews/agents/ai-sidebar.preview.tsx) | ai-sidebar | agents | Agent messages | — | — | Gallery preview |
 | 179 | [Chat App](../../demo/./components/previews/agents/chat-app.preview.tsx) | chat-app | agents | Agent messages | — | — | Workspace chat shell |
-| 180 | [Infinite Masonry](../../demo/./components/previews/blocks/infinite-masonry.preview.tsx) | infinite-masonry | blocks | Sources and media | — | — | Gallery preview |
+| 180 | [Infinite Masonry](../../demo/./components/previews/blocks/infinite-masonry.preview.tsx) | infinite-masonry | blocks | Sources and media | MediaBoard | MediaBoard | Chat block |
 | 181 | [Notification Stack](../../demo/./components/previews/blocks/notification-stack.preview.tsx) | notification-stack | blocks | Tasks and feedback | UpdateStack | — | Chat block |
 | 182 | [Project Folder](../../demo/./components/previews/blocks/project-folder.preview.tsx) | project-folder | blocks | Reading and documents | DocumentFolder | — | Chat block |
 | 183 | [Card Folder](../../demo/./components/previews/blocks/card-folder.preview.tsx) | card-folder | blocks | Reading and documents | Activity | — | Chat block |
-| 184 | [Fixtures](../../demo/./components/previews/blocks/knockout-bracket.preview.tsx) | knockout-bracket | blocks | Games and guided activities | — | — | Gallery preview |
+| 184 | [Fixtures](../../demo/./components/previews/blocks/knockout-bracket.preview.tsx) | knockout-bracket | blocks | Games and guided activities | TournamentBracket | TournamentBracket | Chat block |
 | 185 | [Availability Scheduler](../../demo/./components/previews/blocks/availability-scheduler.preview.tsx) | availability-scheduler | blocks | Travel and schedules | WeeklyHours | — | Chat block |
 | 186 | [Flight Seat Map](../../demo/./components/previews/blocks/flight-seat-map.preview.tsx) | flight-seat-map | blocks | Travel and schedules | Activity | — | Chat block |
 | 187 | [Multi-chain Swap](../../demo/./components/previews/blocks/swap.preview.tsx) | swap | blocks | Choices and filters | — | — | Gallery preview |
 | 188 | [Dynamic Island](../../demo/./components/previews/blocks/dynamic-island.preview.tsx) | dynamic-island | blocks | Visual effects | — | — | Gallery preview |
-| 189 | [Command Palette](../../demo/./components/previews/blocks/command-palette.preview.tsx) | command-palette | blocks | Workspace and navigation | — | — | Gallery preview |
-| 190 | [Morphing Search](../../demo/./components/previews/blocks/morphing-search.preview.tsx) | morphing-search | blocks | Workspace and navigation | — | — | Gallery preview |
-| 191 | [Expandable Action Bar](../../demo/./components/previews/blocks/expandable-action-bar.preview.tsx) | expandable-action-bar | blocks | Workspace and navigation | — | — | Gallery preview |
-| 192 | [Overflow Actions](../../demo/./components/previews/blocks/overflow-actions.preview.tsx) | overflow-actions | blocks | Workspace and navigation | — | — | Gallery preview |
-| 193 | [Expandable Tabs](../../demo/./components/previews/blocks/expandable-tabs.preview.tsx) | expandable-tabs | blocks | Workspace and navigation | — | — | Gallery preview |
-| 194 | [Morphing Tabs](../../demo/./components/previews/blocks/morphing-tabs.preview.tsx) | morphing-tabs | blocks | Workspace and navigation | — | — | Gallery preview |
+| 189 | [Command Palette](../../demo/./components/previews/blocks/command-palette.preview.tsx) | command-palette | blocks | Workspace and navigation | NextStepsMenu | — | Chat block |
+| 190 | [Morphing Search](../../demo/./components/previews/blocks/morphing-search.preview.tsx) | morphing-search | blocks | Workspace and navigation | RecordBrowser | RecordBrowser | Chat block |
+| 191 | [Expandable Action Bar](../../demo/./components/previews/blocks/expandable-action-bar.preview.tsx) | expandable-action-bar | blocks | Workspace and navigation | NextStepsMenu | — | Chat block |
+| 192 | [Overflow Actions](../../demo/./components/previews/blocks/overflow-actions.preview.tsx) | overflow-actions | blocks | Workspace and navigation | NextStepsMenu | — | Chat block |
+| 193 | [Expandable Tabs](../../demo/./components/previews/blocks/expandable-tabs.preview.tsx) | expandable-tabs | blocks | Workspace and navigation | TabbedNotes | — | Chat block |
+| 194 | [Morphing Tabs](../../demo/./components/previews/blocks/morphing-tabs.preview.tsx) | morphing-tabs | blocks | Workspace and navigation | TabbedNotes | — | Chat block |
 | 195 | [Swipe Deck](../../demo/./components/previews/blocks/swipe-deck.preview.tsx) | swipe-deck | blocks | Choices and filters | ShortlistDeck | — | Chat block |
 | 196 | [Swipeable List](../../demo/./components/previews/blocks/swipeable-list.preview.tsx) | swipeable-list | blocks | Tasks and feedback | — | — | Gallery preview |
 | 197 | [File Upload](../../demo/./components/previews/blocks/file-upload.preview.tsx) | file-upload | blocks | Reading and documents | — | — | Gallery preview |
@@ -208,8 +208,8 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | 200 | [OTP Input](../../demo/./components/previews/blocks/otp-input.preview.tsx) | otp-input | blocks | Choices and filters | — | — | Gallery preview |
 | 201 | [Sign Up Form](../../demo/./components/previews/blocks/signup-form.preview.tsx) | signup-form | blocks | Choices and filters | — | — | Gallery preview |
 | 202 | [Card Dealer](../../demo/./components/previews/blocks/card-dealer.preview.tsx) | card-dealer | blocks | Games and guided activities | Activity | — | Chat block |
-| 203 | [Bloom Menu](../../demo/./components/previews/blocks/bloom-menu.preview.tsx) | bloom-menu | blocks | Workspace and navigation | — | — | Gallery preview |
-| 204 | [Feedback Widget](../../demo/./components/previews/blocks/feedback-widget.preview.tsx) | feedback-widget | blocks | Tasks and feedback | — | — | Gallery preview |
+| 203 | [Bloom Menu](../../demo/./components/previews/blocks/bloom-menu.preview.tsx) | bloom-menu | blocks | Workspace and navigation | NextStepsMenu | — | Chat block |
+| 204 | [Feedback Widget](../../demo/./components/previews/blocks/feedback-widget.preview.tsx) | feedback-widget | blocks | Tasks and feedback | FeedbackActions | — | Chat block |
 | 205 | [404 / Not Found](../../demo/./components/previews/blocks/not-found-glitch.preview.tsx) | not-found | blocks | Workspace and navigation | — | — | Gallery preview |
 | 206 | [Approval Card Question (local variant)](../../demo/./components/previews/agents/approval-card-question.preview.tsx) | approval-card-question | agents | Games and guided activities | Activity, ReviewQuestions | — | Chat block |
 
@@ -218,7 +218,7 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | Component | Kit | Schema definition | Model-facing signature |
 |---|---|---|---|
 | Activity | Chat | [lib/Activity/schema.ts](../../src/lib/Activity/schema.ts) | `Activity(state: {step: "flights"} \| {step: "cabin", flight: "BI201" \| "BI207", date: string} \| {step: "review", flight: "BI201" \| "BI207", date: string, seat: string} \| {step: "pass", flight: "BI201" \| "BI207", date: string, seat: string} \| {step: "shelf"} \| {step: "issue", issue: "after-dark" \| "quiet-type" \| "on-paper"} \| {step: "rated", issue: "after-dark" \| "quiet-type" \| "on-paper", stars: number} \| {step: "game", cards: number[], score: number, last: string})` |
-| AmountControl | Chat | [lib/AmountControl/schema.ts](../../src/lib/AmountControl/schema.ts) | `AmountControl(title: string, min: number, max: number, initial: number, step: number, unit: string)` |
+| AmountControl | Chat | [lib/AmountControl/schema.ts](../../src/lib/AmountControl/schema.ts) | `AmountControl(title: string, min: number, max: number, initial: number, step: number, unit: string, style?: "slider" \| "stepper")` |
 | BarChart | Chat, Dashboard | [lib/BarChart/schema.ts](../../src/lib/BarChart/schema.ts) | `BarChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string)` |
 | BookReader | Chat | [lib/BookReader/schema.ts](../../src/lib/BookReader/schema.ts) | `BookReader(book: {title: string, author: string, source: "catalog" \| "provided" \| "original", catalogId?: number, sections?: {heading: string, text: string}[]})` |
 | Brief | Chat | [lib/Brief/schema.ts](../../src/lib/Brief/schema.ts) | `Brief(title: string, steps: string[])` |
@@ -229,9 +229,10 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | ColorChoice | Chat | [lib/ColorChoice/schema.ts](../../src/lib/ColorChoice/schema.ts) | `ColorChoice(title: string, initial: string, swatches: {label: string, hex: string}[])` |
 | ComponentExamples | Chat | [lib/ComponentExamples/schema.ts](../../src/lib/ComponentExamples/schema.ts) | `ComponentExamples(names: string[])` |
 | CompositionChart | Chat, Dashboard | [lib/CompositionChart/schema.ts](../../src/lib/CompositionChart/schema.ts) | `CompositionChart(title: string, periods: string[], series: {name: string, values: number[]}[], unit: string)` |
-| Conversation | Chat | [lib/chat/library.tsx](../../src/lib/chat/library.tsx) | `Conversation(blocks: (Activity \| ComponentExamples \| Destination \| Forecast \| StayComparison \| Brief \| Metric \| LineChart \| BarChart \| CompositionChart \| FunnelChart \| DonutChart \| Treemap \| SankeyChart \| DataTable \| Sparkline \| BumpChart \| CandlestickChart \| HeatCalendar \| LiquidityHeatmap \| OrderBook \| PriceTargetFan \| ReturnsCalendar \| StatusBar \| VolumeProfile \| DetailList \| TaskChecklist \| SavedDashboards \| GameRound \| DateWindow \| AmountControl \| PreferenceToggle \| DetailsPanel \| UpdateStack \| DocumentFolder \| ReviewQuestions \| Glossary \| ColorChoice \| CopyText \| FileChanges \| RankedList \| FeedbackActions \| Notice \| TaskProgress \| ShortlistDeck \| WeeklyHours \| ChoicePicker \| SourceList \| ImageGallery \| ImageComparison \| CodeSnippet \| TabbedNotes \| LinkCard \| SoundPalette \| QuickPoll \| Timeline \| ReadingShelf \| BookReader)[])` |
+| ContextUsage | Chat, Dashboard | [lib/ContextUsage/schema.ts](../../src/lib/ContextUsage/schema.ts) | `ContextUsage(title: string, limit: number, segments: {label: string, tokens: number}[])` |
+| Conversation | Chat | [lib/chat/library.tsx](../../src/lib/chat/library.tsx) | `Conversation(blocks: (Activity \| ComponentExamples \| Destination \| Forecast \| StayComparison \| Brief \| PathLinks \| ContextUsage \| MediaBoard \| FileBrowser \| TournamentBracket \| RecordBrowser \| StatusSummary \| TeamRoster \| Metric \| LineChart \| BarChart \| CompositionChart \| FunnelChart \| DonutChart \| Treemap \| SankeyChart \| DataTable \| Sparkline \| BumpChart \| CandlestickChart \| HeatCalendar \| LiquidityHeatmap \| OrderBook \| PriceTargetFan \| ReturnsCalendar \| StatusBar \| VolumeProfile \| DetailList \| TaskChecklist \| NextStepsMenu \| FollowUp \| SavedDashboards \| GameRound \| DateWindow \| AmountControl \| PreferenceToggle \| DetailsPanel \| UpdateStack \| DocumentFolder \| ReviewQuestions \| Glossary \| ColorChoice \| CopyText \| FileChanges \| RankedList \| FeedbackActions \| Notice \| TaskProgress \| ShortlistDeck \| WeeklyHours \| ChoicePicker \| SourceList \| ImageGallery \| ImageComparison \| CodeSnippet \| TabbedNotes \| LinkCard \| SoundPalette \| QuickPoll \| Timeline \| ReadingShelf \| BookReader)[])` |
 | CopyText | Chat | [lib/CopyText/schema.ts](../../src/lib/CopyText/schema.ts) | `CopyText(title: string, text: string)` |
-| Dashboard | Dashboard | [lib/dashboard/library.tsx](../../src/lib/dashboard/library.tsx) | `Dashboard(title: string, children: (Section \| Metric \| LineChart \| BarChart \| CompositionChart \| FunnelChart \| DonutChart \| Treemap \| SankeyChart \| DataTable \| Sparkline \| BumpChart \| CandlestickChart \| HeatCalendar \| LiquidityHeatmap \| OrderBook \| PriceTargetFan \| ReturnsCalendar \| StatusBar \| VolumeProfile \| DetailList \| TaskChecklist \| FilterBar \| SegmentFilter)[])` |
+| Dashboard | Dashboard | [lib/dashboard/library.tsx](../../src/lib/dashboard/library.tsx) | `Dashboard(title: string, children: (Section \| PathLinks \| ContextUsage \| MediaBoard \| FileBrowser \| TournamentBracket \| RecordBrowser \| StatusSummary \| TeamRoster \| Metric \| LineChart \| BarChart \| CompositionChart \| FunnelChart \| DonutChart \| Treemap \| SankeyChart \| DataTable \| Sparkline \| BumpChart \| CandlestickChart \| HeatCalendar \| LiquidityHeatmap \| OrderBook \| PriceTargetFan \| ReturnsCalendar \| StatusBar \| VolumeProfile \| DetailList \| TaskChecklist \| FilterBar \| SegmentFilter)[])` |
 | DataTable | Chat, Dashboard | [lib/DataTable/schema.ts](../../src/lib/DataTable/schema.ts) | `DataTable(title: string, columns: string[], rows: (string \| number)[][])` |
 | DateWindow | Chat | [lib/DateWindow/schema.ts](../../src/lib/DateWindow/schema.ts) | `DateWindow(title: string, from: string, to: string)` |
 | Destination | Chat | [lib/Destination/schema.ts](../../src/lib/Destination/schema.ts) | `Destination(name: string, region: string, latitude: number, longitude: number)` |
@@ -239,12 +240,14 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | DetailsPanel | Chat | [lib/DetailsPanel/schema.ts](../../src/lib/DetailsPanel/schema.ts) | `DetailsPanel(title: string, text: string, style: "drawer" \| "sheet" \| "dialog" \| "center" \| "popover")` |
 | DocumentFolder | Chat | [lib/DocumentFolder/schema.ts](../../src/lib/DocumentFolder/schema.ts) | `DocumentFolder(title: string, description: string, documents: {title: string, text: string}[])` |
 | DonutChart | Chat, Dashboard | [lib/DonutChart/schema.ts](../../src/lib/DonutChart/schema.ts) | `DonutChart(title: string, items: {label: string, value: number}[])` |
-| FeedbackActions | Chat | [lib/FeedbackActions/schema.ts](../../src/lib/FeedbackActions/schema.ts) | `FeedbackActions(title: string, actions: "like" \| "bookmark" \| "pin" \| "follow" \| "upvote" \| "clap" \| "reaction" \| "check"[], votes?: number)` |
+| FeedbackActions | Chat | [lib/FeedbackActions/schema.ts](../../src/lib/FeedbackActions/schema.ts) | `FeedbackActions(title: string, actions: "like" \| "bookmark" \| "pin" \| "follow" \| "upvote" \| "clap" \| "reaction" \| "check" \| "comment"[], votes?: number)` |
+| FileBrowser | Chat, Dashboard | [lib/FileBrowser/schema.ts](../../src/lib/FileBrowser/schema.ts) | `FileBrowser(title: string, folders: {name: string, files: {name: string, text: string}[]}[])` |
 | FileChanges | Chat | [lib/FileChanges/schema.ts](../../src/lib/FileChanges/schema.ts) | `FileChanges(title: string, lines: {type: "added" \| "removed" \| "context", content: string, oldLine?: number, newLine?: number}[])` |
 | FilterBar | Dashboard | [lib/dashboard/library.tsx](../../src/lib/dashboard/library.tsx) | `FilterBar()` |
+| FollowUp | Chat | [lib/FollowUp/schema.ts](../../src/lib/FollowUp/schema.ts) | `FollowUp(label: string, action?: @DraftQuestion)` |
 | Forecast | Chat | [lib/Forecast/schema.ts](../../src/lib/Forecast/schema.ts) | `Forecast(place: string, days: {date: string, low?: number, high?: number}[])` |
 | FunnelChart | Chat, Dashboard | [lib/FunnelChart/schema.ts](../../src/lib/FunnelChart/schema.ts) | `FunnelChart(title: string, stages: {label: string, value: number}[], unit: string)` |
-| GameRound | Chat | [lib/GameRound/schema.ts](../../src/lib/GameRound/schema.ts) | `GameRound(title: string, game: "plinko" \| "mines" \| "slide" \| "crash", slots?: string[])` |
+| GameRound | Chat | [lib/GameRound/schema.ts](../../src/lib/GameRound/schema.ts) | `GameRound(title: string, game: "plinko" \| "mines" \| "slide" \| "crash", slots?: string[], accent?: "none" \| "confetti")` |
 | Glossary | Chat | [lib/Glossary/schema.ts](../../src/lib/Glossary/schema.ts) | `Glossary(title: string, terms: {term: string, definition: string, hint?: string}[])` |
 | HeatCalendar | Chat, Dashboard | [lib/HeatCalendar/schema.ts](../../src/lib/HeatCalendar/schema.ts) | `HeatCalendar(title: string, unit: string, days: {date: string, count: number}[])` |
 | ImageComparison | Chat | [lib/ImageComparison/schema.ts](../../src/lib/ImageComparison/schema.ts) | `ImageComparison(title: string, before: string, after: string, beforeLabel: string, afterLabel: string)` |
@@ -252,30 +255,37 @@ Of the 206 rows, 126 are used by schema-backed chat blocks, 0 have dashboard-onl
 | LineChart | Chat, Dashboard | [lib/LineChart/schema.ts](../../src/lib/LineChart/schema.ts) | `LineChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string)` |
 | LinkCard | Chat | [lib/LinkCard/schema.ts](../../src/lib/LinkCard/schema.ts) | `LinkCard(title: string, url: string)` |
 | LiquidityHeatmap | Chat, Dashboard | [lib/LiquidityHeatmap/schema.ts](../../src/lib/LiquidityHeatmap/schema.ts) | `LiquidityHeatmap(title: string, unit: string, snapshots: {label: string, levels: {price: number, size: number}[], price?: number}[])` |
-| Metric | Chat, Dashboard | [lib/Metric/schema.ts](../../src/lib/Metric/schema.ts) | `Metric(title: string, value?: number, format: "number" \| "percent", comparison?: string, trend?: number[])` |
+| MediaBoard | Chat, Dashboard | [lib/MediaBoard/schema.ts](../../src/lib/MediaBoard/schema.ts) | `MediaBoard(title: string, images: {caption: string, src: string, width: number, height: number, page?: string}[], accent?: "flat" \| "tilt")` |
+| Metric | Chat, Dashboard | [lib/Metric/schema.ts](../../src/lib/Metric/schema.ts) | `Metric(title: string, value?: number, format: "number" \| "percent", comparison?: string, trend?: number[], accent?: "neutral" \| "info" \| "success" \| "warning" \| "danger")` |
+| NextStepsMenu | Chat | [lib/NextStepsMenu/schema.ts](../../src/lib/NextStepsMenu/schema.ts) | `NextStepsMenu(title: string, options: {label: string, question: string}[], style?: "menu" \| "bar" \| "overflow" \| "grid" \| "palette" \| "chips")` |
 | Notice | Chat | [lib/Notice/schema.ts](../../src/lib/Notice/schema.ts) | `Notice(title: string, message: string, tone: "info" \| "success" \| "warning" \| "destructive")` |
 | OrderBook | Chat, Dashboard | [lib/OrderBook/schema.ts](../../src/lib/OrderBook/schema.ts) | `OrderBook(title: string, bids: {price: number, size: number}[], asks: {price: number, size: number}[], baseSymbol: string, quoteSymbol: string)` |
+| PathLinks | Chat, Dashboard | [lib/PathLinks/schema.ts](../../src/lib/PathLinks/schema.ts) | `PathLinks(title: string, path: {label: string, url?: string}[])` |
 | PreferenceToggle | Chat | [lib/PreferenceToggle/schema.ts](../../src/lib/PreferenceToggle/schema.ts) | `PreferenceToggle(title: string, enabled: boolean)` |
 | PriceTargetFan | Chat, Dashboard | [lib/PriceTargetFan/schema.ts](../../src/lib/PriceTargetFan/schema.ts) | `PriceTargetFan(title: string, current: number, targets: {key: string, price: number, analysts: number}[], history: {date: string, price: number}[], horizon?: string)` |
 | QuickPoll | Chat | [lib/QuickPoll/schema.ts](../../src/lib/QuickPoll/schema.ts) | `QuickPoll(title: string, choices: {label: string, votes: number}[])` |
 | RankedList | Chat | [lib/RankedList/schema.ts](../../src/lib/RankedList/schema.ts) | `RankedList(title: string, items: {id: string, label: string}[])` |
 | ReadingShelf | Chat | [lib/ReadingShelf/schema.ts](../../src/lib/ReadingShelf/schema.ts) | `ReadingShelf(title: string, books: {title: string, author: string, source: "catalog" \| "provided" \| "original", catalogId?: number, sections?: {heading: string, text: string}[]}[])` |
+| RecordBrowser | Chat, Dashboard | [lib/RecordBrowser/schema.ts](../../src/lib/RecordBrowser/schema.ts) | `RecordBrowser(title: string, records: {label: string, detail: string}[])` |
 | ReturnsCalendar | Chat, Dashboard | [lib/ReturnsCalendar/schema.ts](../../src/lib/ReturnsCalendar/schema.ts) | `ReturnsCalendar(title: string, years: {year: number, months: number[]}[])` |
 | ReviewQuestions | Chat | [lib/ReviewQuestions/schema.ts](../../src/lib/ReviewQuestions/schema.ts) | `ReviewQuestions(title: string, questions: {question: string, options: string[], multiple: boolean, allowCustom: boolean}[])` |
 | SankeyChart | Chat, Dashboard | [lib/SankeyChart/schema.ts](../../src/lib/SankeyChart/schema.ts) | `SankeyChart(title: string, links: {source: string, target: string, value: number}[])` |
 | SavedDashboards | Chat | [lib/SavedDashboards/schema.ts](../../src/lib/SavedDashboards/schema.ts) | `SavedDashboards(dashboards: {id: string, name: string}[])` |
-| Section | Dashboard | [lib/dashboard/library.tsx](../../src/lib/dashboard/library.tsx) | `Section(heading: string, panels: (Metric \| LineChart \| BarChart \| CompositionChart \| FunnelChart \| DonutChart \| Treemap \| SankeyChart \| DataTable \| Sparkline \| BumpChart \| CandlestickChart \| HeatCalendar \| LiquidityHeatmap \| OrderBook \| PriceTargetFan \| ReturnsCalendar \| StatusBar \| VolumeProfile \| DetailList \| TaskChecklist \| FilterBar \| SegmentFilter)[])` |
+| Section | Dashboard | [lib/dashboard/library.tsx](../../src/lib/dashboard/library.tsx) | `Section(heading: string, panels: (PathLinks \| ContextUsage \| MediaBoard \| FileBrowser \| TournamentBracket \| RecordBrowser \| StatusSummary \| TeamRoster \| Metric \| LineChart \| BarChart \| CompositionChart \| FunnelChart \| DonutChart \| Treemap \| SankeyChart \| DataTable \| Sparkline \| BumpChart \| CandlestickChart \| HeatCalendar \| LiquidityHeatmap \| OrderBook \| PriceTargetFan \| ReturnsCalendar \| StatusBar \| VolumeProfile \| DetailList \| TaskChecklist \| FilterBar \| SegmentFilter)[])` |
 | SegmentFilter | Dashboard | [segment-filter.tsx](../../src/segment-filter.tsx) | `SegmentFilter(label: string, value: $binding<string>, options: string[])` |
 | ShortlistDeck | Chat | [lib/ShortlistDeck/schema.ts](../../src/lib/ShortlistDeck/schema.ts) | `ShortlistDeck(title: string, cards: {id: string, label: string, detail: string}[])` |
 | SoundPalette | Chat | [lib/SoundPalette/schema.ts](../../src/lib/SoundPalette/schema.ts) | `SoundPalette(title: string, cues: {sound: "bell" \| "bubble" \| "burst" \| "buzz" \| "camera" \| "check" \| "chime" \| "close" \| "coin" \| "collapse" \| "connect" \| "copy" \| "delete" \| "disconnect" \| "dismiss" \| "dock" \| "drop" \| "error" \| "expand" \| "heart" \| "lift" \| "lock" \| "navigate" \| "notify" \| "open" \| "ping" \| "pop" \| "press" \| "receive" \| "refresh" \| "reveal" \| "select" \| "send" \| "shutter" \| "snap" \| "star" \| "success" \| "swipe" \| "switch" \| "tap" \| "tick" \| "timer" \| "toggle" \| "trash" \| "type" \| "unlock" \| "warning" \| "whisper", label: string}[])` |
 | SourceList | Chat | [lib/SourceList/schema.ts](../../src/lib/SourceList/schema.ts) | `SourceList(title: string, sources: {label: string, url: string}[])` |
 | Sparkline | Chat, Dashboard | [lib/Sparkline/schema.ts](../../src/lib/Sparkline/schema.ts) | `Sparkline(title: string, values: number[], labels?: string[])` |
 | StatusBar | Chat, Dashboard | [lib/StatusBar/schema.ts](../../src/lib/StatusBar/schema.ts) | `StatusBar(title: string, periods: {label: string, status: "operational" \| "degraded" \| "outage" \| "maintenance" \| "unknown", description?: string}[])` |
+| StatusSummary | Chat, Dashboard | [lib/StatusSummary/schema.ts](../../src/lib/StatusSummary/schema.ts) | `StatusSummary(title: string, items: {label: string, status: "neutral" \| "info" \| "success" \| "warning" \| "danger" \| "loading", detail?: string}[])` |
 | StayComparison | Chat | [lib/StayComparison/schema.ts](../../src/lib/StayComparison/schema.ts) | `StayComparison(city: string, options: {name: string, bestFor: string, tradeoff: string}[])` |
-| TabbedNotes | Chat | [lib/TabbedNotes/schema.ts](../../src/lib/TabbedNotes/schema.ts) | `TabbedNotes(title: string, items: {label: string, body: string}[])` |
+| TabbedNotes | Chat | [lib/TabbedNotes/schema.ts](../../src/lib/TabbedNotes/schema.ts) | `TabbedNotes(title: string, items: {label: string, body: string}[], style?: "tabs" \| "reorder" \| "compact" \| "rail")` |
 | TaskChecklist | Chat, Dashboard | [lib/TaskChecklist/schema.ts](../../src/lib/TaskChecklist/schema.ts) | `TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[])` |
 | TaskProgress | Chat | [lib/TaskProgress/schema.ts](../../src/lib/TaskProgress/schema.ts) | `TaskProgress(title: string, tasks: {title: string, status: "pending" \| "in-progress" \| "completed" \| "cancelled"}[])` |
+| TeamRoster | Chat, Dashboard | [lib/TeamRoster/schema.ts](../../src/lib/TeamRoster/schema.ts) | `TeamRoster(title: string, members: {name: string, role?: string, photo?: string}[])` |
 | Timeline | Chat | [lib/Timeline/schema.ts](../../src/lib/Timeline/schema.ts) | `Timeline(title: string, events: {id: string, date: string, title: string, detail: string, label?: string}[])` |
+| TournamentBracket | Chat, Dashboard | [lib/TournamentBracket/schema.ts](../../src/lib/TournamentBracket/schema.ts) | `TournamentBracket(title: string, rounds: {name: string, matches: {home: string, away: string, homeScore?: number, awayScore?: number}[]}[])` |
 | Treemap | Chat, Dashboard | [lib/Treemap/schema.ts](../../src/lib/Treemap/schema.ts) | `Treemap(title: string, items: {label: string, value: number}[])` |
 | UpdateStack | Chat | [lib/UpdateStack/schema.ts](../../src/lib/UpdateStack/schema.ts) | `UpdateStack(title: string, updates: {title: string, detail: string, time?: string}[])` |
 | VolumeProfile | Chat, Dashboard | [lib/VolumeProfile/schema.ts](../../src/lib/VolumeProfile/schema.ts) | `VolumeProfile(title: string, unit: string, bins: {priceLow: number, priceHigh: number, volume: number}[])` |

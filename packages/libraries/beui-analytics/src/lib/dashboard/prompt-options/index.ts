@@ -16,6 +16,16 @@ export const promptOptions = {
     "Preserve existing chart selections and filters when the user asks to add a view. Preserve the source measurements on edit.",
   ],
   examples: [
+    'root = Dashboard("Report", [item])\nitem = RecordBrowser("Venues", [{"label":"Atrium","detail":"Seats 16"},{"label":"Annex","detail":"Seats 22"}])',
+    'root = Dashboard("Report", [item])\nitem = TournamentBracket("Club cup", [{"name":"Final","matches":[{"home":"Amber","away":"Indigo","homeScore":3,"awayScore":1}]}])',
+    'root = Dashboard("Report", [item])\nitem = ContextUsage("Run budget", 8000, [{"label":"Messages","tokens":1580}])',
+    'root = Dashboard("Report", [item])\nitem = MediaBoard("Field photos", [{"caption":"Coastline","src":"https://example.org/coast.jpg","width":640,"height":400}])',
+    'root = Dashboard("Report", [item])\nitem = PathLinks("Document path", [{"label":"Docs","url":"https://example.org/docs"},{"label":"Getting started"}])',
+    'root = Dashboard("Summary", [team])\nteam = TeamRoster("Crew", [{name:"Mira",role:"Pilot"}])',
+    'root = Dashboard("Summary", [status])\nstatus = StatusSummary("Route", [{label:"North route",status:"warning",detail:"Roadwork"}])',
+    'root = Dashboard("Summary", [files])\nfiles = FileBrowser("Notes", [{name:"Plans",files:[{name:"agenda.txt",text:"Meet at noon."}]}])',
+    'root = Dashboard("Summary", [item])\nitem = Metric("Completion", @ShareOf(18, 24), "percent")',
+    'root = Dashboard("Summary", [item])\nitem = Metric("Outstanding", @RemainingCount(24,18), "number")',
     ...dataExamples("Dashboard"),
     `root = Dashboard("Support queues", [queue, tickets])
 $queue = "Billing"

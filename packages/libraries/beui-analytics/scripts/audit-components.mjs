@@ -67,7 +67,7 @@ try {
   }
   if (
     findBlocks("Forecast", "Travel and schedules")[0]?.name !== "Forecast" ||
-    findBlocks("", "Agent messages").length
+    findBlocks("ContextUsage", "Agent messages")[0]?.name !== "ContextUsage"
   )
     throw Error("Component discovery must respect task groups and model availability.");
   const taskOf = new Map(dictionary.map((entry) => [entry.slug, entry.group]));

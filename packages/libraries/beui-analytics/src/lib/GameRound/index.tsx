@@ -1,8 +1,9 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
-import { useContext } from "react";
+import { useContext, useRef } from "react";
 import { Panel } from "../../components/Panel";
 import { SelectionContext } from "../../shared/selection";
+import { confetti } from "../../vendor/components/motion/confetti";
 import { Crash } from "../../vendor/components/motion/crash";
 import { Mines } from "../../vendor/components/motion/mines";
 import { Plinko } from "../../vendor/components/motion/plinko";
@@ -14,6 +15,7 @@ export const GameRound = defineComponent({
     "Play a requested practice game or draw from supplied choices. Report actual outcomes from user interaction.",
   props: GameRoundSchema,
   component: ({ props }) => {
+    const board = useRef<HTMLDivElement>(null);
     const emit = useContext(SelectionContext);
     const parsed = GameRoundSchema.safeParse(props);
     if (!parsed.success) return null;
@@ -22,7 +24,16 @@ export const GameRound = defineComponent({
     return (
       <Panel title={p.title}>
         {p.game === "plinko" ? (
-          <Plinko slots={p.slots} onLand={(slot, value) => record({ slot, value })} />
+          <div ref={board}>
+            <Plinko
+              slots={p.slots}
+              onLand={(slot, value) => {
+                record({ slot, value });
+                if (p.accent === "confetti" && board.current)
+                  void confetti({ origin: board.current, count: 30 });
+              }}
+            />
+          </div>
         ) : p.game === "mines" ? (
           <Mines
             onReveal={(tile, result) => record({ tile, result })}

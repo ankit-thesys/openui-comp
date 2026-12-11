@@ -8,6 +8,10 @@ export const AmountControlSchema = z
     initial: z.number().describe("Starting value within the bounds."),
     step: z.number().positive().describe("Increment between values."),
     unit: z.string().describe("Unit displayed alongside the chosen value."),
+    style: z
+      .enum(["slider", "stepper"])
+      .optional()
+      .describe("Use stepper for discrete quantities such as guest counts."),
   })
   .refine(
     (p) => p.max > p.min && p.initial >= p.min && p.initial <= p.max,

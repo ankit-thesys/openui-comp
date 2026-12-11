@@ -2,7 +2,17 @@
 export const taskGroups = [
   {
     name: "Workspace and navigation",
-    components: ["Conversation", "Dashboard", "Section", "ComponentExamples", "SavedDashboards"],
+    components: [
+      "PathLinks",
+      "NextStepsMenu",
+      "FollowUp",
+      "RecordBrowser",
+      "Conversation",
+      "Dashboard",
+      "Section",
+      "ComponentExamples",
+      "SavedDashboards",
+    ],
     note: "Lead with the answer, then place supporting blocks in the order the reader needs them.",
   },
   {
@@ -65,12 +75,14 @@ export const taskGroups = [
   },
   {
     name: "Sources and media",
-    components: ["SourceList", "ImageGallery", "ImageComparison", "LinkCard"],
+    components: ["MediaBoard", "SourceList", "ImageGallery", "ImageComparison", "LinkCard"],
     note: "Use source links for citations, a gallery for image results and a comparison for two views of the same subject.",
   },
   {
     name: "Reading and documents",
     components: [
+      "FileBrowser",
+      "TeamRoster",
       "ReadingShelf",
       "BookReader",
       "DocumentFolder",
@@ -88,6 +100,7 @@ export const taskGroups = [
   {
     name: "Tasks and feedback",
     components: [
+      "StatusSummary",
       "TaskChecklist",
       "TaskProgress",
       "RankedList",
@@ -99,7 +112,7 @@ export const taskGroups = [
   },
   {
     name: "Games and guided activities",
-    components: ["GameRound", "Activity"],
+    components: ["TournamentBracket", "GameRound", "Activity"],
     note: "Use GameRound for a playable round. Activity resumes guided experiences with state supplied by the host.",
   },
   {
@@ -109,8 +122,8 @@ export const taskGroups = [
   },
   {
     name: "Agent messages",
-    components: [],
-    note: "Chat input, streaming messages, agent activity and tool results.",
+    components: ["ContextUsage"],
+    note: "Use measured token counts for context usage. The host supplies actual execution events.",
   },
   {
     name: "Visual effects",
