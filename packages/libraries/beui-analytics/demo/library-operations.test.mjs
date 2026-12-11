@@ -38,3 +38,45 @@ test("library calculation preserves a measured zero and a missing denominator", 
   ])
     assert.equal(props('Metric("Measured", ' + expression + ', "number")').value, value);
 });
+
+test("an apply button carries a typed field and value", () => {
+  const b = evaluatedFollowUpSchema.parse(
+    props('FollowUp("Apply Birch", @ApplyChoice("Site", "Birch"))'),
+  );
+  assert.deepEqual(b.action.steps[0].params, { field: "Site", value: "Birch" });
+});
+
+test("choice lookup preserves zero and returns null on missing or ambiguous matches", () => {
+  for (const [records, expected] of [
+    ['[{label:"Port",value:0}]', 0],
+    ['[{label:"Other",value:9}]', null],
+    ['[{label:"Port",value:5},{label:"Port",value:1}]', null],
+  ])
+    assert.equal(
+      props('Metric("Measured", @ValueForChoice("Port",' + records + '), "number")').value,
+      expected,
+    );
+  assert.equal(
+    props(
+      'Metric("Rate", @ShareOf(@ValueForChoice("Port",[{label:"Port",value:21}]),28),"percent")',
+    ).value,
+    0.75,
+  );
+});
+
+test("the latest selection replaces the previous value for the same field", async () => {
+  const { rememberChoice } = await server.ssrLoadModule("/demo/artifact-turn.ts");
+  assert.deepEqual(
+    rememberChoice(
+      [
+        { field: "Site", value: "Alder" },
+        { field: "Shift", value: "PM" },
+      ],
+      { field: "Site", value: "Birch" },
+    ),
+    [
+      { field: "Shift", value: "PM" },
+      { field: "Site", value: "Birch" },
+    ],
+  );
+});

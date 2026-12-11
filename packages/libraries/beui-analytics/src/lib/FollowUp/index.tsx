@@ -7,7 +7,7 @@ import { FollowUpSchema } from "./schema";
 export const FollowUp = defineComponent({
   name: "FollowUp",
   description:
-    "Offer a next question as an editable draft. Pressing the button places it in the composer for the reader to review.",
+    "Offer an editable next question or a labeled action that applies one supplied choice to the active dashboard.",
   props: FollowUpSchema,
   component: ({ props }) => {
     const trigger = useTriggerAction();

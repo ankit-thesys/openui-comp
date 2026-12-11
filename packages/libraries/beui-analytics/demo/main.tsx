@@ -22,6 +22,12 @@ import { AnimatedSidebarTrigger } from "../src/vendor/components/motion/animated
 import { Button } from "../src/vendor/components/motion/button";
 import { ThemeToggle } from "../src/vendor/components/motion/theme-toggle";
 import type { AgentEvent, Board } from "./agent-events";
+import {
+  artifactIdSchema,
+  rememberChoice,
+  type DashboardReference,
+  type SelectedValue,
+} from "./artifact-turn";
 import { ArtifactWorkspace } from "./ArtifactWorkspace";
 import { loadBoard, saveBoard } from "./board";
 import { type View } from "./data";
@@ -70,6 +76,7 @@ type Turn = {
   checklists?: Record<string, ChecklistSelection>;
   selectedMilestone?: TimelineSelection;
   artifactResponse?: string;
+  artifact?: DashboardReference;
   board?: Board;
 };
 function App() {
@@ -86,13 +93,37 @@ function App() {
   const [chatTurns, setChatTurns] = useState<Turn[]>([]);
   const [turns, setTurns] =
     page === "Travel" ? [travelTurns, setTravelTurns] : [chatTurns, setChatTurns];
+  const workspace = page === "Travel" ? "Travel" : "Chat";
+  const [targets, setTargets] = useState<Partial<Record<"Chat" | "Travel", DashboardReference>>>(
+    () => {
+      const candidate = artifactIdSchema.safeParse(
+        new URLSearchParams(location.search).get("artifact"),
+      );
+      return (page === "Chat" || page === "Travel") && candidate.success
+        ? { [page]: { id: candidate.data } }
+        : {};
+    },
+  );
+  const selections = useRef<{ Chat: SelectedValue[]; Travel: SelectedValue[] }>({
+    Chat: [],
+    Travel: [],
+  });
+  function bindDashboard(target: DashboardReference | undefined) {
+    setTargets((current) => ({ ...current, [workspace]: target }));
+  }
+  const target = targets[workspace];
   useEffect(() => {
     const url = new URL(location.href);
+    if (page === "Chat" || page === "Travel") {
+      if (target) url.searchParams.set("artifact", target.id);
+      else url.searchParams.delete("artifact");
+    }
     url.searchParams.set("page", page);
     history.replaceState(null, "", url);
-  }, [page]);
+  }, [page, target]);
   const [useSampleSignups, setUseSampleSignups] = useState(false);
   const [draft, setDraft] = useState("");
+  const [choiceNotice, setChoiceNotice] = useState("");
   const [board, setBoard] = useState(loadBoard);
   const filters = board.filters;
   useEffect(() => saveBoard(board), [board]);
@@ -106,23 +137,42 @@ function App() {
     active.current?.abort();
     active.current = null;
     setChatTurns([]);
+    setChoiceNotice("");
+    selections.current.Chat = [];
+    setTargets((current) => ({ ...current, Chat: undefined }));
     setUseSampleSignups(false);
     setDraft("");
     setPage("Chat");
   }
   const lastFlow = turns.filter((t) => t.status === "complete" && t.experience).at(-1);
-  async function ask(question: string, choice?: Choice) {
+  async function ask(
+    question: string,
+    choice?: Choice,
+    apply?: SelectedValue,
+    explicitTarget?: DashboardReference,
+  ) {
     if (active.current || !question.trim()) return;
+    const attached = explicitTarget ?? target;
+    if (apply) selections.current[workspace] = rememberChoice(selections.current[workspace], apply);
+    if (apply && !attached) {
+      setChoiceNotice(
+        "Selected " + apply.value + ". Open or save a dashboard to apply this choice.",
+      );
+      return;
+    }
+    setChoiceNotice("");
+    const selected = selections.current[workspace];
     const controller = new AbortController();
     active.current = controller;
     const id = ++serial.current;
-    const history = turns
+    const history = (explicitTarget && explicitTarget.id !== target?.id ? [] : turns)
       .filter((t) => t.status === "complete")
       .slice(-5)
       .map((t) => ({
         question: t.question,
         answer:
           [
+            t.artifact && "Already saved dashboard: " + JSON.stringify(t.artifact),
             t.selections && "Selected choices: " + JSON.stringify(t.selections),
             t.checklists && "Current checklists: " + JSON.stringify(t.checklists),
             t.readingPosition && "Currently reading: " + JSON.stringify(t.readingPosition),
@@ -138,7 +188,7 @@ function App() {
         filters: t.usedSignupTool ? t.filters : undefined,
       }));
     setDraft("");
-    if (page === "Components") setPage("Chat");
+    if (page === "Components" || page === "Dashboard") setPage("Chat");
     setTurns((prev) => [
       ...prev,
       {
@@ -166,7 +216,9 @@ function App() {
           choice,
           experience: lastFlow?.experience,
           filters,
-          artifactId: new URLSearchParams(location.search).get("artifact") ?? undefined,
+          artifactId: attached?.id,
+          selections: selected,
+          applySelection: !!apply,
           board: { title: board.title, views: board.views },
         }),
       });
@@ -229,6 +281,7 @@ function App() {
               if (packet.name === "query_signups" || packet.name === "update_dashboard")
                 update(id, { usedSignupTool: true });
               pendingBoard = packet.board ?? pendingBoard;
+              if (packet.artifact) bindDashboard(packet.artifact);
               if (packet.chatProgram) chatPrograms.push(packet.chatProgram);
               activity.push({
                 id: packet.id + "-result",
@@ -258,7 +311,9 @@ function App() {
                 filters: packet.filters,
                 program: packet.program,
                 chatPrograms: [...chatPrograms],
-                artifactResponse: packet.artifactResponse,
+                ...(packet.artifactResponse
+                  ? { artifactResponse: packet.artifactResponse, artifact: packet.artifact }
+                  : {}),
                 experience: packet.experience,
                 components: packet.components,
                 ...(packet.references ? { references: packet.references } : {}),
@@ -289,7 +344,30 @@ function App() {
       if (active.current === controller) active.current = null;
     }
   }
+  function openSaved(id: string) {
+    const url = new URL(location.href);
+    url.searchParams.set("artifact", id);
+    history.replaceState(null, "", url);
+    setStudio({});
+    setPage("Dashboard");
+  }
+  function applyDashboardChoice(value: SelectedValue, attached = target) {
+    void ask(
+      "Apply my choice of " +
+        value.value +
+        " for " +
+        value.field +
+        " to the same dashboard. Keep the other panels.",
+      undefined,
+      value,
+      attached,
+    );
+  }
   function openTurn(t: Turn) {
+    if (t.artifact) {
+      openSaved(t.artifact.id);
+      return;
+    }
     setStudio(
       t.artifactResponse
         ? { response: t.artifactResponse }
@@ -340,9 +418,32 @@ function App() {
             </div>
           </div>
         ) : page === "Dashboard" ? (
-          <ArtifactWorkspace seed={studio.seed} response={studio.response} />
+          <ArtifactWorkspace
+            seed={studio.seed}
+            response={studio.response}
+            onContinue={(id, choice) => {
+              const attached = { id };
+              if (target?.id !== id) {
+                selections.current.Chat = [];
+                setChatTurns([]);
+                setChoiceNotice("");
+              }
+              bindDashboard(attached);
+              if (choice) applyDashboardChoice(choice, attached);
+              else setPage("Chat");
+            }}
+          />
         ) : (
           <div className="chat-column">
+            {target && (
+              <button
+                type="button"
+                className="self-start px-4 py-2 text-sm underline"
+                onClick={() => openSaved(target.id)}
+              >
+                Active dashboard · {target.title || "Open saved dashboard"}
+              </button>
+            )}
             {turns.length === 0 ? (
               <div className="flex flex-1 flex-col items-start justify-center gap-4 overflow-auto p-6">
                 <Bot className="size-7" />
@@ -467,7 +568,11 @@ function App() {
                         )}
                         {(t.experience || t.components || Boolean(t.chatPrograms?.length)) && (
                           <SelectionContext.Provider
-                            value={(title, value) =>
+                            value={(title, value) => {
+                              selections.current[workspace] = rememberChoice(
+                                selections.current[workspace],
+                                { field: title, value },
+                              );
                               setTurns((prev) =>
                                 prev.map((turn) =>
                                   turn.id === t.id
@@ -477,8 +582,8 @@ function App() {
                                       }
                                     : turn,
                                 ),
-                              )
-                            }
+                              );
+                            }}
                           >
                             <ReadingHost
                               value={{
@@ -521,7 +626,9 @@ function App() {
                                         key={i}
                                         library={conversationLibrary}
                                         onAction={(event) => {
-                                          if (event.type === "DraftQuestion")
+                                          if (event.type === "ApplyChoice")
+                                            applyDashboardChoice(event.params);
+                                          else if (event.type === "DraftQuestion")
                                             setDraft(event.params.text);
                                           else if (
                                             event.type === BuiltinActionType.ContinueConversation &&
@@ -605,6 +712,11 @@ function App() {
               </MessageScroller>
             )}
             <div className="px-4 pb-4 pt-2">
+              {choiceNotice && (
+                <p role="status" className="mb-2 text-sm text-muted-foreground">
+                  {choiceNotice}
+                </p>
+              )}
               <PromptInput
                 value={draft}
                 onValueChange={setDraft}

@@ -27,6 +27,7 @@
     "audit:components": "node scripts/audit-components.mjs",
     "test": "node --test demo/*.test.mjs && node scripts/audit-components.mjs --check",
     "test:chat-browser": "node scripts/check-chat-rendering.mjs",
+    "test:live-artifact-choice": "node scripts/check-live-artifact-choice.mjs",
     "test:live-promotions": "node scripts/check-live-promotions.mjs"
   },
   "dependencies": {

@@ -13,7 +13,6 @@ import { DetailsPanelSchema } from "../DetailsPanel/schema";
 import { DocumentFolderSchema } from "../DocumentFolder/schema";
 import { FeedbackActionsSchema } from "../FeedbackActions/schema";
 import { FileChangesSchema } from "../FileChanges/schema";
-import { FollowUpSchema } from "../FollowUp/schema";
 import { ForecastSchema } from "../Forecast/schema";
 import { GameRoundSchema } from "../GameRound/schema";
 import { GlossarySchema } from "../Glossary/schema";
@@ -39,7 +38,6 @@ import { UpdateStackSchema } from "../UpdateStack/schema";
 import { WeeklyHoursSchema } from "../WeeklyHours/schema";
 export const chatSchemas = {
   NextStepsMenu: NextStepsMenuSchema,
-  FollowUp: FollowUpSchema,
   ReadingShelf: ReadingShelfSchema,
   BookReader: BookReaderSchema,
   Timeline: TimelineSchema,

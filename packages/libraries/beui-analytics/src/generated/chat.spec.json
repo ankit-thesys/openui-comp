@@ -2,8 +2,12 @@
   "root": "Conversation",
   "components": {
     "Conversation": {
-      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | FollowUp | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | Timeline | ReadingShelf | BookReader)[])",
+      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | Timeline | ReadingShelf | BookReader)[])",
       "description": "Ordered interactive blocks for a single conversational turn.\nblocks — Blocks needed for this reply, in reading order."
+    },
+    "FollowUp": {
+      "signature": "FollowUp(label: string, action?: @DraftQuestion | @ApplyChoice)",
+      "description": "Offer an editable next question or a labeled action that applies one supplied choice to the active dashboard.\nlabel — Short visible heading for this block.\naction — Use @DraftQuestion(text) to fill the composer or @ApplyChoice(field,value) to start an agent turn updating the active dashboard on click."
     },
     "PathLinks": {
       "signature": "PathLinks(title: string, path: {label: string, url?: string}[])",
@@ -124,10 +128,6 @@
     "NextStepsMenu": {
       "signature": "NextStepsMenu(title: string, options: {label: string, question: string}[], style?: \"menu\" | \"bar\" | \"overflow\" | \"grid\" | \"palette\" | \"chips\")",
       "description": "Offer multiple next steps. Choosing an option drafts its follow-up question in chat for review.\ntitle — Short visible heading for this block.\noptions — Short labels paired with actual editable follow-up questions.\noptions[].label — Short visible heading for this block.\nstyle — Use menu by default, bar for frequent choices, overflow for a primary choice, or grid for a compact launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline."
-    },
-    "FollowUp": {
-      "signature": "FollowUp(label: string, action?: @DraftQuestion)",
-      "description": "Offer a next question as an editable draft. Pressing the button places it in the composer for the reader to review.\nlabel — Short visible heading for this block.\naction — Use @DraftQuestion(text) when the editable question differs from the button label."
     },
     "SavedDashboards": {
       "signature": "SavedDashboards(dashboards: {id: string, name: string}[])",
@@ -453,12 +453,20 @@
     "RemainingCount": {
       "signature": "RemainingCount(total: number, completed: number) → number",
       "description": "Subtract the completed count from the total. Both are nonnegative counts; an inconsistent or missing count yields null."
+    },
+    "ValueForChoice": {
+      "signature": "ValueForChoice(choice: string, records: {label: string, value?: number}[]) → number",
+      "description": "Look up the numeric observation for an exact selected label in supplied records. A missing or ambiguous label yields null. A measured zero stays zero."
     }
   },
   "actions": {
     "DraftQuestion": {
       "signature": "DraftQuestion(text: string)",
       "description": "Put the supplied follow-up in the chat composer for review."
+    },
+    "ApplyChoice": {
+      "signature": "ApplyChoice(field: string, value: string)",
+      "description": "On click, send a new agent turn applying this field and value to the active saved dashboard. Use a button label that makes the edit explicit."
     }
   },
   "schema": {
@@ -467,6 +475,9 @@
     "properties": {
       "Conversation": {
         "$ref": "#/$defs/Conversation"
+      },
+      "FollowUp": {
+        "$ref": "#/$defs/FollowUp"
       },
       "PathLinks": {
         "$ref": "#/$defs/PathLinks"
@@ -557,9 +568,6 @@
       },
       "NextStepsMenu": {
         "$ref": "#/$defs/NextStepsMenu"
-      },
-      "FollowUp": {
-        "$ref": "#/$defs/FollowUp"
       },
       "SavedDashboards": {
         "$ref": "#/$defs/SavedDashboards"
@@ -675,6 +683,7 @@
     },
     "required": [
       "Conversation",
+      "FollowUp",
       "PathLinks",
       "ContextUsage",
       "MediaBoard",
@@ -705,7 +714,6 @@
       "DetailList",
       "TaskChecklist",
       "NextStepsMenu",
-      "FollowUp",
       "SavedDashboards",
       "GameRound",
       "DateWindow",
@@ -770,6 +778,9 @@
                 },
                 {
                   "$ref": "#/$defs/Brief"
+                },
+                {
+                  "$ref": "#/$defs/FollowUp"
                 },
                 {
                   "$ref": "#/$defs/PathLinks"
@@ -860,9 +871,6 @@
                 },
                 {
                   "$ref": "#/$defs/NextStepsMenu"
-                },
-                {
-                  "$ref": "#/$defs/FollowUp"
                 },
                 {
                   "$ref": "#/$defs/SavedDashboards"
@@ -1337,6 +1345,93 @@
         ],
         "additionalProperties": false,
         "description": "A short recommendation or plan with an ordered set of actionable details.\ntitle — Specific recommendation or plan name.\nsteps — Concrete steps in the order someone would take them."
+      },
+      "FollowUp": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/DraftQuestion"
+              },
+              {
+                "$ref": "#/$defs/ApplyChoice"
+              }
+            ]
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "Offer an editable next question or a labeled action that applies one supplied choice to the active dashboard.\nlabel — Short visible heading for this block.\naction — Use @DraftQuestion(text) to fill the composer or @ApplyChoice(field,value) to start an agent turn updating the active dashboard on click."
+      },
+      "DraftQuestion": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "DraftQuestion"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 3500
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "type",
+          "params"
+        ],
+        "additionalProperties": false
+      },
+      "ApplyChoice": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "ApplyChoice"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "field",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "type",
+          "params"
+        ],
+        "additionalProperties": false
       },
       "PathLinks": {
         "type": "object",
@@ -2811,52 +2906,6 @@
         "additionalProperties": false,
         "description": "Offer multiple next steps. Choosing an option drafts its follow-up question in chat for review.\ntitle — Short visible heading for this block.\noptions — Short labels paired with actual editable follow-up questions.\noptions[].label — Short visible heading for this block.\nstyle — Use menu by default, bar for frequent choices, overflow for a primary choice, or grid for a compact launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline."
       },
-      "FollowUp": {
-        "type": "object",
-        "properties": {
-          "label": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 240
-          },
-          "action": {
-            "$ref": "#/$defs/DraftQuestion"
-          }
-        },
-        "required": [
-          "label"
-        ],
-        "additionalProperties": false,
-        "description": "Offer a next question as an editable draft. Pressing the button places it in the composer for the reader to review.\nlabel — Short visible heading for this block.\naction — Use @DraftQuestion(text) when the editable question differs from the button label."
-      },
-      "DraftQuestion": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "DraftQuestion"
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "text": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 3500
-              }
-            },
-            "required": [
-              "text"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "type",
-          "params"
-        ],
-        "additionalProperties": false
-      },
       "SavedDashboards": {
         "type": "object",
         "properties": {
@@ -4250,6 +4299,58 @@
             }
           ]
         }
+      },
+      "ValueForChoice": {
+        "description": "Look up the numeric observation for an exact selected label in supplied records. A missing or ambiguous label yields null. A measured zero stays zero.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "choice": {
+              "type": "string"
+            },
+            "records": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "choice",
+            "records"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
       }
     },
     "actions": {
@@ -4266,6 +4367,29 @@
           },
           "required": [
             "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "ApplyChoice": {
+        "description": "On click, send a new agent turn applying this field and value to the active saved dashboard. Use a button label that makes the edit explicit.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          "required": [
+            "field",
+            "value"
           ],
           "additionalProperties": false
         }

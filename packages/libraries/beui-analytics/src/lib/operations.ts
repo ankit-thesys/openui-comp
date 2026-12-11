@@ -31,4 +31,33 @@ export const remainingCount = defineFunction({
   returns: z.number().nullable(),
   fn: ({ total, completed }) => (completed <= total ? total - completed : null),
 });
-export const functions = [shareOf, remainingCount];
+export const applyChoice = defineAction({
+  name: "ApplyChoice",
+  description:
+    "On click, send a new agent turn applying this field and value to the active saved dashboard. Use a button label that makes the edit explicit.",
+  params: z.object({
+    field: z.string().trim().min(1).max(240).describe("Dimension or preference being changed."),
+    value: z
+      .string()
+      .trim()
+      .min(1)
+      .max(512)
+      .describe("The exact supplied option selected by the reader."),
+  }),
+});
+export const valueForChoice = defineFunction({
+  name: "ValueForChoice",
+  description:
+    "Look up the numeric observation for an exact selected label in supplied records. A missing or ambiguous label yields null. A measured zero stays zero.",
+  params: z.object({
+    choice: z.string(),
+    records: z.array(z.object({ label: z.string(), value: z.number().nullable() })),
+  }),
+  returns: z.number().nullable(),
+  fn: ({ choice, records }) => {
+    const matches = records.filter((r) => r.label === choice);
+    return matches.length === 1 ? matches[0].value : null;
+  },
+});
+export const functions = [shareOf, remainingCount, valueForChoice];
+export const actions = [draftQuestion, applyChoice];

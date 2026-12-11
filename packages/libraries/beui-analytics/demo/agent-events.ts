@@ -31,6 +31,7 @@ export type AgentEvent =
       board?: Board;
       chatProgram?: string;
       artifactResponse?: string;
+      artifact?: import("./artifact-turn").DashboardReference;
       summary: string;
       failed?: boolean;
       experience?: Experience;

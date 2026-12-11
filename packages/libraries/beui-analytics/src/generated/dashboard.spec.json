@@ -2,12 +2,16 @@
   "root": "Dashboard",
   "components": {
     "Dashboard": {
-      "signature": "Dashboard(title: string, children: (Section | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
+      "signature": "Dashboard(title: string, children: (Section | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
       "description": "Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.\ntitle — Name of the dashboard.\nchildren — Lead with the answer, then supporting panels or labeled sections."
     },
     "Section": {
-      "signature": "Section(heading: string, panels: (PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
+      "signature": "Section(heading: string, panels: (FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
       "description": "Group related dashboard panels under a question or topic.\nheading — Short heading that relates these panels.\npanels — Related cards in reading order."
+    },
+    "FollowUp": {
+      "signature": "FollowUp(label: string, action?: @DraftQuestion | @ApplyChoice)",
+      "description": "Offer an editable next question or a labeled action that applies one supplied choice to the active dashboard.\nlabel — Short visible heading for this block.\naction — Use @DraftQuestion(text) to fill the composer or @ApplyChoice(field,value) to start an agent turn updating the active dashboard on click."
     },
     "PathLinks": {
       "signature": "PathLinks(title: string, path: {label: string, url?: string}[])",
@@ -139,6 +143,7 @@
       "name": "Workspace and navigation",
       "components": [
         "PathLinks",
+        "FollowUp",
         "RecordBrowser",
         "Dashboard",
         "Section"
@@ -257,6 +262,20 @@
     "RemainingCount": {
       "signature": "RemainingCount(total: number, completed: number) → number",
       "description": "Subtract the completed count from the total. Both are nonnegative counts; an inconsistent or missing count yields null."
+    },
+    "ValueForChoice": {
+      "signature": "ValueForChoice(choice: string, records: {label: string, value?: number}[]) → number",
+      "description": "Look up the numeric observation for an exact selected label in supplied records. A missing or ambiguous label yields null. A measured zero stays zero."
+    }
+  },
+  "actions": {
+    "DraftQuestion": {
+      "signature": "DraftQuestion(text: string)",
+      "description": "Put the supplied follow-up in the chat composer for review."
+    },
+    "ApplyChoice": {
+      "signature": "ApplyChoice(field: string, value: string)",
+      "description": "On click, send a new agent turn applying this field and value to the active saved dashboard. Use a button label that makes the edit explicit."
     }
   },
   "schema": {
@@ -268,6 +287,9 @@
       },
       "Section": {
         "$ref": "#/$defs/Section"
+      },
+      "FollowUp": {
+        "$ref": "#/$defs/FollowUp"
       },
       "PathLinks": {
         "$ref": "#/$defs/PathLinks"
@@ -366,6 +388,7 @@
     "required": [
       "Dashboard",
       "Section",
+      "FollowUp",
       "PathLinks",
       "ContextUsage",
       "MediaBoard",
@@ -415,6 +438,9 @@
                 },
                 {
                   "anyOf": [
+                    {
+                      "$ref": "#/$defs/FollowUp"
+                    },
                     {
                       "$ref": "#/$defs/PathLinks"
                     },
@@ -532,6 +558,9 @@
             "items": {
               "anyOf": [
                 {
+                  "$ref": "#/$defs/FollowUp"
+                },
+                {
                   "$ref": "#/$defs/PathLinks"
                 },
                 {
@@ -634,6 +663,93 @@
         ],
         "additionalProperties": false,
         "description": "Group related dashboard panels under a question or topic.\nheading — Short heading that relates these panels.\npanels — Related cards in reading order."
+      },
+      "FollowUp": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/DraftQuestion"
+              },
+              {
+                "$ref": "#/$defs/ApplyChoice"
+              }
+            ]
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "Offer an editable next question or a labeled action that applies one supplied choice to the active dashboard.\nlabel — Short visible heading for this block.\naction — Use @DraftQuestion(text) to fill the composer or @ApplyChoice(field,value) to start an agent turn updating the active dashboard on click."
+      },
+      "DraftQuestion": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "DraftQuestion"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 3500
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "type",
+          "params"
+        ],
+        "additionalProperties": false
+      },
+      "ApplyChoice": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "ApplyChoice"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "field",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "type",
+          "params"
+        ],
+        "additionalProperties": false
       },
       "PathLinks": {
         "type": "object",
@@ -2149,6 +2265,100 @@
               "type": "null"
             }
           ]
+        }
+      },
+      "ValueForChoice": {
+        "description": "Look up the numeric observation for an exact selected label in supplied records. A missing or ambiguous label yields null. A measured zero stays zero.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "choice": {
+              "type": "string"
+            },
+            "records": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "choice",
+            "records"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "actions": {
+      "DraftQuestion": {
+        "description": "Put the supplied follow-up in the chat composer for review.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3500
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "ApplyChoice": {
+        "description": "On click, send a new agent turn applying this field and value to the active saved dashboard. Use a button label that makes the edit explicit.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          "required": [
+            "field",
+            "value"
+          ],
+          "additionalProperties": false
         }
       }
     }

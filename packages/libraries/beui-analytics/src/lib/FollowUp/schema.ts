@@ -1,11 +1,14 @@
 import { z } from "zod/v4";
 import { heading } from "../../shared/web-fields";
-import { draftQuestion } from "../operations";
+import { applyChoice, draftQuestion } from "../operations";
 export const FollowUpSchema = z.object({
   label: heading,
-  action: draftQuestion.ref
+  action: z
+    .union([draftQuestion.ref, applyChoice.ref])
     .optional()
-    .describe("Use @DraftQuestion(text) when the editable question differs from the button label."),
+    .describe(
+      "Use @DraftQuestion(text) to fill the composer or @ApplyChoice(field,value) to start an agent turn updating the active dashboard on click.",
+    ),
 });
 export type FollowUpProps = z.infer<typeof FollowUpSchema>;
 
@@ -15,11 +18,18 @@ export const evaluatedFollowUpSchema = FollowUpSchema.extend({
   action: z
     .object({
       steps: z.tuple([
-        z.object({
-          type: z.literal("custom_action"),
-          name: z.literal(draftQuestion.name),
-          params: draftQuestion.params,
-        }),
+        z.discriminatedUnion("name", [
+          z.object({
+            type: z.literal("custom_action"),
+            name: z.literal(draftQuestion.name),
+            params: draftQuestion.params,
+          }),
+          z.object({
+            type: z.literal("custom_action"),
+            name: z.literal(applyChoice.name),
+            params: applyChoice.params,
+          }),
+        ]),
       ]),
     })
     .optional(),

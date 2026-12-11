@@ -16,6 +16,14 @@ Use `@ShareOf(part, total)` for percent metrics and `@RemainingCount(total, comp
 
 With the local backend running, `pnpm test:live-promotions` checks model selection and rendered data through Chrome using real Anthropic requests. Pass a block name to run one case. `pnpm test:chat-browser` runs the offline model-output fixtures.
 
+## Choices and saved dashboards
+
+A radio selection in Chat supplies its field and value on the next turn. Ask “Use the site I just selected” to refer to it. Once a save succeeds, the conversation keeps the artifact ID returned by Thesys. The agent can edit that dashboard before you open it. **Continue in chat** attaches a dashboard opened from the saved list.
+
+Both libraries support `FollowUp("Apply Birch to dashboard", @ApplyChoice("Site", "Birch"))` for an immediate agent turn. Use `@DraftQuestion` when the reader should review a question in the composer first. Use `@ValueForChoice` to look up a supplied measurement by label and `@ShareOf` to calculate a fraction for a percent metric.
+
+With the local backend running, `pnpm test:live-artifact-choice` creates a Thesys development artifact and exercises a radio choice, a dashboard action and a chat action in Chrome. It verifies the saved measurements by reopening the same artifact after each edit. Set `BEUI_RECORD_DIR` to capture the browser run.
+
 ## Catalog coverage and research tools
 
 [The component audit](docs/specs/component-audit.md) lists every installed web registry entry, its actual chat and dashboard contracts, and the location of each schema. The Components dictionary groups registered blocks and catalog entries by task. Expand a group to see which blocks work in Chat or Dashboard, their signatures, and their examples. Both generated prompts and the agent’s `find_components` tool use the same group names. The integration filter also lets you browse host controls and gallery previews. Use **Use with my data** to edit a chat prompt for a supported block, or **Preview in chat** to open the upstream example.

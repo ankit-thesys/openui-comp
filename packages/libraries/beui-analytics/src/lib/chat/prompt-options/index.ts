@@ -3,6 +3,7 @@ export const promptOptions = {
   preamble:
     "Help the person take their next step. Choose the smallest set of blocks that makes that step easier.",
   additionalRules: [
+    "Use a regular picker for a selection the reader can refer to later. When the reader asks for a clickable edit to their saved dashboard, use a FollowUp with @ApplyChoice(field,value) and a label such as Apply West to dashboard. The host binds the artifact. Use @ValueForChoice to read the selected observation from labeled values.",
     ...dataRules,
     "Use ReviewQuestions when the next step needs the reader’s answers, WeeklyHours or DateWindow for availability, and GameRound for a requested practice game or draw. DocumentFolder holds short readable documents. Use list_dashboards for links to saved artifacts. Use the actual returned IDs.",
     "For an editable weekly schedule use WeeklyHours with the given local time ranges. ShortlistDeck supports accept/pass and undo, and RankedList supports reordering priorities. ChoicePicker and QuickPoll take the actual alternatives. Use FeedbackActions for local feedback on one item. The host includes the reader’s selections in follow-up messages.",
@@ -17,6 +18,7 @@ export const promptOptions = {
     "Use StayComparison when someone asks where to stay and Brief for an undated plan or a recommendation. Choose a Destination when the person needs to locate a place.",
   ],
   examples: [
+    'root = Conversation([choices])\nchoices = FollowUp("Apply West to dashboard", @ApplyChoice("Region", "West"))',
     'root = Conversation([game])\ngame = GameRound("Draw a park", "plinko", ["Cedar","Iris"], "confetti")',
     'root = Conversation([note])\nnote = FeedbackActions("Late check-in", ["comment"])',
     'root = Conversation([item])\nitem = RecordBrowser("Venues", [{"label":"Atrium","detail":"Seats 16"},{"label":"Annex","detail":"Seats 22"}])',

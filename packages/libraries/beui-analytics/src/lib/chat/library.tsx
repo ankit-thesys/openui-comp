@@ -9,7 +9,7 @@ import { BookReader } from "../BookReader";
 import { Brief } from "../Brief";
 import { groupsFor } from "../component-groups";
 import { dataBlockRefs, dataBlocks } from "../defineComponents";
-import { draftQuestion, functions } from "../operations";
+import { actions, functions } from "../operations";
 import { ReadingShelf } from "../ReadingShelf";
 import { chatBlocks } from "./components";
 export { ReadingHost } from "../../reading";
@@ -70,7 +70,7 @@ export const conversationLibrary = createLibrary({
   components,
   componentGroups,
   functions,
-  actions: [draftQuestion],
+  actions,
 });
 
 export { promptOptions } from "./prompt-options";

@@ -23,6 +23,8 @@ Answer the question with a dashboard people can explore. Let the available data 
 ## Component Signatures
 
 Arguments marked with ? are optional. Sub-components can be inline or referenced; prefer references for better streaming.
+Props typed `ActionExpression` accept one @step, or Action([@steps...]) for several. See the Action section for available steps (@ToAssistant, @OpenUrl, @Set, @Reset, @DraftQuestion, @ApplyChoice).
+Props typed like `@OpenUrl | @ToAssistant` accept only the steps listed.
 Props marked `$binding<type>` accept a `$variable` reference for two-way binding.
 
 ### Workspace and navigation
@@ -30,14 +32,17 @@ PathLinks(title: string, path: {label: string, url?: string}[]) — Show a known
 title — Short visible heading for this block.
 path — Hierarchy in parent-to-child order. Only supply real URLs. The final segment is the current location.
 path[].label — Short visible heading for this block.
+FollowUp(label: string, action?: @DraftQuestion | @ApplyChoice) — Offer an editable next question or a labeled action that applies one supplied choice to the active dashboard.
+label — Short visible heading for this block.
+action — Use @DraftQuestion(text) to fill the composer or @ApplyChoice(field,value) to start an agent turn updating the active dashboard on click.
 RecordBrowser(title: string, records: {label: string, detail: string}[]) — Browse and search supplied records, jump to a matching record and page through the details. Use for a directory, list of venues or issue index.
 title — Short visible heading for this block.
 records — Actual records with a short title and the detail to display when selected.
 records[].label — Short visible heading for this block.
-Dashboard(title: string, children: (Section | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
+Dashboard(title: string, children: (Section | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
 title — Name of the dashboard.
 children — Lead with the answer, then supporting panels or labeled sections.
-Section(heading: string, panels: (PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Group related dashboard panels under a question or topic.
+Section(heading: string, panels: (FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Group related dashboard panels under a question or topic.
 heading — Short heading that relates these panels.
 panels — Related cards in reading order.
 Lead with the answer, then place supporting blocks in the order the reader needs them.
@@ -224,6 +229,7 @@ Use @-prefixed built-in functions (@Count, @Sum, @Avg, @Min, @Max, @Round) on da
 @Each(array: any[], varName: string, template: any) — Evaluate template for each element. varName is the loop variable — use it ONLY inside the template expression (inline). Do NOT create a separate statement for the template.
 @ShareOf(part: number, total: number) → number — Divide a part by the total to produce a fraction for a percent Metric. A zero denominator yields null.
 @RemainingCount(total: number, completed: number) → number — Subtract the completed count from the total. Both are nonnegative counts; an inconsistent or missing count yields null.
+@ValueForChoice(choice: string, records: {label: string, value?: number}[]) → number — Look up the numeric observation for an exact selected label in supplied records. A missing or ambiguous label yields null. A measured zero stays zero.
 
 Builtins compose — output of one is input to the next:
 `@Count(@Filter(data.rows, "field", "==", "val"))` for KPIs/chart values, `@Round(@Avg(data.rows.score), 1)`, `@Each(data.rows, "item", Comp(item.field))` for per-item rendering.
@@ -232,6 +238,26 @@ Array pluck: `data.rows.field` extracts a field from every row → use with @Sum
 IMPORTANT @Each rule: The loop variable (e.g. "item") is ONLY available inside the @Each template expression. Always inline the template — do NOT extract it to a separate statement.
 CORRECT: `list = @Each(rows, "t", Comp(t.name))`
 WRONG: `item = Comp(t.name)` then `list = @Each(rows, "t", item)`, because t is undefined in item.
+
+## Action — Button Behavior
+
+An action wires a button click to operations. Pass one @-prefixed step bare, e.g. Button("Ask", @ToAssistant("Tell me more")). Put several steps in Action([...]), e.g. Button("Read", Action([@OpenUrl("https://example.com"), @ToAssistant("Summarize this page")])). Steps execute in order.
+Buttons without an action automatically send their label to the assistant (equivalent to @ToAssistant(label)).
+
+Available steps:
+- @ToAssistant(message: string, context?: any) — Send a message to the assistant (for conversational buttons like "Tell me more", "Explain this"). The optional context is any value (object, array, string, number) passed to the assistant as hidden data, e.g. @ToAssistant("Show details", {orderId: 42})
+- @OpenUrl(url: string) — Navigate to a URL
+- @Set(variable: $variable, value: any) — Set a $variable to a specific value
+- @Reset(variable: $variable) — Reset $variables to their declared defaults; pass several to reset each (e.g. @Reset($title, $priority) restores $title="" and $priority="medium")
+- @DraftQuestion(text: string) — Put the supplied follow-up in the chat composer for review.
+- @ApplyChoice(field: string, value: string) — On click, send a new agent turn applying this field and value to the active saved dashboard. Use a button label that makes the edit explicit.
+
+Example — simple nav:
+```
+viewBtn = Button("View", @OpenUrl("https://example.com"))
+```
+
+- An action can be assigned to a variable or inlined: Button("Go", onSubmit) and Button("Go", Action([...])) both work
 
 ## Hoisting & Streaming (CRITICAL)
 
@@ -248,6 +274,10 @@ During streaming, the output is re-parsed on every chunk. Undefined references a
 Always write the root = Dashboard(...) statement first so the UI shell appears immediately, even before child data has streamed in.
 
 ## Examples
+
+root = Dashboard("Team", [choices, metric])
+choices = FollowUp("Apply West to dashboard", @ApplyChoice("Region", "West"))
+metric = Metric("West orders", @ValueForChoice("West", [{label:"East",value:18},{label:"West",value:42}]), "number")
 
 root = Dashboard("Report", [item])
 item = RecordBrowser("Venues", [{"label":"Atrium","detail":"Seats 16"},{"label":"Annex","detail":"Seats 22"}])
@@ -316,6 +346,7 @@ Before finishing, walk your output and verify:
 2. Every referenced name is defined. Every defined name (other than root) is reachable from root.
 3. Every $binding appears in at least one component or expression.
 
+- Use a regular picker for a selection the reader can refer to later. When the reader asks for a clickable edit to their saved dashboard, use a FollowUp with @ApplyChoice(field,value) and a label such as Apply West to dashboard. The host binds the artifact. Use @ValueForChoice to read the selected observation from labeled values.
 - Plot the observations the person supplied or a tool returned. Keep units, dates, gaps and order. Ask for missing inputs when a chart requires them. Label example datasets when the person asks for an illustration.
 - Use BumpChart for ranks, HeatCalendar for daily event counts, StatusBar for service health and Sparkline for a compact trend. Choose TaskChecklist for actions someone can complete and DetailList for explanations they can open.
 - For market data, use CandlestickChart for OHLC and volume, OrderBook for a snapshot, LiquidityHeatmap for resting size over time and VolumeProfile for executed volume by price. PriceTargetFan requires three sourced targets and analyst counts. ReturnsCalendar takes twelve monthly percentage points per year.

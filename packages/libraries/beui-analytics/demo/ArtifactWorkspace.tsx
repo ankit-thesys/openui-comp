@@ -78,7 +78,15 @@ function Status({ onStatus }: { onStatus: (id: string | undefined, busy: boolean
     </div>
   );
 }
-export function ArtifactWorkspace({ seed, response }: { seed?: string; response?: string }) {
+export function ArtifactWorkspace({
+  seed,
+  response,
+  onContinue,
+}: {
+  seed?: string;
+  response?: string;
+  onContinue: (id: string, choice?: import("./artifact-turn").SelectedValue) => void;
+}) {
   const initial = new URLSearchParams(location.search).get("artifact");
   const [source, setSource] = useState<Source | undefined>(
     response ? { response } : initial ? { id: initial } : undefined,
@@ -219,6 +227,16 @@ export function ArtifactWorkspace({ seed, response }: { seed?: string; response?
               New
             </Button>
           </div>
+          {id && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={sending || generating}
+              onClick={() => onContinue(id)}
+            >
+              Continue in chat
+            </Button>
+          )}
           <MessageScroller
             className="min-h-0 flex-1"
             contentClassName="space-y-3"
@@ -281,6 +299,12 @@ export function ArtifactWorkspace({ seed, response }: { seed?: string; response?
             <LiveArtifactRenderer
               {...source}
               library={library}
+              onAction={(event) => {
+                if (event.type === "ApplyChoice" && id && !generating && !sending)
+                  onContinue(id, event.params);
+                else if (event.type === "DraftQuestion") setDraft(event.params.text);
+                else if (event.humanFriendlyMessage) setDraft(event.humanFriendlyMessage);
+              }}
               interpreter={{ url: "/api/artifacts/interpreter" }}
               preview={false}
             >

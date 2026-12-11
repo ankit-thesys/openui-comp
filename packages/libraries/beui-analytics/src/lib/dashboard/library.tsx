@@ -19,7 +19,7 @@ import {
 } from "../../vendor/components/motion/select";
 import { groupsFor } from "../component-groups";
 import { dataBlockRefs, dataBlocks } from "../defineComponents";
-import { functions } from "../operations";
+import { actions, functions } from "../operations";
 
 export interface AnalyticsFilters {
   range: Required<DateRange>;
@@ -127,5 +127,6 @@ export const library = createLibrary({
   components,
   componentGroups,
   functions,
+  actions,
 });
 export { promptOptions } from "./prompt-options";

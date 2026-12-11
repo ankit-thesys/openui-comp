@@ -6,7 +6,7 @@ import {
   type ParseResult,
 } from "@openuidev/lang-core";
 import { chatSchemas } from "../src/lib/chat/schemas";
-import { draftQuestion, functions } from "../src/lib/operations";
+import { actions, functions } from "../src/lib/operations";
 import { dataSchemas } from "../src/lib/schemas";
 
 // The same contracts as the renderer, without loading React or browser components on the server.
@@ -15,7 +15,7 @@ const library = createLibrary({
     defineComponent({ name, props, description: "", component: null }),
   ),
   functions,
-  actions: [draftQuestion],
+  actions,
 });
 const schema = library.toJSONSchema();
 const runtimeFunctions = Object.fromEntries(
