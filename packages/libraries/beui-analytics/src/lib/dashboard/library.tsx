@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../vendor/components/motion/select";
+import { groupsFor } from "../component-groups";
 import { dataBlockRefs, dataBlocks } from "../defineComponents";
 
 export interface AnalyticsFilters {
@@ -116,10 +117,13 @@ const Dashboard = defineComponent({
     </section>
   ),
 });
+const components = [Dashboard, Section, ...dataBlocks, FilterBar, SegmentFilter].map(
+  withFieldDescriptions,
+);
+export const componentGroups = groupsFor(components);
 export const library = createLibrary({
   root: "Dashboard",
-  components: [Dashboard, Section, ...dataBlocks, FilterBar, SegmentFilter].map(
-    withFieldDescriptions,
-  ),
+  components,
+  componentGroups,
 });
 export { promptOptions } from "./prompt-options";

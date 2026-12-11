@@ -57,6 +57,36 @@ try {
       if (!component.description || !prompt[kind].includes(component.signature))
         throw Error("Missing prompt contract: " + kind + "/" + name);
     }
+  const { dictionary, findBlocks } = await server.ssrLoadModule("/demo/component-guide.ts");
+  const { groupsFor } = await server.ssrLoadModule("/src/lib/component-groups.ts");
+  const { selectExamples } = await server.ssrLoadModule("/demo/component-names.ts");
+  for (const group of new Set(dictionary.map((entry) => entry.group))) {
+    const expected = dictionary.filter((entry) => entry.group === group).map((entry) => entry.slug);
+    if (JSON.stringify(selectExamples([], undefined, group)) !== JSON.stringify(expected))
+      throw Error("Chat previews differ from the dictionary for " + group);
+  }
+  if (
+    findBlocks("Forecast", "Travel and schedules")[0]?.name !== "Forecast" ||
+    findBlocks("", "Agent messages").length
+  )
+    throw Error("Component discovery must respect task groups and model availability.");
+  const taskOf = new Map(dictionary.map((entry) => [entry.slug, entry.group]));
+  for (const [kit, spec] of Object.entries({ chat, dashboard })) {
+    const groups = groupsFor(Object.keys(spec.components).map((name) => ({ name })));
+    const members = groups.flatMap((group) => group.components).sort();
+    if (JSON.stringify(members) !== JSON.stringify(Object.keys(spec.components).sort()))
+      throw Error(kit + " needs exactly one task group per registered component.");
+    if (JSON.stringify(groups) !== JSON.stringify(spec.componentGroups))
+      throw Error(kit + " has stale generated component groups.");
+    for (const group of groups) {
+      const section = prompt[kit].split("### " + group.name + "\n")[1]?.split("\n### ")[0];
+      if (
+        !section ||
+        !group.components.every((name) => section.includes(spec.components[name].signature))
+      )
+        throw Error(kit + " prompt is missing grouped signatures for " + group.name);
+    }
+  }
   const esc = (v) => v.replaceAll("|", "\\|");
   const counts = Object.fromEntries(
     ["Chat block", "Dashboard block", "App control", "Gallery preview"].map((s) => [
@@ -83,8 +113,8 @@ try {
       counts["Gallery preview"] +
       " are available only with their preview data.",
     "",
-    "| # | Component | Registry slug | Category | Chat schema | Dashboard schema | Integration |",
-    "|---:|---|---|---|---|---|---|",
+    "| # | Component | Registry slug | Category | Task group | Chat schema | Dashboard schema | Integration |",
+    "|---:|---|---|---|---|---|---|---|",
     ...rows.map(
       (r, i) =>
         "| " +
@@ -97,6 +127,8 @@ try {
         r.slug +
         " | " +
         r.category +
+        " | " +
+        taskOf.get(r.slug) +
         " | " +
         (r.chat.join(", ") || "—") +
         " | " +

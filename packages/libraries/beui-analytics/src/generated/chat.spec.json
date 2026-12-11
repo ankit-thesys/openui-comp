@@ -238,6 +238,155 @@
       "description": "Open one work directly at its first page. A reader can page through its source text and rate it.\nbook — The selected catalog book or a work with its complete supplied sections.\nbook.title — Title displayed on the spine and in the reader.\nbook.author — Credited author from the source; use an honest byline for original writing.\nbook.source — catalog = verified search_books result; provided = text supplied by the reader; original = newly written for this conversation.\nbook.catalogId — Exact Project Gutenberg number from search_books, for a catalog title.\nbook.sections — Ordered, readable sections for provided or original work. A catalog book loads its pages from the host."
     }
   },
+  "componentGroups": [
+    {
+      "name": "Workspace and navigation",
+      "components": [
+        "Conversation",
+        "ComponentExamples",
+        "SavedDashboards"
+      ],
+      "notes": [
+        "Lead with the answer, then place supporting blocks in the order the reader needs them."
+      ]
+    },
+    {
+      "name": "Trends and comparisons",
+      "components": [
+        "Metric",
+        "LineChart",
+        "Sparkline",
+        "BarChart",
+        "BumpChart",
+        "HeatCalendar",
+        "StatusBar",
+        "DataTable"
+      ],
+      "notes": [
+        "Use a metric for one value, a line for change over time, bars for comparisons and a table when exact values matter."
+      ]
+    },
+    {
+      "name": "Composition and flows",
+      "components": [
+        "DonutChart",
+        "Treemap",
+        "CompositionChart",
+        "FunnelChart",
+        "SankeyChart"
+      ],
+      "notes": [
+        "Show shares of a whole, movement between categories or drop-off through ordered stages."
+      ]
+    },
+    {
+      "name": "Market data",
+      "components": [
+        "CandlestickChart",
+        "VolumeProfile",
+        "OrderBook",
+        "LiquidityHeatmap",
+        "PriceTargetFan",
+        "ReturnsCalendar"
+      ],
+      "notes": [
+        "Use prices, volumes, bids, asks or returns when the source supplies those measurements."
+      ]
+    },
+    {
+      "name": "Choices and filters",
+      "components": [
+        "ChoicePicker",
+        "QuickPoll",
+        "ReviewQuestions",
+        "ShortlistDeck",
+        "PreferenceToggle",
+        "AmountControl",
+        "ColorChoice"
+      ],
+      "notes": [
+        "Offer choices from the available data and preserve the selected value for the next step."
+      ]
+    },
+    {
+      "name": "Travel and schedules",
+      "components": [
+        "Destination",
+        "Forecast",
+        "StayComparison",
+        "Timeline",
+        "WeeklyHours",
+        "DateWindow"
+      ],
+      "notes": [
+        "Use dated events for an itinerary or project timeline, weekly hours for recurring availability and a date window for a range."
+      ]
+    },
+    {
+      "name": "Sources and media",
+      "components": [
+        "SourceList",
+        "ImageGallery",
+        "ImageComparison",
+        "LinkCard"
+      ],
+      "notes": [
+        "Use source links for citations, a gallery for image results and a comparison for two views of the same subject."
+      ]
+    },
+    {
+      "name": "Reading and documents",
+      "components": [
+        "ReadingShelf",
+        "BookReader",
+        "DocumentFolder",
+        "Brief",
+        "DetailList",
+        "DetailsPanel",
+        "TabbedNotes",
+        "Glossary",
+        "CodeSnippet",
+        "FileChanges",
+        "CopyText"
+      ],
+      "notes": [
+        "Present supporting material in reading order. Use labeled details when the reader may want to inspect individual items."
+      ]
+    },
+    {
+      "name": "Tasks and feedback",
+      "components": [
+        "TaskChecklist",
+        "TaskProgress",
+        "RankedList",
+        "FeedbackActions",
+        "Notice",
+        "UpdateStack"
+      ],
+      "notes": [
+        "Use a checklist when the reader can mark tasks complete. Preserve the supplied labels and completion state."
+      ]
+    },
+    {
+      "name": "Games and guided activities",
+      "components": [
+        "GameRound",
+        "Activity"
+      ],
+      "notes": [
+        "Use GameRound for a playable round. Activity resumes guided experiences with state supplied by the host."
+      ]
+    },
+    {
+      "name": "Sound",
+      "components": [
+        "SoundPalette"
+      ],
+      "notes": [
+        "Offer named audio cues the reader can audition."
+      ]
+    }
+  ],
   "schema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",

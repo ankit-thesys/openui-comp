@@ -11,8 +11,9 @@ import {
   itinerary,
   type Experience,
 } from "../src/experience-state";
+import { taskGroups } from "../src/lib/component-groups";
 import { timelineSchema } from "../src/timeline-schema";
-import { findComponents, uses } from "./component-guide";
+import { findBlocks, findComponents, uses } from "./component-guide";
 import { collections, selectExamples } from "./component-names";
 import { channels, program, views } from "./data";
 
@@ -22,7 +23,6 @@ import chatSpec from "../src/generated/chat.spec.json";
 import { chatSchemas } from "../src/lib/chat/schemas";
 import { dataSchemas } from "../src/lib/schemas";
 import type { AgentEvent, ToolName } from "./agent-events";
-import { coverageOf } from "./component-coverage";
 import {
   category,
   cloud,
@@ -142,11 +142,13 @@ const availableTools: Anthropic.Tool[] = [
   {
     name: "find_components",
     description:
-      "Look up beUI components or discover blocks for a use case. Search all upstream entries by a short keyword, such as reading, game, rating or calendar. Use show_components if the person asks to play with an installed preview.",
+      "Find registered chat and dashboard blocks by task. Pass a short query or browse a group. Results include allowed surfaces and signatures, plus separately labeled catalog previews.",
     input_schema: {
       type: "object",
-      properties: { query: { type: "string" } },
-      required: ["query"],
+      properties: {
+        query: { type: "string" },
+        group: { type: "string", enum: taskGroups.map((g) => g.name) },
+      },
     },
   },
 
@@ -169,12 +171,13 @@ const availableTools: Anthropic.Tool[] = [
   {
     name: "show_components",
     description:
-      "Show sample previews when the user explicitly asks to browse the component catalog. For a timeline of their events, call render_timeline. Pass component names, such as Bookshelf or Star Rating, or choose a collection to browse. Use all when the person asks for the entire library.",
+      "Show sample previews when the user explicitly asks to browse the component catalog. For a timeline of their events, call render_timeline. Pass component names, such as Bookshelf or Star Rating, or choose a task group or upstream collection to browse. Use all when the person asks for the entire library.",
     input_schema: {
       type: "object",
       properties: {
         names: { type: "array", items: { type: "string" } },
         collection: { type: "string", enum: [...collections] },
+        group: { type: "string", enum: taskGroups.map((g) => g.name) },
       },
     },
   },
@@ -709,35 +712,48 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
                     : undefined,
         };
       } else if (name === "find_components") {
-        const { query } = z.object({ query: z.string().max(160) }).parse(argsInput);
-        const matches = findComponents(query);
+        const { query, group } = z
+          .object({
+            query: z.string().max(160).default(""),
+            group: z.enum(taskGroups.map((g) => g.name)).optional(),
+          })
+          .parse(argsInput);
+        const matches = findComponents(query, group);
+        const blocks = findBlocks(query, group);
         const results = matches.slice(0, 6).map((e) => ({
           name: e.title,
           slug: e.slug,
           description: e.description,
           use: uses[e.slug],
-          integration: coverageOf(e.slug, e.category),
+          group: e.group,
+          integration: e.integration,
           url: e.url,
         }));
         send({
           type: "tool.result",
           id,
           name,
-          summary: matches.length + " dictionary matches",
+          summary: blocks.length + " matching blocks and " + matches.length + " catalog entries",
           references: results,
           filters,
           views: [],
           program: "",
         });
-        evidenceForReply = { matches: results, total: matches.length };
+        evidenceForReply = {
+          groups: group ? [group] : taskGroups.map((g) => g.name),
+          blocks: blocks.slice(0, group ? 16 : 6),
+          matches: results,
+          total: matches.length,
+        };
       } else if (name === "show_components") {
-        const { names, collection } = z
+        const { names, collection, group } = z
           .object({
             names: z.array(z.string().max(100)).max(206).default([]),
             collection: z.enum(collections).optional(),
+            group: z.enum(taskGroups.map((g) => g.name)).optional(),
           })
           .parse(argsInput);
-        const components = selectExamples(names, collection);
+        const components = selectExamples(names, collection, group);
         send({
           type: "tool.result",
           id,
@@ -754,6 +770,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
         evidenceForReply = {
           shown: components.length,
           interactiveExamples: components.slice(0, 8),
+          group,
           collection,
         };
       } else {
@@ -839,7 +856,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
         : name === "lookup_destination"
           ? tools.filter((t) => t.name === "compose_reply" || t.name === "render_timeline")
           : name === "find_components"
-            ? tools.filter((t) => t.name === "show_components" || t.name === "compose_reply")
+            ? tools.filter((t) => t.name !== "find_components")
             : [];
     }
   } catch (e) {

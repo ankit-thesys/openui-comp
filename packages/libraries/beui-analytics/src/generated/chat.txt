@@ -15,8 +15,16 @@ Help the person take their next step. Choose the smallest set of blocks that mak
 
 Arguments marked with ? are optional. Sub-components can be inline or referenced; prefer references for better streaming.
 
+### Workspace and navigation
 Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | Timeline | ReadingShelf | BookReader)[]) — Ordered interactive blocks for a single conversational turn.
 blocks — Blocks needed for this reply, in reading order.
+ComponentExamples(names: string[]) — Show installed beUI previews by registry slug.
+names — Exact installed beUI slugs from the component dictionary.
+SavedDashboards(dashboards: {id: string, name: string}[]) — Open actual saved dashboards from the Thesys development workspace. The host supplies this block from list_dashboards.
+dashboards — Exact dashboard artifact IDs and names returned by the workspace list tool.
+Lead with the answer, then place supporting blocks in the order the reader needs them.
+
+### Trends and comparisons
 Metric(title: string, value?: number, format: "number" | "percent", comparison?: string, trend?: number[]) — A headline value; percent values are fractions. Supply a comparison label and optional trend samples.
 title — Short heading that identifies what is measured.
 value — Measured value. Use null for missing data and 0.25 for 25 percent.
@@ -30,6 +38,10 @@ series — Named data series sharing the category axis and unit.
 series[].name — Legend label.
 series[].values — One measurement for each axis label. Preserve gaps as null.
 unit — Unit shared by the data, for example visitors or degrees Celsius.
+Sparkline(title: string, values: number[], labels?: string[]) — Inspect a compact numeric trend across ordered samples.
+title — Heading that identifies the measure or dataset.
+values — Samples in observation order. A null leaves a gap.
+labels — One inspection label per sample, if supplied.
 BarChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string) — Compare quantities across named categories.
 title — Short heading that identifies what is measured.
 categories — One axis label per observation, in display order.
@@ -37,6 +49,32 @@ series — Named data series sharing the category axis and unit.
 series[].name — Legend label.
 series[].values — One measurement for each axis label. Preserve gaps as null.
 unit — Unit shared by the data, for example visitors or degrees Celsius.
+BumpChart(title: string, periods: string[], series: {name: string, ranks: number[]}[]) — Track rank changes across periods.
+title — Heading that identifies the measure or dataset.
+periods — Period labels in chronological order.
+series — One rank per period for each named competitor. First place is 1, missing is null.
+HeatCalendar(title: string, unit: string, days: {date: string, count: number}[]) — Explore daily event counts by date and select a date range.
+title — Heading that identifies the measure or dataset.
+unit — Counted events, for example check-ins.
+days — UTC dates and event counts. Use for event logs where omitted days mean zero events.
+days[].date — UTC calendar day, YYYY-MM-DD.
+days[].count — Events observed on this day.
+StatusBar(title: string, periods: {label: string, status: "operational" | "degraded" | "outage" | "maintenance" | "unknown", description?: string}[]) — Inspect service health over a sequence of periods.
+title — Heading that identifies the measure or dataset.
+periods — Status observations in time order with optional incident details.
+DataTable(title: string, columns: string[], rows: (string | number)[][]) — Sortable read-only detail rows; supply cells in column order.
+title — Short heading that identifies what is measured.
+columns — Column headings in reading order.
+rows — One array per observation, with exactly one cell per column.
+Use a metric for one value, a line for change over time, bars for comparisons and a table when exact values matter.
+
+### Composition and flows
+DonutChart(title: string, items: {label: string, value: number}[]) — Part-to-whole breakdown of a metric
+title — Short heading that identifies what is measured.
+items — Named parts measured in the same unit.
+Treemap(title: string, items: {label: string, value: number}[]) — Relative sizes of named totals as interactive tiles
+title — Short heading that identifies what is measured.
+items — Named parts measured in the same unit.
 CompositionChart(title: string, periods: string[], series: {name: string, values: number[]}[], unit: string) — Compare the share of each series across ordered periods. Supply counts; the chart computes percentages within each period.
 title — Short heading that identifies what is measured.
 periods — Time labels, oldest to newest.
@@ -46,42 +84,19 @@ FunnelChart(title: string, stages: {label: string, value: number}[], unit: strin
 title — Short heading that identifies what is measured.
 stages — Stage names and actual counts, starting with entry into the funnel.
 unit — Unit shared by the data, for example visitors or degrees Celsius.
-DonutChart(title: string, items: {label: string, value: number}[]) — Part-to-whole breakdown of a metric
-title — Short heading that identifies what is measured.
-items — Named parts measured in the same unit.
-Treemap(title: string, items: {label: string, value: number}[]) — Relative sizes of named totals as interactive tiles
-title — Short heading that identifies what is measured.
-items — Named parts measured in the same unit.
 SankeyChart(title: string, links: {source: string, target: string, value: number}[]) — Weighted flows between named nodes
 title — Short heading that identifies what is measured.
 links — Weighted directed links. Use consistent source and target names for the same node.
-DataTable(title: string, columns: string[], rows: (string | number)[][]) — Sortable read-only detail rows; supply cells in column order.
-title — Short heading that identifies what is measured.
-columns — Column headings in reading order.
-rows — One array per observation, with exactly one cell per column.
-Sparkline(title: string, values: number[], labels?: string[]) — Inspect a compact numeric trend across ordered samples.
-title — Heading that identifies the measure or dataset.
-values — Samples in observation order. A null leaves a gap.
-labels — One inspection label per sample, if supplied.
-BumpChart(title: string, periods: string[], series: {name: string, ranks: number[]}[]) — Track rank changes across periods.
-title — Heading that identifies the measure or dataset.
-periods — Period labels in chronological order.
-series — One rank per period for each named competitor. First place is 1, missing is null.
+Show shares of a whole, movement between categories or drop-off through ordered stages.
+
+### Market data
 CandlestickChart(title: string, candles: {label: string, open: number, high: number, low: number, close: number, volume: number}[]) — Inspect OHLC observations and executed volume over time.
 title — Heading that identifies the measure or dataset.
 candles — Chronological observations with supplied opening, highest, lowest, closing prices and traded volume.
-HeatCalendar(title: string, unit: string, days: {date: string, count: number}[]) — Explore daily event counts by date and select a date range.
+VolumeProfile(title: string, unit: string, bins: {priceLow: number, priceHigh: number, volume: number}[]) — Compare executed volume across price intervals.
 title — Heading that identifies the measure or dataset.
-unit — Counted events, for example check-ins.
-days — UTC dates and event counts. Use for event logs where omitted days mean zero events.
-days[].date — UTC calendar day, YYYY-MM-DD.
-days[].count — Events observed on this day.
-LiquidityHeatmap(title: string, unit: string, snapshots: {label: string, levels: {price: number, size: number}[], price?: number}[]) — Compare resting order sizes across time and price levels.
-title — Heading that identifies the measure or dataset.
-unit — Unit of resting size.
-snapshots — Chronological snapshots of resting order sizes by price. The optional price is the observed market price.
-snapshots[].levels[].price — Quoted price of this level.
-snapshots[].levels[].size — Quantity resting at this price.
+unit — Unit of executed volume.
+bins — Non-overlapping price intervals with the executed volume in each interval.
 OrderBook(title: string, bids: {price: number, size: number}[], asks: {price: number, size: number}[], baseSymbol: string, quoteSymbol: string) — Inspect a supplied market snapshot of bids, asks and spread.
 title — Heading that identifies the measure or dataset.
 bids — Buy orders with price and size.
@@ -92,6 +107,12 @@ asks[].price — Quoted price of this level.
 asks[].size — Quantity resting at this price.
 baseSymbol — Asset being traded.
 quoteSymbol — Unit in which its price is quoted.
+LiquidityHeatmap(title: string, unit: string, snapshots: {label: string, levels: {price: number, size: number}[], price?: number}[]) — Compare resting order sizes across time and price levels.
+title — Heading that identifies the measure or dataset.
+unit — Unit of resting size.
+snapshots — Chronological snapshots of resting order sizes by price. The optional price is the observed market price.
+snapshots[].levels[].price — Quoted price of this level.
+snapshots[].levels[].size — Quantity resting at this price.
 PriceTargetFan(title: string, current: number, targets: {key: string, price: number, analysts: number}[], history: {date: string, price: number}[], horizon?: string) — Compare observed prices against three sourced analyst targets.
 title — Heading that identifies the measure or dataset.
 current — Observed current price.
@@ -102,29 +123,25 @@ horizon — Supplied forecast horizon label.
 ReturnsCalendar(title: string, years: {year: number, months: number[]}[]) — Inspect and compound monthly percentage returns for complete calendar years.
 title — Heading that identifies the measure or dataset.
 years — A complete January to December row per year in percentage points. Use 2 for +2%. Ask for missing months.
-StatusBar(title: string, periods: {label: string, status: "operational" | "degraded" | "outage" | "maintenance" | "unknown", description?: string}[]) — Inspect service health over a sequence of periods.
-title — Heading that identifies the measure or dataset.
-periods — Status observations in time order with optional incident details.
-VolumeProfile(title: string, unit: string, bins: {priceLow: number, priceHigh: number, volume: number}[]) — Compare executed volume across price intervals.
-title — Heading that identifies the measure or dataset.
-unit — Unit of executed volume.
-bins — Non-overlapping price intervals with the executed volume in each interval.
-DetailList(title: string, items: {title: string, detail: string}[]) — Let the reader open individual explanations or incident notes.
-title — Heading that identifies the measure or dataset.
-items — Expandable headings and their full explanations, for example incident notes, FAQs or travel details.
-TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[]) — Track concrete tasks, tick off completed work, and use the current selection in a follow-up.
-title — Heading that identifies the measure or dataset.
-items — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.
-SavedDashboards(dashboards: {id: string, name: string}[]) — Open actual saved dashboards from the Thesys development workspace. The host supplies this block from list_dashboards.
-dashboards — Exact dashboard artifact IDs and names returned by the workspace list tool.
-GameRound(title: string, game: "plinko" | "mines" | "slide" | "crash", slots?: string[]) — Play a requested practice game or draw from supplied choices. Report actual outcomes from user interaction.
+Use prices, volumes, bids, asks or returns when the source supplies those measurements.
+
+### Choices and filters
+ChoicePicker(title: string, options: string[], style: "list" | "menu" | "wheel" | "arc" | "search" | "multiple") — Choose one of the supplied options. The next turn receives the selection.
 title — Short visible heading for this block.
-game — Requested practice game. Scores are local to this round.
-slots — Optional Plinko landing labels in left-to-right order. Use the supplied choices for a draw.
-DateWindow(title: string, from: string, to: string) — Let the reader adjust a real calendar range and retain it for the next step.
+options — Unique option labels in the order supplied.
+style — Use list for visible choices, menu for a small menu, search for many options, multiple for a set, or wheel and arc for ordered values.
+QuickPoll(title: string, choices: {label: string, votes: number}[]) — Collect a vote on the given choices. Only include earlier vote totals supplied by the person.
 title — Short visible heading for this block.
-from — Start date, YYYY-MM-DD.
-to — Inclusive end date on or after the start.
+choices — Labels and existing counts. Start each at zero for a new poll.
+ReviewQuestions(title: string, questions: {question: string, options: string[], multiple: boolean, allowCustom: boolean}[]) — Collect named answers to a multi-step decision. Submission records the answers in this conversation.
+title — Short visible heading for this block.
+questions — Actual decision questions and options. Allow multiple selections or free text when useful.
+ShortlistDeck(title: string, cards: {id: string, label: string, detail: string}[]) — Review supplied options one card at a time, accept or pass, and undo the last choice.
+title — Short visible heading for this block.
+cards — Actual options in review order with distinct stable IDs, names and decision-relevant details.
+PreferenceToggle(title: string, enabled: boolean) — Offer one named binary preference and keep the changed value available for follow-ups.
+title — Short visible heading for this block.
+enabled — Initial state supplied by the user or system.
 AmountControl(title: string, min: number, max: number, initial: number, step: number, unit: string) — Adjust a numeric quantity within the supplied bounds and use the current value in a follow-up.
 title — Short visible heading for this block.
 min — Minimum permitted value.
@@ -132,96 +149,13 @@ max — Maximum permitted value above the minimum.
 initial — Starting value within the bounds.
 step — Increment between values.
 unit — Unit displayed alongside the chosen value.
-PreferenceToggle(title: string, enabled: boolean) — Offer one named binary preference and keep the changed value available for follow-ups.
-title — Short visible heading for this block.
-enabled — Initial state supplied by the user or system.
-DetailsPanel(title: string, text: string, style: "drawer" | "sheet" | "dialog" | "center" | "popover") — Open longer supporting material on demand. Choose a drawer, sheet, dialog, or popover for the reading context.
-title — Short visible heading for this block.
-text — Actual details to open.
-style — Preferred disclosure surface.
-UpdateStack(title: string, updates: {title: string, detail: string, time?: string}[]) — Browse a stack of actual updates, newest first.
-title — Short visible heading for this block.
-updates — Supplied updates with optional time labels.
-DocumentFolder(title: string, description: string, documents: {title: string, text: string}[]) — Open a project folder with up to five short documents supplied in the conversation.
-title — Short visible heading for this block.
-description — What the documents have in common.
-documents — Document titles and readable contents, in display order.
-ReviewQuestions(title: string, questions: {question: string, options: string[], multiple: boolean, allowCustom: boolean}[]) — Collect named answers to a multi-step decision. Submission records the answers in this conversation.
-title — Short visible heading for this block.
-questions — Actual decision questions and options. Allow multiple selections or free text when useful.
-Glossary(title: string, terms: {term: string, definition: string, hint?: string}[]) — Expand definitions and inspect short hints for terms in the current answer.
-title — Short visible heading for this block.
-terms — Actual terms with their definitions and optional short context hints.
 ColorChoice(title: string, initial: string, swatches: {label: string, hex: string}[]) — Choose one of the supplied named colors or fine-tune a supplied starting color.
 title — Short visible heading for this block.
 initial — Starting six-digit hex from the brief.
 swatches — Named palette colors. Pass an empty list for free selection.
-CopyText(title: string, text: string) — Copy exact supplied text, a reference number, or a command to the clipboard.
-title — Short visible heading for this block.
-text — Verbatim clipboard contents. Preserve whitespace and punctuation.
-FileChanges(title: string, lines: {type: "added" | "removed" | "context", content: string, oldLine?: number, newLine?: number}[]) — Inspect an actual proposed file diff with added, removed, and unchanged lines.
-title — Short visible heading for this block.
-lines — Original diff order. Content excludes the diff marker; line numbers are one-based when known.
-RankedList(title: string, items: {id: string, label: string}[]) — Arrange supplied priorities by dragging rows or using the keyboard. Chat receives the revised order.
-title — Short visible heading for this block.
-items — Initial priority order with a distinct stable ID per row.
-FeedbackActions(title: string, actions: "like" | "bookmark" | "pin" | "follow" | "upvote" | "clap" | "reaction" | "check"[], votes?: number) — Let the reader save, pin, react to or vote on a named item within the conversation. These choices belong to this chat.
-title — Short visible heading for this block.
-actions — Actions appropriate to this item; each appears once. For a poll across alternatives use QuickPoll.
-votes — Existing upvotes when known. A new vote count begins at zero.
-Notice(title: string, message: string, tone: "info" | "success" | "warning" | "destructive") — Explain a relevant warning, success or change with a dismissible notice.
-title — Short visible heading for this block.
-message — Concrete information and any action the reader needs to take.
-tone — Severity supported by the facts.
-TaskProgress(title: string, tasks: {title: string, status: "pending" | "in-progress" | "completed" | "cancelled"}[]) — Show supplied work and each task’s status. Use TaskChecklist when the reader needs to check off items.
-title — Short visible heading for this block.
-tasks — One named task and its observed status per row.
-ShortlistDeck(title: string, cards: {id: string, label: string, detail: string}[]) — Review supplied options one card at a time, accept or pass, and undo the last choice.
-title — Short visible heading for this block.
-cards — Actual options in review order with distinct stable IDs, names and decision-relevant details.
-WeeklyHours(title: string, days: {day: "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", ranges: {start: string, end: string}[]}[]) — Edit the supplied weekly availability. Edited day and time ranges go back to chat.
-title — Short visible heading for this block.
-days — One entry per available weekday with local 24-hour intervals. Omitted days start unavailable.
-days[].ranges[].start — Time in HH:mm format.
-days[].ranges[].end — Time in HH:mm format.
-ChoicePicker(title: string, options: string[], style: "list" | "menu" | "wheel" | "arc" | "search" | "multiple") — Choose one of the supplied options. The next turn receives the selection.
-title — Short visible heading for this block.
-options — Unique option labels in the order supplied.
-style — Use list for visible choices, menu for a small menu, search for many options, multiple for a set, or wheel and arc for ordered values.
-SourceList(title: string, sources: {label: string, url: string}[]) — Open the source pages behind a research answer. Use verified results in cited order.
-title — Short visible heading for this block.
-sources — Verified page titles and their exact source URLs.
-sources[].url — HTTP or HTTPS URL from the user or a returned source.
-ImageGallery(title: string, images: {alt: string, src: string, page?: string, width?: number, height?: number}[]) — Browse and enlarge images from the user or image search, with links back to the source pages.
-title — Short visible heading for this block.
-images — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.
-images[].src — HTTP or HTTPS URL from the user or a returned source.
-ImageComparison(title: string, before: string, after: string, beforeLabel: string, afterLabel: string) — Drag the divider to compare two supplied images of the same scene.
-title — Short visible heading for this block.
-before — Original image URL.
-after — Revised image URL.
-beforeLabel — Description of the original image.
-afterLabel — Description of the revised image.
-CodeSnippet(title: string, code: string, language: "bash" | "diff" | "json" | "text" | "tsx" | "typescript") — Display copyable source code, configuration or terminal commands.
-title — Short visible heading for this block.
-code — Exact readable code with original line breaks.
-language — Highlighting language. Use text for other languages.
-TabbedNotes(title: string, items: {label: string, body: string}[]) — Compare named options or topics in tabs with a different body for each option.
-title — Short visible heading for this block.
-items — Ordered, named panels containing the person’s actual information.
-LinkCard(title: string, url: string) — Share an exact URL as a scannable QR code with a readable link.
-title — Short visible heading for this block.
-url — HTTP or HTTPS URL from the user or a returned source.
-SoundPalette(title: string, cues: {sound: "bell" | "bubble" | "burst" | "buzz" | "camera" | "check" | "chime" | "close" | "coin" | "collapse" | "connect" | "copy" | "delete" | "disconnect" | "dismiss" | "dock" | "drop" | "error" | "expand" | "heart" | "lift" | "lock" | "navigate" | "notify" | "open" | "ping" | "pop" | "press" | "receive" | "refresh" | "reveal" | "select" | "send" | "shutter" | "snap" | "star" | "success" | "swipe" | "switch" | "tap" | "tick" | "timer" | "toggle" | "trash" | "type" | "unlock" | "warning" | "whisper", label: string}[]) — Audition selected beUI interaction sounds. Each cue plays only when the reader presses its button.
-title — Short visible heading for this block.
-cues — Requested sound presets and visible playback labels in order.
-QuickPoll(title: string, choices: {label: string, votes: number}[]) — Collect a vote on the given choices. Only include earlier vote totals supplied by the person.
-title — Short visible heading for this block.
-choices — Labels and existing counts. Start each at zero for a new poll.
-Activity(state: {step: "flights"} | {step: "cabin", flight: "BI201" | "BI207", date: string} | {step: "review", flight: "BI201" | "BI207", date: string, seat: string} | {step: "pass", flight: "BI201" | "BI207", date: string, seat: string} | {step: "shelf"} | {step: "issue", issue: "after-dark" | "quiet-type" | "on-paper"} | {step: "rated", issue: "after-dark" | "quiet-type" | "on-paper", stars: number} | {step: "game", cards: number[], score: number, last: string}) — An interactive flight, reading or game step. The host validates choices and supplies the next state.
-state — Validated activity state returned by the host. Keep the chosen issue, flight, or game round.
-ComponentExamples(names: string[]) — Show installed beUI previews by registry slug.
-names — Exact installed beUI slugs from the component dictionary.
+Offer choices from the available data and preserve the selected value for the next step.
+
+### Travel and schedules
 Destination(name: string, region: string, latitude: number, longitude: number) — A located place with an interactive OpenStreetMap and a larger map link. Use after resolving an actual place.
 name — Place name returned by the location lookup.
 region — State or region and country, to distinguish places with the same name.
@@ -239,9 +173,6 @@ options — Two or three distinct choices. Include live prices only if verified 
 options[].name — Neighborhood or accommodation style.
 options[].bestFor — Traveler preference that fits this option.
 options[].tradeoff — Practical compromise such as distance, noise or access.
-Brief(title: string, steps: string[]) — A short recommendation or plan with an ordered set of actionable details.
-title — Specific recommendation or plan name.
-steps — Concrete steps in the order someone would take them.
 Timeline(title: string, events: {id: string, date: string, title: string, detail: string, label?: string}[]) — An interactive chronological sequence of real or proposed milestones. Use for dated project plans, trips and histories. Each card can be selected by pointer or keyboard.
 title — Name of the project, trip or history represented by these events.
 events — Dated milestones in chronological order. Keep separate events on the same date in their intended order.
@@ -250,6 +181,38 @@ events[].date — Calendar date in YYYY-MM-DD format. Use a supplied date, or a 
 events[].title — Short event name that fits on a card.
 events[].detail — One sentence explaining what happens on this date. Base it on the conversation or tool results.
 events[].label — Optional short context such as a city, owner or phase, when known.
+WeeklyHours(title: string, days: {day: "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", ranges: {start: string, end: string}[]}[]) — Edit the supplied weekly availability. Edited day and time ranges go back to chat.
+title — Short visible heading for this block.
+days — One entry per available weekday with local 24-hour intervals. Omitted days start unavailable.
+days[].ranges[].start — Time in HH:mm format.
+days[].ranges[].end — Time in HH:mm format.
+DateWindow(title: string, from: string, to: string) — Let the reader adjust a real calendar range and retain it for the next step.
+title — Short visible heading for this block.
+from — Start date, YYYY-MM-DD.
+to — Inclusive end date on or after the start.
+Use dated events for an itinerary or project timeline, weekly hours for recurring availability and a date window for a range.
+
+### Sources and media
+SourceList(title: string, sources: {label: string, url: string}[]) — Open the source pages behind a research answer. Use verified results in cited order.
+title — Short visible heading for this block.
+sources — Verified page titles and their exact source URLs.
+sources[].url — HTTP or HTTPS URL from the user or a returned source.
+ImageGallery(title: string, images: {alt: string, src: string, page?: string, width?: number, height?: number}[]) — Browse and enlarge images from the user or image search, with links back to the source pages.
+title — Short visible heading for this block.
+images — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.
+images[].src — HTTP or HTTPS URL from the user or a returned source.
+ImageComparison(title: string, before: string, after: string, beforeLabel: string, afterLabel: string) — Drag the divider to compare two supplied images of the same scene.
+title — Short visible heading for this block.
+before — Original image URL.
+after — Revised image URL.
+beforeLabel — Description of the original image.
+afterLabel — Description of the revised image.
+LinkCard(title: string, url: string) — Share an exact URL as a scannable QR code with a readable link.
+title — Short visible heading for this block.
+url — HTTP or HTTPS URL from the user or a returned source.
+Use source links for citations, a gallery for image results and a comparison for two views of the same subject.
+
+### Reading and documents
 ReadingShelf(title: string, books: {title: string, author: string, source: "catalog" | "provided" | "original", catalogId?: number, sections?: {heading: string, text: string}[]}[]) — A set of selectable book spines with a reader below the shelf. Use for real catalog search results, the user's reading material, or newly authored collections.
 title — Short description of what connects the books.
 books — Books in reading order. Each book can open independently.
@@ -265,6 +228,75 @@ book.author — Credited author from the source; use an honest byline for origin
 book.source — catalog = verified search_books result; provided = text supplied by the reader; original = newly written for this conversation.
 book.catalogId — Exact Project Gutenberg number from search_books, for a catalog title.
 book.sections — Ordered, readable sections for provided or original work. A catalog book loads its pages from the host.
+DocumentFolder(title: string, description: string, documents: {title: string, text: string}[]) — Open a project folder with up to five short documents supplied in the conversation.
+title — Short visible heading for this block.
+description — What the documents have in common.
+documents — Document titles and readable contents, in display order.
+Brief(title: string, steps: string[]) — A short recommendation or plan with an ordered set of actionable details.
+title — Specific recommendation or plan name.
+steps — Concrete steps in the order someone would take them.
+DetailList(title: string, items: {title: string, detail: string}[]) — Let the reader open individual explanations or incident notes.
+title — Heading that identifies the measure or dataset.
+items — Expandable headings and their full explanations, for example incident notes, FAQs or travel details.
+DetailsPanel(title: string, text: string, style: "drawer" | "sheet" | "dialog" | "center" | "popover") — Open longer supporting material on demand. Choose a drawer, sheet, dialog, or popover for the reading context.
+title — Short visible heading for this block.
+text — Actual details to open.
+style — Preferred disclosure surface.
+TabbedNotes(title: string, items: {label: string, body: string}[]) — Compare named options or topics in tabs with a different body for each option.
+title — Short visible heading for this block.
+items — Ordered, named panels containing the person’s actual information.
+Glossary(title: string, terms: {term: string, definition: string, hint?: string}[]) — Expand definitions and inspect short hints for terms in the current answer.
+title — Short visible heading for this block.
+terms — Actual terms with their definitions and optional short context hints.
+CodeSnippet(title: string, code: string, language: "bash" | "diff" | "json" | "text" | "tsx" | "typescript") — Display copyable source code, configuration or terminal commands.
+title — Short visible heading for this block.
+code — Exact readable code with original line breaks.
+language — Highlighting language. Use text for other languages.
+FileChanges(title: string, lines: {type: "added" | "removed" | "context", content: string, oldLine?: number, newLine?: number}[]) — Inspect an actual proposed file diff with added, removed, and unchanged lines.
+title — Short visible heading for this block.
+lines — Original diff order. Content excludes the diff marker; line numbers are one-based when known.
+CopyText(title: string, text: string) — Copy exact supplied text, a reference number, or a command to the clipboard.
+title — Short visible heading for this block.
+text — Verbatim clipboard contents. Preserve whitespace and punctuation.
+Present supporting material in reading order. Use labeled details when the reader may want to inspect individual items.
+
+### Tasks and feedback
+TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[]) — Track concrete tasks, tick off completed work, and use the current selection in a follow-up.
+title — Heading that identifies the measure or dataset.
+items — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.
+TaskProgress(title: string, tasks: {title: string, status: "pending" | "in-progress" | "completed" | "cancelled"}[]) — Show supplied work and each task’s status. Use TaskChecklist when the reader needs to check off items.
+title — Short visible heading for this block.
+tasks — One named task and its observed status per row.
+RankedList(title: string, items: {id: string, label: string}[]) — Arrange supplied priorities by dragging rows or using the keyboard. Chat receives the revised order.
+title — Short visible heading for this block.
+items — Initial priority order with a distinct stable ID per row.
+FeedbackActions(title: string, actions: "like" | "bookmark" | "pin" | "follow" | "upvote" | "clap" | "reaction" | "check"[], votes?: number) — Let the reader save, pin, react to or vote on a named item within the conversation. These choices belong to this chat.
+title — Short visible heading for this block.
+actions — Actions appropriate to this item; each appears once. For a poll across alternatives use QuickPoll.
+votes — Existing upvotes when known. A new vote count begins at zero.
+Notice(title: string, message: string, tone: "info" | "success" | "warning" | "destructive") — Explain a relevant warning, success or change with a dismissible notice.
+title — Short visible heading for this block.
+message — Concrete information and any action the reader needs to take.
+tone — Severity supported by the facts.
+UpdateStack(title: string, updates: {title: string, detail: string, time?: string}[]) — Browse a stack of actual updates, newest first.
+title — Short visible heading for this block.
+updates — Supplied updates with optional time labels.
+Use a checklist when the reader can mark tasks complete. Preserve the supplied labels and completion state.
+
+### Games and guided activities
+GameRound(title: string, game: "plinko" | "mines" | "slide" | "crash", slots?: string[]) — Play a requested practice game or draw from supplied choices. Report actual outcomes from user interaction.
+title — Short visible heading for this block.
+game — Requested practice game. Scores are local to this round.
+slots — Optional Plinko landing labels in left-to-right order. Use the supplied choices for a draw.
+Activity(state: {step: "flights"} | {step: "cabin", flight: "BI201" | "BI207", date: string} | {step: "review", flight: "BI201" | "BI207", date: string, seat: string} | {step: "pass", flight: "BI201" | "BI207", date: string, seat: string} | {step: "shelf"} | {step: "issue", issue: "after-dark" | "quiet-type" | "on-paper"} | {step: "rated", issue: "after-dark" | "quiet-type" | "on-paper", stars: number} | {step: "game", cards: number[], score: number, last: string}) — An interactive flight, reading or game step. The host validates choices and supplies the next state.
+state — Validated activity state returned by the host. Keep the chosen issue, flight, or game round.
+Use GameRound for a playable round. Activity resumes guided experiences with state supplied by the host.
+
+### Sound
+SoundPalette(title: string, cues: {sound: "bell" | "bubble" | "burst" | "buzz" | "camera" | "check" | "chime" | "close" | "coin" | "collapse" | "connect" | "copy" | "delete" | "disconnect" | "dismiss" | "dock" | "drop" | "error" | "expand" | "heart" | "lift" | "lock" | "navigate" | "notify" | "open" | "ping" | "pop" | "press" | "receive" | "refresh" | "reveal" | "select" | "send" | "shutter" | "snap" | "star" | "success" | "swipe" | "switch" | "tap" | "tick" | "timer" | "toggle" | "trash" | "type" | "unlock" | "warning" | "whisper", label: string}[]) — Audition selected beUI interaction sounds. Each cue plays only when the reader presses its button.
+title — Short visible heading for this block.
+cues — Requested sound presets and visible playback labels in order.
+Offer named audio cues the reader can audition.
 
 ## Hoisting & Streaming (CRITICAL)
 

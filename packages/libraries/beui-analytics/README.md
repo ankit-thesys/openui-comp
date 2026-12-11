@@ -10,7 +10,7 @@ Each shared component lives under `src/lib/<Component>/`. Its `schema.ts` export
 
 ## Catalog coverage and research tools
 
-[The component audit](docs/specs/component-audit.md) lists every installed web registry entry, its actual chat and dashboard contracts, and the location of each schema. The Components page filters by integration status and shows executable examples. Use **Use with my data** to edit a chat prompt for a supported block, or **Preview in chat** to open the upstream example.
+[The component audit](docs/specs/component-audit.md) lists every installed web registry entry, its actual chat and dashboard contracts, and the location of each schema. The Components dictionary groups registered blocks and catalog entries by task. Expand a group to see which blocks work in Chat or Dashboard, their signatures, and their examples. Both generated prompts and the agent’s `find_components` tool use the same group names. The integration filter also lets you browse host controls and gallery previews. Use **Use with my data** to edit a chat prompt for a supported block, or **Preview in chat** to open the upstream example.
 
 The local backend calls Thesys development web and image search with the existing server-side development key. Web results display source links. Image results display an expandable gallery with attribution. Ask to see saved dashboards to open an artifact from the same development workspace.
 

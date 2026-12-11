@@ -102,6 +102,89 @@
       "description": "A single-choice filter backed by OpenUI state. Pass its $variable to the relevant queries so changing the selection updates all related panels.\nlabel — Visible name of the dimension, such as Channel.\nvalue — The $variable holding the selected option. Initialize it to an exact value from options.\noptions — Allowed data-tool argument values in display order, including the initial selection."
     }
   },
+  "componentGroups": [
+    {
+      "name": "Workspace and navigation",
+      "components": [
+        "Dashboard",
+        "Section"
+      ],
+      "notes": [
+        "Lead with the answer, then place supporting blocks in the order the reader needs them."
+      ]
+    },
+    {
+      "name": "Trends and comparisons",
+      "components": [
+        "Metric",
+        "LineChart",
+        "Sparkline",
+        "BarChart",
+        "BumpChart",
+        "HeatCalendar",
+        "StatusBar",
+        "DataTable"
+      ],
+      "notes": [
+        "Use a metric for one value, a line for change over time, bars for comparisons and a table when exact values matter."
+      ]
+    },
+    {
+      "name": "Composition and flows",
+      "components": [
+        "DonutChart",
+        "Treemap",
+        "CompositionChart",
+        "FunnelChart",
+        "SankeyChart"
+      ],
+      "notes": [
+        "Show shares of a whole, movement between categories or drop-off through ordered stages."
+      ]
+    },
+    {
+      "name": "Market data",
+      "components": [
+        "CandlestickChart",
+        "VolumeProfile",
+        "OrderBook",
+        "LiquidityHeatmap",
+        "PriceTargetFan",
+        "ReturnsCalendar"
+      ],
+      "notes": [
+        "Use prices, volumes, bids, asks or returns when the source supplies those measurements."
+      ]
+    },
+    {
+      "name": "Choices and filters",
+      "components": [
+        "FilterBar",
+        "SegmentFilter"
+      ],
+      "notes": [
+        "Offer choices from the available data and preserve the selected value for the next step."
+      ]
+    },
+    {
+      "name": "Reading and documents",
+      "components": [
+        "DetailList"
+      ],
+      "notes": [
+        "Present supporting material in reading order. Use labeled details when the reader may want to inspect individual items."
+      ]
+    },
+    {
+      "name": "Tasks and feedback",
+      "components": [
+        "TaskChecklist"
+      ],
+      "notes": [
+        "Use a checklist when the reader can mark tasks complete. Preserve the supplied labels and completion state."
+      ]
+    }
+  ],
   "schema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",

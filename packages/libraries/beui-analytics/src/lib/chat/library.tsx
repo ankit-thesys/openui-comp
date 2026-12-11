@@ -7,6 +7,7 @@ import { Timeline } from "../../timeline";
 import { Activity } from "../Activity";
 import { BookReader } from "../BookReader";
 import { Brief } from "../Brief";
+import { groupsFor } from "../component-groups";
 import { dataBlockRefs, dataBlocks } from "../defineComponents";
 import { ReadingShelf } from "../ReadingShelf";
 import { chatBlocks } from "./components";
@@ -48,22 +49,25 @@ const Conversation = defineComponent({
     </section>
   ),
 });
+const components = [
+  Conversation,
+  ...dataBlocks,
+  ...chatBlocks,
+  Activity,
+  Examples,
+  Destination,
+  Forecast,
+  StayComparison,
+  Brief,
+  Timeline,
+  ReadingShelf,
+  BookReader,
+].map(withFieldDescriptions);
+export const componentGroups = groupsFor(components);
 export const conversationLibrary = createLibrary({
   root: "Conversation",
-  components: [
-    Conversation,
-    ...dataBlocks,
-    ...chatBlocks,
-    Activity,
-    Examples,
-    Destination,
-    Forecast,
-    StayComparison,
-    Brief,
-    Timeline,
-    ReadingShelf,
-    BookReader,
-  ].map(withFieldDescriptions),
+  components,
+  componentGroups,
 });
 
 export { promptOptions } from "./prompt-options";

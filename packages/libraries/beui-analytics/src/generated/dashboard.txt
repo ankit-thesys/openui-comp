@@ -25,12 +25,16 @@ Answer the question with a dashboard people can explore. Let the available data 
 Arguments marked with ? are optional. Sub-components can be inline or referenced; prefer references for better streaming.
 Props marked `$binding<type>` accept a `$variable` reference for two-way binding.
 
+### Workspace and navigation
 Dashboard(title: string, children: (Section | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
 title — Name of the dashboard.
 children — Lead with the answer, then supporting panels or labeled sections.
 Section(heading: string, panels: (Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Group related dashboard panels under a question or topic.
 heading — Short heading that relates these panels.
 panels — Related cards in reading order.
+Lead with the answer, then place supporting blocks in the order the reader needs them.
+
+### Trends and comparisons
 Metric(title: string, value?: number, format: "number" | "percent", comparison?: string, trend?: number[]) — A headline value; percent values are fractions. Supply a comparison label and optional trend samples.
 title — Short heading that identifies what is measured.
 value — Measured value. Use null for missing data and 0.25 for 25 percent.
@@ -44,6 +48,10 @@ series — Named data series sharing the category axis and unit.
 series[].name — Legend label.
 series[].values — One measurement for each axis label. Preserve gaps as null.
 unit — Unit shared by the data, for example visitors or degrees Celsius.
+Sparkline(title: string, values: number[], labels?: string[]) — Inspect a compact numeric trend across ordered samples.
+title — Heading that identifies the measure or dataset.
+values — Samples in observation order. A null leaves a gap.
+labels — One inspection label per sample, if supplied.
 BarChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string) — Compare quantities across named categories.
 title — Short heading that identifies what is measured.
 categories — One axis label per observation, in display order.
@@ -51,6 +59,32 @@ series — Named data series sharing the category axis and unit.
 series[].name — Legend label.
 series[].values — One measurement for each axis label. Preserve gaps as null.
 unit — Unit shared by the data, for example visitors or degrees Celsius.
+BumpChart(title: string, periods: string[], series: {name: string, ranks: number[]}[]) — Track rank changes across periods.
+title — Heading that identifies the measure or dataset.
+periods — Period labels in chronological order.
+series — One rank per period for each named competitor. First place is 1, missing is null.
+HeatCalendar(title: string, unit: string, days: {date: string, count: number}[]) — Explore daily event counts by date and select a date range.
+title — Heading that identifies the measure or dataset.
+unit — Counted events, for example check-ins.
+days — UTC dates and event counts. Use for event logs where omitted days mean zero events.
+days[].date — UTC calendar day, YYYY-MM-DD.
+days[].count — Events observed on this day.
+StatusBar(title: string, periods: {label: string, status: "operational" | "degraded" | "outage" | "maintenance" | "unknown", description?: string}[]) — Inspect service health over a sequence of periods.
+title — Heading that identifies the measure or dataset.
+periods — Status observations in time order with optional incident details.
+DataTable(title: string, columns: string[], rows: (string | number)[][]) — Sortable read-only detail rows; supply cells in column order.
+title — Short heading that identifies what is measured.
+columns — Column headings in reading order.
+rows — One array per observation, with exactly one cell per column.
+Use a metric for one value, a line for change over time, bars for comparisons and a table when exact values matter.
+
+### Composition and flows
+DonutChart(title: string, items: {label: string, value: number}[]) — Part-to-whole breakdown of a metric
+title — Short heading that identifies what is measured.
+items — Named parts measured in the same unit.
+Treemap(title: string, items: {label: string, value: number}[]) — Relative sizes of named totals as interactive tiles
+title — Short heading that identifies what is measured.
+items — Named parts measured in the same unit.
 CompositionChart(title: string, periods: string[], series: {name: string, values: number[]}[], unit: string) — Compare the share of each series across ordered periods. Supply counts; the chart computes percentages within each period.
 title — Short heading that identifies what is measured.
 periods — Time labels, oldest to newest.
@@ -60,42 +94,19 @@ FunnelChart(title: string, stages: {label: string, value: number}[], unit: strin
 title — Short heading that identifies what is measured.
 stages — Stage names and actual counts, starting with entry into the funnel.
 unit — Unit shared by the data, for example visitors or degrees Celsius.
-DonutChart(title: string, items: {label: string, value: number}[]) — Part-to-whole breakdown of a metric
-title — Short heading that identifies what is measured.
-items — Named parts measured in the same unit.
-Treemap(title: string, items: {label: string, value: number}[]) — Relative sizes of named totals as interactive tiles
-title — Short heading that identifies what is measured.
-items — Named parts measured in the same unit.
 SankeyChart(title: string, links: {source: string, target: string, value: number}[]) — Weighted flows between named nodes
 title — Short heading that identifies what is measured.
 links — Weighted directed links. Use consistent source and target names for the same node.
-DataTable(title: string, columns: string[], rows: (string | number)[][]) — Sortable read-only detail rows; supply cells in column order.
-title — Short heading that identifies what is measured.
-columns — Column headings in reading order.
-rows — One array per observation, with exactly one cell per column.
-Sparkline(title: string, values: number[], labels?: string[]) — Inspect a compact numeric trend across ordered samples.
-title — Heading that identifies the measure or dataset.
-values — Samples in observation order. A null leaves a gap.
-labels — One inspection label per sample, if supplied.
-BumpChart(title: string, periods: string[], series: {name: string, ranks: number[]}[]) — Track rank changes across periods.
-title — Heading that identifies the measure or dataset.
-periods — Period labels in chronological order.
-series — One rank per period for each named competitor. First place is 1, missing is null.
+Show shares of a whole, movement between categories or drop-off through ordered stages.
+
+### Market data
 CandlestickChart(title: string, candles: {label: string, open: number, high: number, low: number, close: number, volume: number}[]) — Inspect OHLC observations and executed volume over time.
 title — Heading that identifies the measure or dataset.
 candles — Chronological observations with supplied opening, highest, lowest, closing prices and traded volume.
-HeatCalendar(title: string, unit: string, days: {date: string, count: number}[]) — Explore daily event counts by date and select a date range.
+VolumeProfile(title: string, unit: string, bins: {priceLow: number, priceHigh: number, volume: number}[]) — Compare executed volume across price intervals.
 title — Heading that identifies the measure or dataset.
-unit — Counted events, for example check-ins.
-days — UTC dates and event counts. Use for event logs where omitted days mean zero events.
-days[].date — UTC calendar day, YYYY-MM-DD.
-days[].count — Events observed on this day.
-LiquidityHeatmap(title: string, unit: string, snapshots: {label: string, levels: {price: number, size: number}[], price?: number}[]) — Compare resting order sizes across time and price levels.
-title — Heading that identifies the measure or dataset.
-unit — Unit of resting size.
-snapshots — Chronological snapshots of resting order sizes by price. The optional price is the observed market price.
-snapshots[].levels[].price — Quoted price of this level.
-snapshots[].levels[].size — Quantity resting at this price.
+unit — Unit of executed volume.
+bins — Non-overlapping price intervals with the executed volume in each interval.
 OrderBook(title: string, bids: {price: number, size: number}[], asks: {price: number, size: number}[], baseSymbol: string, quoteSymbol: string) — Inspect a supplied market snapshot of bids, asks and spread.
 title — Heading that identifies the measure or dataset.
 bids — Buy orders with price and size.
@@ -106,6 +117,12 @@ asks[].price — Quoted price of this level.
 asks[].size — Quantity resting at this price.
 baseSymbol — Asset being traded.
 quoteSymbol — Unit in which its price is quoted.
+LiquidityHeatmap(title: string, unit: string, snapshots: {label: string, levels: {price: number, size: number}[], price?: number}[]) — Compare resting order sizes across time and price levels.
+title — Heading that identifies the measure or dataset.
+unit — Unit of resting size.
+snapshots — Chronological snapshots of resting order sizes by price. The optional price is the observed market price.
+snapshots[].levels[].price — Quoted price of this level.
+snapshots[].levels[].size — Quantity resting at this price.
 PriceTargetFan(title: string, current: number, targets: {key: string, price: number, analysts: number}[], history: {date: string, price: number}[], horizon?: string) — Compare observed prices against three sourced analyst targets.
 title — Heading that identifies the measure or dataset.
 current — Observed current price.
@@ -116,24 +133,27 @@ horizon — Supplied forecast horizon label.
 ReturnsCalendar(title: string, years: {year: number, months: number[]}[]) — Inspect and compound monthly percentage returns for complete calendar years.
 title — Heading that identifies the measure or dataset.
 years — A complete January to December row per year in percentage points. Use 2 for +2%. Ask for missing months.
-StatusBar(title: string, periods: {label: string, status: "operational" | "degraded" | "outage" | "maintenance" | "unknown", description?: string}[]) — Inspect service health over a sequence of periods.
-title — Heading that identifies the measure or dataset.
-periods — Status observations in time order with optional incident details.
-VolumeProfile(title: string, unit: string, bins: {priceLow: number, priceHigh: number, volume: number}[]) — Compare executed volume across price intervals.
-title — Heading that identifies the measure or dataset.
-unit — Unit of executed volume.
-bins — Non-overlapping price intervals with the executed volume in each interval.
-DetailList(title: string, items: {title: string, detail: string}[]) — Let the reader open individual explanations or incident notes.
-title — Heading that identifies the measure or dataset.
-items — Expandable headings and their full explanations, for example incident notes, FAQs or travel details.
-TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[]) — Track concrete tasks, tick off completed work, and use the current selection in a follow-up.
-title — Heading that identifies the measure or dataset.
-items — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.
+Use prices, volumes, bids, asks or returns when the source supplies those measurements.
+
+### Choices and filters
 FilterBar() — Host-owned date range and category controls.
 SegmentFilter(label: string, value: $binding<string>, options: string[]) — A single-choice filter backed by OpenUI state. Pass its $variable to the relevant queries so changing the selection updates all related panels.
 label — Visible name of the dimension, such as Channel.
 value — The $variable holding the selected option. Initialize it to an exact value from options.
 options — Allowed data-tool argument values in display order, including the initial selection.
+Offer choices from the available data and preserve the selected value for the next step.
+
+### Reading and documents
+DetailList(title: string, items: {title: string, detail: string}[]) — Let the reader open individual explanations or incident notes.
+title — Heading that identifies the measure or dataset.
+items — Expandable headings and their full explanations, for example incident notes, FAQs or travel details.
+Present supporting material in reading order. Use labeled details when the reader may want to inspect individual items.
+
+### Tasks and feedback
+TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[]) — Track concrete tasks, tick off completed work, and use the current selection in a follow-up.
+title — Heading that identifies the measure or dataset.
+items — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.
+Use a checklist when the reader can mark tasks complete. Preserve the supplied labels and completion state.
 
 ## Built-in Functions
 
