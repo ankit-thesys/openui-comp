@@ -2,6 +2,8 @@
 // `window.matchMedia` nor `ResizeObserver`, and the server has no `window`.
 // Components reach them through these helpers, so the check lives in one place
 // and a component mounts wherever the DOM does.
+//
+// @openuidev/react-ui keeps its own copy of this file: change both together.
 
 /**
  * `window.matchMedia(query)`, or `undefined` where it does not exist. Callers

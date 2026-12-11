@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { observeResize, safeMatchMedia } from "@openuidev/react-components/browser";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { observeResize, safeMatchMedia } from "../../../utils/browserApis";
 
 afterEach(() => {
   vi.unstubAllGlobals();

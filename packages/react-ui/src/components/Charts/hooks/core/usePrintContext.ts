@@ -1,5 +1,5 @@
-import { safeMatchMedia } from "@openuidev/react-components/browser";
 import { useEffect, useState } from "react";
+import { safeMatchMedia } from "../../../../utils/browserApis";
 
 /**
  * Detects when the browser is in print mode (Ctrl+P / Cmd+P).

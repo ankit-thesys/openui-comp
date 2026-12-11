@@ -1,5 +1,5 @@
-import { observeResize } from "@openuidev/react-components/browser";
 import React, { useEffect, useState } from "react";
+import { observeResize } from "../../../../utils/browserApis";
 
 /**
  * Observed height of a legend-like element below the chart.

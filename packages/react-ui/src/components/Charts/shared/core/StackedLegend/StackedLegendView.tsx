@@ -1,7 +1,7 @@
-import { observeResize } from "@openuidev/react-components/browser";
 import clsx from "clsx";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
+import { observeResize } from "../../../../../utils/browserApis";
 import { Button } from "../../../../Button";
 import { IconButton } from "../../../../IconButton";
 import { Separator } from "../../../../Separator";

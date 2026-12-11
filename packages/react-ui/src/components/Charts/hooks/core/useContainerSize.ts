@@ -1,5 +1,5 @@
-import { observeResize } from "@openuidev/react-components/browser";
 import { useEffect, useState } from "react";
+import { observeResize } from "../../../../utils/browserApis";
 
 export function useContainerSize(
   ref: React.RefObject<HTMLElement | null>,

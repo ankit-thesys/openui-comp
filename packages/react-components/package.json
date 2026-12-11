@@ -27,16 +27,6 @@
         "types": "./dist/theme.d.cts",
         "default": "./dist/theme.cjs"
       }
-    },
-    "./browser": {
-      "import": {
-        "types": "./dist/browser.d.mts",
-        "default": "./dist/browser.mjs"
-      },
-      "require": {
-        "types": "./dist/browser.d.cts",
-        "default": "./dist/browser.cjs"
-      }
     }
   },
   "sideEffects": [
