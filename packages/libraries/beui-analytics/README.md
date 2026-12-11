@@ -2,6 +2,12 @@
 
 A React component library for OpenUI and a working demo with an analytics dashboard, Claude chat, and 206 interactive previews from the 205-entry beUI registry. The demo uses beUI Current in light and dark mode, with the upstream fonts, tokens, motion, and components.
 
+## Shared charts and interactive blocks
+
+Chat and dashboard artifacts accept all 17 beUI charts, plus Metric, DataTable, DetailList and TaskChecklist. For example, paste a service status log in Chat, ask for a status bar and expandable incident notes, then tick an item in the follow-up checklist. Ask Chat to save the result as a dashboard to open it in the artifact workspace. The market charts take supplied observations. The demo signup tool serves the sample acquisition dataset.
+
+Each shared component lives under `src/lib/<Component>/`. Its `schema.ts` exports a described Zod schema and inferred props type. Its `index.tsx` binds that schema to the beUI renderer. `src/lib/defineComponents.ts` registers the same blocks in both roots. The chat and dashboard folders each own their library and prompt options. Run `pnpm generate` after changing the model-facing contract.
+
 ## Run
 
 Use Node 24 and pnpm at the fork root.

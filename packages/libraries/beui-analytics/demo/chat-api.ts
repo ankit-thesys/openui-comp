@@ -19,6 +19,7 @@ import { channels, program, views } from "./data";
 import { createParser } from "@openuidev/react-lang";
 import { readFileSync } from "node:fs";
 import chatSpec from "../src/generated/chat.spec.json";
+import { dataSchemas } from "../src/lib/schemas";
 import type { AgentEvent, ToolName } from "./agent-events";
 import { category, dashboards, owner, range, runSignupQuery, scope } from "./dashboard";
 import { bookSearch, readingProblems, searchBooks } from "./reading-api";
@@ -94,7 +95,7 @@ const availableTools: Anthropic.Tool[] = [
   {
     name: "compose_reply",
     description:
-      "Compose a visual response, a comparison of places to stay, an itinerary or practical checklist with the conversation library. The program field follows this generated library prompt.\n" +
+      "Render charts, metrics, tables, expandable notes and checklists with the person’s supplied data. Also compose travel and reading blocks. Use this for a chart in chat. The program field follows this generated library prompt.\n" +
       chatPrompt,
     input_schema: {
       type: "object",
@@ -145,6 +146,17 @@ const availableTools: Anthropic.Tool[] = [
     name: "query_signups",
     description: "Query the synthetic event dataset for an answer and optional inline views.",
     input_schema: { type: "object", properties, required: ["views"], additionalProperties: false },
+  },
+  {
+    name: "save_data_dashboard",
+    description:
+      "Create or edit a saved dashboard from measurements, charts or tasks supplied in the conversation. Use when asked to save or build a dashboard with this data.",
+    input_schema: {
+      type: "object",
+      properties: { title: { type: "string" } },
+      required: ["title"],
+      additionalProperties: false,
+    },
   },
   {
     name: "update_dashboard",
@@ -405,12 +417,48 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           summary: timeline.events.length + " milestones · " + timeline.title,
         });
         evidenceForReply = timeline;
+      } else if (name === "save_data_dashboard") {
+        const { title } = z.object({ title: z.string().min(1).max(120) }).parse(argsInput);
+        const prompt = [
+          "Use the supplied data for this dashboard. Preserve the values, labels, and units from the conversation.",
+          ...history.map((t) => t.question + "\n" + t.answer),
+          question,
+        ].join("\n\n");
+        const artifactResponse = parsed.data.artifactId
+          ? await dashboards.edit({ id: parsed.data.artifactId, prompt }, owner, {
+              signal: abort.signal,
+            })
+          : await dashboards.create({ title, prompt }, owner, { signal: abort.signal });
+        send({
+          type: "tool.result",
+          id,
+          name,
+          filters,
+          views: [],
+          program: "",
+          artifactResponse,
+          summary: "Prepared " + title,
+        });
+        evidenceForReply = { title, preparedDashboard: true };
       } else if (name === "compose_reply") {
         const { program: chatProgram } = z
           .object({ program: z.string().max(12000) })
           .parse(argsInput);
         const parsedReply = replyParser.parse(chatProgram);
         const problems = parsedReply.meta.errors.map((e) => e.message);
+        const blocks = parsedReply.root?.props.blocks;
+        if (Array.isArray(blocks))
+          for (const block of blocks) {
+            if (!block || !Object.hasOwn(dataSchemas, block.typeName)) continue;
+            const schema = dataSchemas[block.typeName as keyof typeof dataSchemas];
+            const result = schema.safeParse(block.props);
+            if (!result.success)
+              problems.push(
+                block.typeName +
+                  ": " +
+                  result.error.issues.map((i) => i.path.join(".") + " " + i.message).join(", "),
+              );
+          }
         problems.push(
           ...(await readingProblems(parsedReply.root?.props.blocks, [
             ...history.map((t) => t.question),

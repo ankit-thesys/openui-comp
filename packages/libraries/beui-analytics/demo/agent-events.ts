@@ -9,6 +9,7 @@ export type ToolName =
   | "render_timeline"
   | "compose_reply"
   | "query_signups"
+  | "save_data_dashboard"
   | "update_dashboard"
   | "find_components"
   | "open_experience"

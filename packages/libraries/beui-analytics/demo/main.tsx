@@ -35,6 +35,7 @@ import {
   TimelineSelectionProvider,
 } from "../src/conversation";
 import type { Choice, Experience } from "../src/experience-state";
+import { ChecklistHost, type ChecklistSelection } from "../src/lib/TaskChecklist";
 import { ReadingHost } from "../src/reading";
 import type { PageData, ReadingPosition } from "../src/reading-schema";
 import type { TimelineSelection } from "../src/timeline-schema";
@@ -61,6 +62,7 @@ type Turn = {
   program?: string;
   chatPrograms?: string[];
   readingPosition?: ReadingPosition;
+  checklists?: Record<string, ChecklistSelection>;
   selectedMilestone?: TimelineSelection;
   artifactResponse?: string;
   board?: Board;
@@ -114,6 +116,7 @@ function App() {
         question: t.question,
         answer:
           [
+            t.checklists && "Current checklists: " + JSON.stringify(t.checklists),
             t.readingPosition && "Currently reading: " + JSON.stringify(t.readingPosition),
             t.selectedMilestone &&
               "Selected timeline milestone: " + JSON.stringify(t.selectedMilestone),
@@ -198,7 +201,7 @@ function App() {
               update(id, {
                 activity: [...activity],
                 phase:
-                  packet.name === "update_dashboard"
+                  packet.name === "update_dashboard" || packet.name === "save_data_dashboard"
                     ? "Preparing dashboard"
                     : packet.name === "query_signups"
                       ? "Querying signup events"
@@ -215,7 +218,9 @@ function App() {
                 label:
                   packet.experience || packet.components || packet.references || packet.chatProgram
                     ? "Activity result"
-                    : "Signup query result",
+                    : packet.artifactResponse
+                      ? "Dashboard prepared"
+                      : "Signup query result",
                 detail: packet.summary,
               });
               if (pendingBoard)
@@ -422,34 +427,54 @@ function App() {
                             <TimelineSelectionProvider
                               value={(event) => update(t.id, { selectedMilestone: event })}
                             >
-                              <ConversationHost
-                                value={{
-                                  onChoice:
-                                    !busy && lastFlow?.id === t.id
-                                      ? (a, q) => ask(q, a)
-                                      : undefined,
-                                  renderExamples: (names) => <ComponentSamples slugs={names} />,
-                                }}
+                              <ChecklistHost.Provider
+                                value={(value) =>
+                                  setTurns((prev) =>
+                                    prev.map((turn) =>
+                                      turn.id === t.id
+                                        ? {
+                                            ...turn,
+                                            checklists: {
+                                              ...turn.checklists,
+                                              [value.title]: value,
+                                            },
+                                          }
+                                        : turn,
+                                    ),
+                                  )
+                                }
                               >
-                                {t.chatPrograms?.map((response, i) => (
-                                  <Renderer
-                                    key={i}
-                                    library={conversationLibrary}
-                                    response={response}
-                                  />
-                                ))}
-                                {(t.experience || t.components) && (
-                                  <Renderer
-                                    library={conversationLibrary}
-                                    response={
-                                      "root = Conversation([block])\nblock = " +
-                                      (t.experience
-                                        ? "Activity(" + JSON.stringify(t.experience) + ")"
-                                        : "ComponentExamples(" + JSON.stringify(t.components) + ")")
-                                    }
-                                  />
-                                )}
-                              </ConversationHost>
+                                <ConversationHost
+                                  value={{
+                                    onChoice:
+                                      !busy && lastFlow?.id === t.id
+                                        ? (a, q) => ask(q, a)
+                                        : undefined,
+                                    renderExamples: (names) => <ComponentSamples slugs={names} />,
+                                  }}
+                                >
+                                  {t.chatPrograms?.map((response, i) => (
+                                    <Renderer
+                                      key={i}
+                                      library={conversationLibrary}
+                                      response={response}
+                                    />
+                                  ))}
+                                  {(t.experience || t.components) && (
+                                    <Renderer
+                                      library={conversationLibrary}
+                                      response={
+                                        "root = Conversation([block])\nblock = " +
+                                        (t.experience
+                                          ? "Activity(" + JSON.stringify(t.experience) + ")"
+                                          : "ComponentExamples(" +
+                                            JSON.stringify(t.components) +
+                                            ")")
+                                      }
+                                    />
+                                  )}
+                                </ConversationHost>
+                              </ChecklistHost.Provider>
                             </TimelineSelectionProvider>
                           </ReadingHost>
                         )}
@@ -471,14 +496,18 @@ function App() {
                         )}
 
                         {t.program && <Renderer library={library} response={t.program} />}
-                        {t.status === "complete" && t.views.length > 0 && (
+                        {t.status === "complete" && (t.views.length > 0 || t.artifactResponse) && (
                           <Button
                             className="self-start"
                             variant="outline"
                             size="sm"
                             onClick={() => openTurn(t)}
                           >
-                            {t.board ? "View updated dashboard" : "Open as dashboard"}
+                            {t.artifactResponse
+                              ? "View saved dashboard"
+                              : t.board
+                                ? "View updated dashboard"
+                                : "Open as dashboard"}
                             <ArrowUpRight size={14} />
                           </Button>
                         )}

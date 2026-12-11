@@ -25,10 +25,10 @@ Answer the question with a dashboard people can explore. Let the available data 
 Arguments marked with ? are optional. Sub-components can be inline or referenced; prefer references for better streaming.
 Props marked `$binding<type>` accept a `$variable` reference for two-way binding.
 
-Dashboard(title: string, children: (Section | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar | SegmentFilter)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
+Dashboard(title: string, children: (Section | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
 title — Name of the dashboard.
 children — Lead with the answer, then supporting panels or labeled sections.
-Section(heading: string, panels: (Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar | SegmentFilter)[]) — Group related dashboard panels under a question or topic.
+Section(heading: string, panels: (Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Group related dashboard panels under a question or topic.
 heading — Short heading that relates these panels.
 panels — Related cards in reading order.
 Metric(title: string, value?: number, format: "number" | "percent", comparison?: string, trend?: number[]) — A headline value; percent values are fractions. Supply a comparison label and optional trend samples.
@@ -52,6 +52,7 @@ unit — Unit shared by the data, for example visitors or degrees Celsius.
 CompositionChart(title: string, periods: string[], series: {name: string, values: number[]}[], unit: string) — Compare the share of each series across ordered periods. Supply counts; the chart computes percentages within each period.
 title — Short heading that identifies what is measured.
 periods — Time labels, oldest to newest.
+series — Named groups with one measured count per period. Null marks a missing observation.
 unit — Unit shared by the data, for example visitors or degrees Celsius.
 FunnelChart(title: string, stages: {label: string, value: number}[], unit: string) — An ordered sequence of nonnegative stage counts.
 title — Short heading that identifies what is measured.
@@ -65,10 +66,67 @@ title — Short heading that identifies what is measured.
 items — Named parts measured in the same unit.
 SankeyChart(title: string, links: {source: string, target: string, value: number}[]) — Weighted flows between named nodes
 title — Short heading that identifies what is measured.
+links — Weighted directed links. Use consistent source and target names for the same node.
 DataTable(title: string, columns: string[], rows: (string | number)[][]) — Sortable read-only detail rows; supply cells in column order.
 title — Short heading that identifies what is measured.
 columns — Column headings in reading order.
 rows — One array per observation, with exactly one cell per column.
+Sparkline(title: string, values: number[], labels?: string[]) — Inspect a compact numeric trend across ordered samples.
+title — Heading that identifies the measure or dataset.
+values — Samples in observation order. A null leaves a gap.
+labels — One inspection label per sample, if supplied.
+BumpChart(title: string, periods: string[], series: {name: string, ranks: number[]}[]) — Track rank changes across periods.
+title — Heading that identifies the measure or dataset.
+periods — Period labels in chronological order.
+series — One rank per period for each named competitor. First place is 1, missing is null.
+CandlestickChart(title: string, candles: {label: string, open: number, high: number, low: number, close: number, volume: number}[]) — Inspect OHLC observations and executed volume over time.
+title — Heading that identifies the measure or dataset.
+candles — Chronological observations with supplied opening, highest, lowest, closing prices and traded volume.
+HeatCalendar(title: string, unit: string, days: {date: string, count: number}[]) — Explore daily event counts by date and select a date range.
+title — Heading that identifies the measure or dataset.
+unit — Counted events, for example check-ins.
+days — UTC dates and event counts. Use for event logs where omitted days mean zero events.
+days[].date — UTC calendar day, YYYY-MM-DD.
+days[].count — Events observed on this day.
+LiquidityHeatmap(title: string, unit: string, snapshots: {label: string, levels: {price: number, size: number}[], price?: number}[]) — Compare resting order sizes across time and price levels.
+title — Heading that identifies the measure or dataset.
+unit — Unit of resting size.
+snapshots — Chronological snapshots of resting order sizes by price. The optional price is the observed market price.
+snapshots[].levels[].price — Quoted price of this level.
+snapshots[].levels[].size — Quantity resting at this price.
+OrderBook(title: string, bids: {price: number, size: number}[], asks: {price: number, size: number}[], baseSymbol: string, quoteSymbol: string) — Inspect a supplied market snapshot of bids, asks and spread.
+title — Heading that identifies the measure or dataset.
+bids — Buy orders with price and size.
+bids[].price — Quoted price of this level.
+bids[].size — Quantity resting at this price.
+asks — Sell orders with price and size.
+asks[].price — Quoted price of this level.
+asks[].size — Quantity resting at this price.
+baseSymbol — Asset being traded.
+quoteSymbol — Unit in which its price is quoted.
+PriceTargetFan(title: string, current: number, targets: {key: string, price: number, analysts: number}[], history: {date: string, price: number}[], horizon?: string) — Compare observed prices against three sourced analyst targets.
+title — Heading that identifies the measure or dataset.
+current — Observed current price.
+targets — Exactly three sourced targets, high, mean and low, with unique names, prices and analyst counts.
+targets[].analysts — Number of analysts behind this target, from the source.
+history — Actual dated prices oldest first. Use an empty list when only targets were supplied.
+horizon — Supplied forecast horizon label.
+ReturnsCalendar(title: string, years: {year: number, months: number[]}[]) — Inspect and compound monthly percentage returns for complete calendar years.
+title — Heading that identifies the measure or dataset.
+years — A complete January to December row per year in percentage points. Use 2 for +2%. Ask for missing months.
+StatusBar(title: string, periods: {label: string, status: "operational" | "degraded" | "outage" | "maintenance" | "unknown", description?: string}[]) — Inspect service health over a sequence of periods.
+title — Heading that identifies the measure or dataset.
+periods — Status observations in time order with optional incident details.
+VolumeProfile(title: string, unit: string, bins: {priceLow: number, priceHigh: number, volume: number}[]) — Compare executed volume across price intervals.
+title — Heading that identifies the measure or dataset.
+unit — Unit of executed volume.
+bins — Non-overlapping price intervals with the executed volume in each interval.
+DetailList(title: string, items: {title: string, detail: string}[]) — Let the reader open individual explanations or incident notes.
+title — Heading that identifies the measure or dataset.
+items — Expandable headings and their full explanations, for example incident notes, FAQs or travel details.
+TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[]) — Track concrete tasks, tick off completed work, and use the current selection in a follow-up.
+title — Heading that identifies the measure or dataset.
+items — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.
 FilterBar() — Host-owned date range and category controls.
 SegmentFilter(label: string, value: $binding<string>, options: string[]) — A single-choice filter backed by OpenUI state. Pass its $variable to the relevant queries so changing the selection updates all related panels.
 label — Visible name of the dimension, such as Channel.
@@ -119,6 +177,17 @@ Always write the root = Dashboard(...) statement first so the UI shell appears i
 
 ## Examples
 
+root = Dashboard("Operations review", [rank])
+rank = BumpChart("Route rankings", ["May","June"], [{name:"North",ranks:[1,2]},{name:"South",ranks:[2,1]}])
+
+root = Dashboard("Operations review", [volume, notes, tasks])
+volume = HeatCalendar("Daily check-ins", "check-ins", [{date:"2026-12-01",count:4},{date:"2026-12-02",count:7}])
+notes = DetailList("Shift notes", [{title:"December 2",detail:"The late shift opened a second desk."}])
+tasks = TaskChecklist("Handoff", [{id:"roster",label:"Confirm the next shift roster",done:false}])
+
+root = Dashboard("Operations review", [depth])
+depth = OrderBook("Supplied market snapshot", [{price:98,size:4}], [{price:101,size:6}], "ABC", "USD")
+
 root = Dashboard("Support queues", [queue, tickets])
 $queue = "Billing"
 queue = SegmentFilter("Queue", $queue, ["Billing", "Support"])
@@ -145,10 +214,13 @@ Before finishing, walk your output and verify:
 2. Every referenced name is defined. Every defined name (other than root) is reachable from root.
 3. Every $binding appears in at least one component or expression.
 
-- Start a live dashboard with one Query per distinct data scope. Bind cards, axes and table rows to the returned fields. Supply shape-correct loading values, such as null for a measurement or [] for rows. Preserve measured zeroes.
+- Plot the observations the person supplied or a tool returned. Keep units, dates, gaps and order. Ask for missing inputs when a chart requires them. Label example datasets when the person asks for an illustration.
+- Use BumpChart for ranks, HeatCalendar for daily event counts, StatusBar for service health and Sparkline for a compact trend. Choose TaskChecklist for actions someone can complete and DetailList for explanations they can open.
+- For market data, use CandlestickChart for OHLC and volume, OrderBook for a snapshot, LiquidityHeatmap for resting size over time and VolumeProfile for executed volume by price. PriceTargetFan requires three sourced targets and analyst counts. ReturnsCalendar takes twelve monthly percentage points per year.
+- For supplied observations, put the given data directly in the dashboard. For live tool-backed data, start with one Query per distinct data scope. Bind cards, axes and table rows to the returned fields. Supply shape-correct loading values, such as null for a measurement or [] for rows. Preserve measured zeroes.
 - For a user-selectable segment, put SegmentFilter first. Initialize its $variable to a supported option and use that same variable in the query arguments. Give category filters the domain of the data tool. On an edit, reuse existing state and queries.
 - Use Section when a reader needs to distinguish two questions, such as conversion and acquisition mix. Keep a single finding with its evidence. Include comparisons only when a matching baseline is available.
 - Dashboard takes a title and an ordered list of children. Put the primary finding first. Use FilterBar() only when the host explicitly advertises interactive filter controls.
 - Use FunnelChart for ordered stage counts, BarChart for category comparisons, LineChart for a rate over time, CompositionChart for changes in share, and SankeyChart for flows between groups. A simple count needs only a Metric.
 - Metric percent values are fractions. CompositionChart takes counts and computes each period’s shares. Align series values with the periods and preserve missing measurements as null.
-- Preserve existing chart selections and filters when the user asks to add a view. Use only the supplied tool results for numbers and comparisons.
+- Preserve existing chart selections and filters when the user asks to add a view. Preserve the source measurements on edit.

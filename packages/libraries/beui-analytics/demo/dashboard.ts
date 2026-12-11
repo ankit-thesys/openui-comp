@@ -24,7 +24,7 @@ export const dashboards = cloud.defineDashboard({
     ...dashboardConfig.promptOptions,
     preamble:
       dashboardConfig.promptOptions.preamble +
-      " This workspace measures synthetic signup activity through December 8, 2026. Use the requested dates. For the sample week, use December 1–8, 2026.",
+      " When the request is about demo signups, this workspace has synthetic signup activity through December 8, 2026. Use the requested dates. For the sample week, use December 1–8, 2026.",
     examples: [
       `root = Dashboard("Signup conversion", [channel, conversion, funnel])
 $channel = "All channels"

@@ -3,6 +3,10 @@ import type { View } from "./data";
 
 const starters = [
   [
+    "Review service health",
+    "Plot our service status on a status bar: Monday operational, Tuesday degraded during the deploy, Wednesday operational. Add expandable incident notes and a checklist to review the deploy and verify recovery.",
+  ],
+  [
     "Plan a launch timeline",
     "Turn our launch dates into a timeline: design review on January 11, 2027, pilot on January 18, and public launch on February 1.",
   ],

@@ -11,6 +11,12 @@ import { Card, CardContent } from "../src/vendor/components/motion/card";
 import { Input } from "../src/vendor/components/motion/input";
 const starters = [
   {
+    label: "Compare route rankings",
+    title: "Route rankings",
+    prompt:
+      "Track North and South with a bump chart. In May North ranked first and South second. In June South ranked first and North second. Add a checklist to review the route change.",
+  },
+  {
     label: "Explore signup conversion",
     title: "Signup conversion",
     prompt:

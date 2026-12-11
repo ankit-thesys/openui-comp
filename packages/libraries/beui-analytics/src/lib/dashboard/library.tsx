@@ -1,0 +1,125 @@
+"use client";
+
+import { createLibrary, defineComponent } from "@openuidev/react-lang";
+import { createContext, useContext, useEffect, useState } from "react";
+import { z } from "zod/v4";
+import { withFieldDescriptions } from "../../field-descriptions";
+import { SegmentFilter } from "../../segment-filter";
+import {
+  DateRangePickerDropdown,
+  type DateRange,
+  type DateRangePreset,
+} from "../../vendor/components/motion/date-range-picker";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../vendor/components/motion/select";
+import { dataBlockRefs, dataBlocks } from "../defineComponents";
+
+export interface AnalyticsFilters {
+  range: Required<DateRange>;
+  category: string;
+}
+export interface FilterControls {
+  value: AnalyticsFilters;
+  categories: string[];
+  categoryLabel: string;
+  presets?: DateRangePreset[];
+  onChange: (filters: AnalyticsFilters) => void;
+}
+const FilterContext = createContext<FilterControls | null>(null);
+export const AnalyticsFilterProvider = FilterContext.Provider;
+
+function Filters() {
+  const host = useContext(FilterContext);
+  const [draft, setDraft] = useState<DateRange | null>(null);
+  useEffect(() => setDraft(null), [host?.value.range.from, host?.value.range.to]);
+  if (!host) return null;
+  return (
+    <div className="ba-filters">
+      <DateRangePickerDropdown
+        value={draft ?? host.value.range}
+        presets={host.presets}
+        closeOnSelect
+        onOpenChange={(open) => {
+          if (!open) setDraft(null);
+        }}
+        onValueChange={(range) => {
+          setDraft(range);
+          if (range?.to) {
+            host.onChange({
+              ...host.value,
+              range: { from: range.from, to: range.to },
+            });
+            setDraft(null);
+          }
+        }}
+      />
+      <Select
+        value={host.value.category}
+        onValueChange={(category) => host.onChange({ ...host.value, category })}
+      >
+        <SelectTrigger>
+          <span className="sr-only">{host.categoryLabel}: </span>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {host.categories.map((item) => (
+            <SelectItem key={item} value={item}>
+              {item}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+const FilterBar = defineComponent({
+  name: "FilterBar",
+  description: "Host-owned date range and category controls.",
+  props: z.object({}),
+  component: Filters,
+});
+const panel = z.union([...dataBlockRefs, FilterBar.ref, SegmentFilter.ref]);
+const Section = defineComponent({
+  name: "Section",
+  description: "Group related dashboard panels under a question or topic.",
+  props: z.object({
+    heading: z.string().describe("Short heading that relates these panels."),
+    panels: z.array(panel).describe("Related cards in reading order."),
+  }),
+  component: ({ props, renderNode }) => (
+    <section className="col-span-full">
+      <h3 className="mb-3 font-semibold">{props.heading}</h3>
+      <div className="ba-grid">{renderNode(props.panels)}</div>
+    </section>
+  ),
+});
+const Dashboard = defineComponent({
+  name: "Dashboard",
+  description:
+    "Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.",
+  props: z.object({
+    title: z.string().describe("Name of the dashboard."),
+    children: z
+      .array(z.union([Section.ref, panel]))
+      .describe("Lead with the answer, then supporting panels or labeled sections."),
+  }),
+  component: ({ props, renderNode }) => (
+    <section className="ba-board" aria-label={props.title}>
+      <h2>{props.title}</h2>
+      <div className="ba-grid">{renderNode(props.children)}</div>
+    </section>
+  ),
+});
+export const library = createLibrary({
+  root: "Dashboard",
+  components: [Dashboard, Section, ...dataBlocks, FilterBar, SegmentFilter].map(
+    withFieldDescriptions,
+  ),
+});
+export { promptOptions } from "./prompt-options";
