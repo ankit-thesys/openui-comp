@@ -25,6 +25,7 @@ import type { AgentEvent, Board } from "./agent-events";
 import {
   artifactIdSchema,
   rememberChoice,
+  selectedValue,
   type DashboardReference,
   type SelectedValue,
 } from "./artifact-turn";
@@ -568,7 +569,13 @@ function App() {
                         )}
                         {(t.experience || t.components || Boolean(t.chatPrograms?.length)) && (
                           <SelectionContext.Provider
-                            value={(title, value) => {
+                            value={(title, value, intent) => {
+                              if (intent === "submit") {
+                                if (active.current)
+                                  return "The agent is finishing a reply. Submit again when it finishes.";
+                                if (!selectedValue.safeParse({ field: title, value }).success)
+                                  return "These answers are too long to send together. Shorten the written responses and submit again.";
+                              }
                               selections.current[workspace] = rememberChoice(
                                 selections.current[workspace],
                                 { field: title, value },
@@ -583,6 +590,8 @@ function App() {
                                     : turn,
                                 ),
                               );
+                              if (intent === "submit")
+                                void ask("Continue with my submitted answers to “" + title + "”.");
                             }}
                           >
                             <ReadingHost

@@ -37,7 +37,9 @@ export const FeedbackActions = defineComponent({
                       labels={{
                         sentDescription: "Your comment is available in this conversation.",
                       }}
-                      onSubmit={({ message }) => emit?.(key, message)}
+                      onSubmit={({ message }) => {
+                        emit?.(key, message);
+                      }}
                     />
                   </div>
                 );

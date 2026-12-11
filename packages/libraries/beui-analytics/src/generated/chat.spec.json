@@ -163,7 +163,7 @@
     },
     "ReviewQuestions": {
       "signature": "ReviewQuestions(title: string, questions: {question: string, options: string[], multiple: boolean, allowCustom: boolean}[])",
-      "description": "Collect named answers to a multi-step decision. Submission records the answers in this conversation.\ntitle — Short visible heading for this block.\nquestions — Actual decision questions and options. Allow multiple selections or free text when useful."
+      "description": "Collect named answers to a multi-step decision. Submit the completed answers to continue the conversation with the agent.\ntitle — Short visible heading for this block.\nquestions — Actual decision questions and options. Allow multiple selections or free text when useful."
     },
     "Glossary": {
       "signature": "Glossary(title: string, terms: {term: string, definition: string, hint?: string}[])",
@@ -3233,7 +3233,7 @@
           "questions"
         ],
         "additionalProperties": false,
-        "description": "Collect named answers to a multi-step decision. Submission records the answers in this conversation.\ntitle — Short visible heading for this block.\nquestions — Actual decision questions and options. Allow multiple selections or free text when useful."
+        "description": "Collect named answers to a multi-step decision. Submit the completed answers to continue the conversation with the agent.\ntitle — Short visible heading for this block.\nquestions — Actual decision questions and options. Allow multiple selections or free text when useful."
       },
       "Glossary": {
         "type": "object",

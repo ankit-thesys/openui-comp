@@ -152,7 +152,7 @@ style — Use list for visible choices, menu for a small menu, search for many o
 QuickPoll(title: string, choices: {label: string, votes: number}[]) — Collect a vote on the given choices. Only include earlier vote totals supplied by the person.
 title — Short visible heading for this block.
 choices — Labels and existing counts. Start each at zero for a new poll.
-ReviewQuestions(title: string, questions: {question: string, options: string[], multiple: boolean, allowCustom: boolean}[]) — Collect named answers to a multi-step decision. Submission records the answers in this conversation.
+ReviewQuestions(title: string, questions: {question: string, options: string[], multiple: boolean, allowCustom: boolean}[]) — Collect named answers to a multi-step decision. Submit the completed answers to continue the conversation with the agent.
 title — Short visible heading for this block.
 questions — Actual decision questions and options. Allow multiple selections or free text when useful.
 ShortlistDeck(title: string, cards: {id: string, label: string, detail: string}[]) — Review supplied options one card at a time, accept or pass, and undo the last choice.

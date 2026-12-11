@@ -44,7 +44,7 @@ pnpm --filter @openuidev/beui-analytics dev
 The local demo uses `ANTHROPIC_API_KEY` for chat and `THESYS_API_KEY_DEV` for cloud dashboards. The workspace key helper supplies both to the Vite process. From the Thesys workspace root, set `BEUI_WORKTREE` to the fork checkout and run:
 
 ```sh
-scripts/keys.sh run QA -- "$PWD/scripts/keys.sh" run openui-comp -- pnpm --dir "$BEUI_WORKTREE" --filter @openuidev/beui-analytics dev --port 4389
+scripts/keys.sh run openui-comp -- pnpm --dir "$BEUI_WORKTREE" --filter @openuidev/beui-analytics dev --port 4389
 ```
 
 **Dashboard** creates a saved Thesys development artifact. Ask a follow-up in the left pane to edit the selected artifact. The right pane streams its OpenUI program and resolves its queries with the SDK interpreter. Reopen it from the saved list or its URL. Each browser in this local demo shares the user `beui-artifact-studio`.

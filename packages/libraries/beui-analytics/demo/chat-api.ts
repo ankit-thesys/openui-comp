@@ -349,7 +349,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
             tool_choice: nextTools.length
               ? { type: "auto", disable_parallel_tool_use: true }
               : { type: "none" },
-            max_tokens: 2100,
+            max_tokens: 8192,
           },
           { signal: abort.signal },
         );
@@ -366,13 +366,21 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           send({ type: "run.completed" });
           return;
         }
+        if (action.stop_reason === "max_tokens") {
+          send({
+            type: "run.error",
+            error:
+              "The reply reached its length limit. Ask for a shorter itinerary or one part at a time.",
+          });
+          return;
+        }
         const call = action.content.find((b) => b.type === "tool_use");
         if (
           action.stop_reason !== "tool_use" ||
           !call ||
           !nextTools.some((t) => t.name === call.name)
         )
-          throw Error("Incomplete tool call");
+          throw Error("Incomplete tool call (stop reason: " + action.stop_reason + ")");
         id = call.id;
         name = call.name as ToolName;
         argsInput = call.input;

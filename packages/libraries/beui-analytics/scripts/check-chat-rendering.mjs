@@ -34,9 +34,9 @@ try {
           .join("\n") + "\n",
     }),
   );
-  async function show(name, fixture) {
+  async function show(name, fixture, target = url) {
     output = fixture;
-    await page.goto(url.toString(), { waitUntil: "domcontentloaded" });
+    await page.goto(target.toString(), { waitUntil: "domcontentloaded" });
     const input = page.getByPlaceholder("Message Claude…");
     await input.fill(name);
     await input.press("Enter");
@@ -121,6 +121,28 @@ try {
   await next.getByText("16", { exact: true }).waitFor();
   await next.getByRole("button", { name: "Inspect" }).click();
   assert.equal(await page.getByPlaceholder("Message Claude…").inputValue(), "Which pier?");
+  for (const workspace of ["Travel", "Chat"]) {
+    const questions = await show(
+      "Plan my trip",
+      {
+        chatProgram:
+          'root = Conversation([q])\nq = ReviewQuestions("Trip preferences", [{question:"Which city?",options:["Kyoto","Sendai"],multiple:false,allowCustom:false}])',
+      },
+      new URL("?page=" + workspace, url),
+    );
+    await questions.getByRole("radio", { name: "Sendai" }).click();
+    output = {
+      chatProgram:
+        'root = Conversation([item])\nitem = Brief("Sendai itinerary",["Visit the city museum"])',
+    };
+    const submitted = page.waitForRequest((r) => r.url().endsWith("/api/chat"));
+    await questions.getByRole("button", { name: "Submit response" }).click();
+    const payload = (await submitted).postDataJSON();
+    assert.equal(payload.workspace, workspace);
+    assert.equal(payload.applySelection, false);
+    assert.deepEqual(JSON.parse(payload.selections[0].value)[0].selected, ["Sendai"]);
+    await page.getByText("Sendai itinerary", { exact: true }).waitFor();
+  }
   const feedback = await show("Comment", {
     chatProgram: 'root = Conversation([b])\nb = FeedbackActions("Iris route", ["comment"])',
   });
