@@ -6,9 +6,11 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { library } from "../src";
 import { MessageScroller, PromptInput } from "../src/chat";
+import type { SubmittedForm } from "../src/lib/Form/schema";
 import { Button } from "../src/vendor/components/motion/button";
 import { Card, CardContent } from "../src/vendor/components/motion/card";
 import { Input } from "../src/vendor/components/motion/input";
+import { readForm } from "./form-submission";
 const starters = [
   {
     label: "Compare route rankings",
@@ -85,7 +87,11 @@ export function ArtifactWorkspace({
 }: {
   seed?: string;
   response?: string;
-  onContinue: (id: string, choice?: import("./artifact-turn").SelectedValue) => void;
+  onContinue: (
+    id: string,
+    choice?: import("./artifact-turn").SelectedValue,
+    form?: SubmittedForm,
+  ) => void;
 }) {
   const initial = new URLSearchParams(location.search).get("artifact");
   const [source, setSource] = useState<Source | undefined>(
@@ -300,7 +306,9 @@ export function ArtifactWorkspace({
               {...source}
               library={library}
               onAction={(event) => {
-                if (event.type === "ApplyChoice" && id && !generating && !sending)
+                const form = readForm(event);
+                if (form && id && !generating && !sending) onContinue(id, undefined, form);
+                else if (event.type === "ApplyChoice" && id && !generating && !sending)
                   onContinue(id, event.params);
                 else if (event.type === "DraftQuestion") setDraft(event.params.text);
                 else if (event.humanFriendlyMessage) setDraft(event.humanFriendlyMessage);

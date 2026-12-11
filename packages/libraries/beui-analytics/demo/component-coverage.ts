@@ -77,11 +77,12 @@ const bindings: Record<string, string[]> = {
   "arc-picker": ["ChoicePicker"],
   "wheel-picker": ["ChoicePicker"],
   radio: ["ChoicePicker"],
-  select: ["ChoicePicker", "SegmentFilter", "FilterBar"],
+  input: ["Form"],
+  select: ["Form", "ChoicePicker", "SegmentFilter", "FilterBar"],
   tabs: ["TabbedNotes"],
   card: ["Brief", "Metric"],
   button: ["BookReader"],
-  checkbox: ["TaskChecklist"],
+  checkbox: ["Form", "TaskChecklist"],
   "date-range-picker": ["Activity", "DateWindow", "FilterBar"],
   number: ["Metric"],
   table: ["DataTable"],
@@ -111,7 +112,6 @@ const host: Record<string, string> = {
   "streaming-response": "Streaming answer",
   "theme-toggle": "Workspace theme",
   "animated-sidebar": "Workspace navigation",
-  input: "Dashboard studio title field",
 };
 const chatSpec: Record<string, { signature: string; description: string }> = chat.components;
 const dashSpec: Record<string, { signature: string; description: string }> = dashboard.components;

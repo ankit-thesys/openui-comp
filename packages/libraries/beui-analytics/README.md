@@ -16,6 +16,12 @@ Use `@ShareOf(part, total)` for percent metrics and `@RemainingCount(total, comp
 
 With the local backend running, `pnpm test:live-promotions` checks model selection and rendered data through Chrome using real Anthropic requests. Pass a block name to run one case. `pnpm test:chat-browser` runs the offline model-output fixtures.
 
+## Grouped forms
+
+Both kits expose `Form(title, fields, submitLabel, intent)`. Give each text, number, select or checkbox field its own stable name and visible label. Selects take an options list. Fields can be required and can have an initial value. Submitting dispatches the OpenUI continue-conversation action with the named form’s state. Text stays text, numbers stay numeric and checkboxes stay boolean. An empty optional number is null.
+
+Use `reply` to continue in chat and `updateDashboard` to apply all values in one edit to the attached dashboard. Run `pnpm test:live-form` with the local server running to exercise both submissions and read back the saved revisions from Thesys development.
+
 ## Choices and saved dashboards
 
 A radio selection in Chat supplies its field and value on the next turn. Ask “Use the site I just selected” to refer to it. Once a save succeeds, the conversation keeps the artifact ID returned by Thesys. The agent can edit that dashboard before you open it. **Continue in chat** attaches a dashboard opened from the saved list.

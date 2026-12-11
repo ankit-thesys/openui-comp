@@ -8,6 +8,7 @@ import { DetailList } from "./DetailList";
 import { DonutChart } from "./DonutChart";
 import { FileBrowser } from "./FileBrowser";
 import { FollowUp } from "./FollowUp";
+import { Form } from "./Form";
 import { FunnelChart } from "./FunnelChart";
 import { HeatCalendar } from "./HeatCalendar";
 import { LineChart } from "./LineChart";
@@ -30,6 +31,7 @@ import { Treemap } from "./Treemap";
 import { VolumeProfile } from "./VolumeProfile";
 
 export const dataBlocks = [
+  Form,
   FollowUp,
   PathLinks,
   ContextUsage,

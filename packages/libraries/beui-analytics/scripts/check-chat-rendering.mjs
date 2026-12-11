@@ -143,6 +143,33 @@ try {
     assert.deepEqual(JSON.parse(payload.selections[0].value)[0].selected, ["Sendai"]);
     await page.getByText("Sendai itinerary", { exact: true }).waitFor();
   }
+  const formRegion = await show("Collect independent trip and quote details", {
+    chatProgram:
+      'root = Conversation([trip,quote])\ntrip = Form("Trip details", [{name:"city",label:"City",type:"text",required:true},{name:"amount",label:"Extra nights",type:"number"},{name:"notify",label:"Notify me",type:"checkbox"}], "Send trip", "reply")\nquote = Form("Quote", [{name:"city",label:"City",type:"text",initial:"Other city"}], "Send quote", "reply")',
+  });
+  const trip = formRegion.getByRole("form", { name: "Trip details" });
+  const sentForms = [];
+  const collect = (r) => {
+    if (r.url().endsWith("/api/chat")) sentForms.push(r.postDataJSON());
+  };
+  page.on("request", collect);
+  await trip.getByRole("button", { name: "Send trip" }).click();
+  assert.equal(
+    await trip.getByLabel("City").evaluate((input) => input.validity.valueMissing),
+    true,
+  );
+  await trip.getByLabel("City").fill("Obihiro");
+  assert.equal(sentForms.length, 0);
+  output = { chatProgram: 'root = Conversation([b])\nb = Brief("Received trip",["Obihiro"])' };
+  await trip.getByRole("button", { name: "Send trip" }).click();
+  await page.getByText("Received trip", { exact: true }).waitFor();
+  assert.equal(sentForms.length, 1);
+  assert.deepEqual(sentForms[0].form, {
+    title: "Trip details",
+    intent: "reply",
+    values: { city: "Obihiro", amount: null, notify: false },
+  });
+  page.off("request", collect);
   const feedback = await show("Comment", {
     chatProgram: 'root = Conversation([b])\nb = FeedbackActions("Iris route", ["comment"])',
   });

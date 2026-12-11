@@ -8,6 +8,7 @@ import { DetailListSchema } from "./DetailList/schema";
 import { DonutChartSchema } from "./DonutChart/schema";
 import { FileBrowserSchema } from "./FileBrowser/schema";
 import { FollowUpSchema } from "./FollowUp/schema";
+import { FormSchema } from "./Form/schema";
 import { FunnelChartSchema } from "./FunnelChart/schema";
 import { HeatCalendarSchema } from "./HeatCalendar/schema";
 import { LineChartSchema } from "./LineChart/schema";
@@ -29,6 +30,7 @@ import { TournamentBracketSchema } from "./TournamentBracket/schema";
 import { TreemapSchema } from "./Treemap/schema";
 import { VolumeProfileSchema } from "./VolumeProfile/schema";
 export const dataSchemas = {
+  Form: FormSchema,
   FollowUp: FollowUpSchema,
   PathLinks: PathLinksSchema,
   ContextUsage: ContextUsageSchema,

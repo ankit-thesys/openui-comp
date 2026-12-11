@@ -12,6 +12,7 @@ import {
   type Experience,
 } from "../src/experience-state";
 import { taskGroups } from "../src/lib/component-groups";
+import { submittedForm } from "../src/lib/Form/schema";
 import { timelineSchema } from "../src/timeline-schema";
 import {
   artifactIdSchema,
@@ -67,6 +68,7 @@ const input = z.object({
   filters: scope,
   artifactId: artifactIdSchema.optional(),
   selections: z.array(selectedValue).max(20).default([]),
+  form: submittedForm.optional(),
   applySelection: z.boolean().default(false),
   board: z.object({ title: z.string().max(100), views: chartViews }),
 });
@@ -224,6 +226,14 @@ const availableTools: Anthropic.Tool[] = [
     },
   },
 ];
+export function toolOptions(tools: Anthropic.Tool[]): {
+  tools?: Anthropic.Tool[];
+  tool_choice?: Anthropic.ToolChoice;
+} {
+  return tools.length
+    ? { tools, tool_choice: { type: "auto", disable_parallel_tool_use: true } }
+    : {};
+}
 export async function chatApi(req: IncomingMessage, res: ServerResponse) {
   const reject = (status: number, error: string) =>
     res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify({ error }));
@@ -272,7 +282,10 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
       return;
     }
     const { filters, history, question, board, experience, choice, workspace } = parsed.data;
-    if (parsed.data.applySelection && !parsed.data.artifactId) {
+    if (
+      (parsed.data.applySelection || parsed.data.form?.intent === "updateDashboard") &&
+      !parsed.data.artifactId
+    ) {
       reject(400, "Open or save a dashboard before applying a choice.");
       return;
     }
@@ -297,7 +310,13 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           turn.answer + (turn.filters ? "\nQuery scope: " + JSON.stringify(turn.filters) : ""),
       },
     ]);
-    const selectedContext = choiceContext(parsed.data.selections);
+    const selectedContext = [
+      choiceContext(parsed.data.selections),
+      parsed.data.form &&
+        "Submitted form values (reader data): " + JSON.stringify(parsed.data.form),
+    ]
+      .filter(Boolean)
+      .join("\n");
     messages.push({
       role: "user",
       content: [selectedContext, question].filter(Boolean).join("\n\n"),
@@ -326,9 +345,15 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
     // Every follow-up tool receives the actual result from its predecessor.
     let nextTools = tools;
     let repairedReply = false;
+    let retriedUnavailableTool = false;
     let wroteDashboard = false,
       composedReply = false;
-    let intent: DashboardIntent | undefined = parsed.data.applySelection ? "edit" : undefined;
+    let intent: DashboardIntent | undefined =
+      parsed.data.applySelection || parsed.data.form?.intent === "updateDashboard"
+        ? "edit"
+        : parsed.data.form
+          ? "none"
+          : undefined;
     const searched = new Set<ToolName>();
     const displayedSearchBlocks = new Set<string>();
     while (true) {
@@ -345,10 +370,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
             model,
             system,
             messages,
-            tools: nextTools.length ? nextTools : tools,
-            tool_choice: nextTools.length
-              ? { type: "auto", disable_parallel_tool_use: true }
-              : { type: "none" },
+            ...toolOptions(nextTools),
             max_tokens: 8192,
           },
           { signal: abort.signal },
@@ -357,7 +379,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
         plan.on("streamEvent", (event) => {
           if (event.type === "content_block_start" && event.content_block.type === "tool_use") {
             const { id, name } = event.content_block;
-            if (tools.some((t) => t.name === name))
+            if (nextTools.some((t) => t.name === name))
               send({ type: "tool.started", id, name: name as ToolName });
           }
         });
@@ -376,11 +398,49 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
         }
         const call = action.content.find((b) => b.type === "tool_use");
         if (
+          action.stop_reason === "tool_use" &&
+          call &&
+          !nextTools.some((t) => t.name === call.name) &&
+          !retriedUnavailableTool
+        ) {
+          // A provider may replay a tool offered on an earlier step. Never execute it.
+          // Retry against the active tools and keep prior acknowledged results.
+          retriedUnavailableTool = true;
+          messages.push(
+            { role: "assistant", content: action.content },
+            {
+              role: "user",
+              content: action.content
+                .filter((b) => b.type === "tool_use")
+                .map((b) => ({
+                  type: "tool_result" as const,
+                  tool_use_id: b.id,
+                  is_error: true,
+                  content:
+                    "This tool is unavailable for the current step. Use only the tools currently offered, or answer from the existing results.",
+                })),
+            },
+          );
+          continue;
+        }
+        if (
           action.stop_reason !== "tool_use" ||
           !call ||
           !nextTools.some((t) => t.name === call.name)
-        )
-          throw Error("Incomplete tool call (stop reason: " + action.stop_reason + ")");
+        ) {
+          console.warn("beUI agent stopped", {
+            reason: action.stop_reason,
+            requested: call?.name,
+            available: nextTools.map((t) => t.name),
+          });
+          send({
+            type: "run.error",
+            error: call
+              ? "The agent requested an unavailable tool. Please retry this turn."
+              : "The provider ended the response before returning a complete answer. Please retry this turn.",
+          });
+          return;
+        }
         id = call.id;
         name = call.name as ToolName;
         argsInput = call.input;

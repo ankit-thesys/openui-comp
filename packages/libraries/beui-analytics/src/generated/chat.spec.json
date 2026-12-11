@@ -2,8 +2,12 @@
   "root": "Conversation",
   "components": {
     "Conversation": {
-      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | Timeline | ReadingShelf | BookReader)[])",
+      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | Timeline | ReadingShelf | BookReader)[])",
       "description": "Ordered interactive blocks for a single conversational turn.\nblocks — Blocks needed for this reply, in reading order."
+    },
+    "Form": {
+      "signature": "Form(title: string, fields: ({name: string, label: string, required?: boolean, type: \"text\", initial?: string} | {name: string, label: string, required?: boolean, type: \"number\", initial?: number} | {name: string, label: string, required?: boolean, type: \"select\", options: string[], initial?: string} | {name: string, label: string, required?: boolean, type: \"checkbox\", initial?: boolean})[], submitLabel: string, intent: \"reply\" | \"updateDashboard\")",
+      "description": "Group named inputs in one OpenUI form. Submit one scoped snapshot with all field values, including unchanged defaults. Use in chat or on a dashboard.\ntitle — Visible name for this group of inputs.\nfields — Ordered fields with name, label and type (text, number, select, checkbox). Select needs options. Optional initial values use the field’s type.\nsubmitLabel — Button text describing what submitting all fields will do.\nintent — reply sends all values to the agent. updateDashboard applies them to the attached artifact in one edit."
     },
     "FollowUp": {
       "signature": "FollowUp(label: string, action?: @DraftQuestion | @ApplyChoice)",
@@ -342,6 +346,7 @@
       "components": [
         "ChoicePicker",
         "QuickPoll",
+        "Form",
         "ReviewQuestions",
         "ShortlistDeck",
         "PreferenceToggle",
@@ -475,6 +480,9 @@
     "properties": {
       "Conversation": {
         "$ref": "#/$defs/Conversation"
+      },
+      "Form": {
+        "$ref": "#/$defs/Form"
       },
       "FollowUp": {
         "$ref": "#/$defs/FollowUp"
@@ -683,6 +691,7 @@
     },
     "required": [
       "Conversation",
+      "Form",
       "FollowUp",
       "PathLinks",
       "ContextUsage",
@@ -778,6 +787,9 @@
                 },
                 {
                   "$ref": "#/$defs/Brief"
+                },
+                {
+                  "$ref": "#/$defs/Form"
                 },
                 {
                   "$ref": "#/$defs/FollowUp"
@@ -1345,6 +1357,185 @@
         ],
         "additionalProperties": false,
         "description": "A short recommendation or plan with an ordered set of actionable details.\ntitle — Specific recommendation or plan name.\nsteps — Concrete steps in the order someone would take them."
+      },
+      "Form": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "fields": {
+            "minItems": 1,
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "text"
+                    },
+                    "initial": {
+                      "type": "string",
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "label",
+                    "type"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "number"
+                    },
+                    "initial": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "label",
+                    "type"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "select"
+                    },
+                    "options": {
+                      "minItems": 1,
+                      "maxItems": 60,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      }
+                    },
+                    "initial": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "label",
+                    "type",
+                    "options"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "checkbox"
+                    },
+                    "initial": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "label",
+                    "type"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "submitLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "reply",
+              "updateDashboard"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "fields",
+          "submitLabel",
+          "intent"
+        ],
+        "additionalProperties": false,
+        "description": "Group named inputs in one OpenUI form. Submit one scoped snapshot with all field values, including unchanged defaults. Use in chat or on a dashboard.\ntitle — Visible name for this group of inputs.\nfields — Ordered fields with name, label and type (text, number, select, checkbox). Select needs options. Optional initial values use the field’s type.\nsubmitLabel — Button text describing what submitting all fields will do.\nintent — reply sends all values to the agent. updateDashboard applies them to the attached artifact in one edit."
       },
       "FollowUp": {
         "type": "object",

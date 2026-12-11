@@ -80,3 +80,37 @@ test("the latest selection replaces the previous value for the same field", asyn
     ],
   );
 });
+
+test("a form submission preserves only declared fields in its own OpenUI scope", async () => {
+  const { readForm } = await server.ssrLoadModule("/demo/form-submission.ts");
+  const event = {
+    formName: "trip",
+    params: {
+      title: "Travel request",
+      intent: "reply",
+      fields: ["city", "guests", "quiet", "notes"],
+    },
+    formState: {
+      trip: {
+        city: { value: "Sendai" },
+        guests: { value: 0 },
+        quiet: { value: false },
+        notes: { value: "" },
+        retired: { value: "old" },
+      },
+      other: { city: { value: "Elsewhere" } },
+    },
+  };
+  assert.deepEqual(readForm(event).values, { city: "Sendai", guests: 0, quiet: false, notes: "" });
+  assert.equal(readForm({ ...event, formName: "missing" }), undefined);
+});
+
+test("final answers offer no tools and restricted turns advertise only callable tools", async () => {
+  const { toolOptions } = await server.ssrLoadModule("/demo/chat-api.ts");
+  assert.deepEqual(toolOptions([]), {});
+  const only = { name: "compose_reply", input_schema: { type: "object" } };
+  assert.deepEqual(toolOptions([only]), {
+    tools: [only],
+    tool_choice: { type: "auto", disable_parallel_tool_use: true },
+  });
+});

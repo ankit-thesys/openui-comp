@@ -16,6 +16,7 @@ import {
   StreamingResponse,
   type AgentActivityItem,
 } from "../src/chat";
+import type { SubmittedForm } from "../src/lib/Form/schema";
 import "../src/styles.css";
 import { ToolResult } from "../src/vendor/components/agents/tool-result";
 import { AnimatedSidebarTrigger } from "../src/vendor/components/motion/animated-sidebar";
@@ -32,6 +33,7 @@ import {
 import { ArtifactWorkspace } from "./ArtifactWorkspace";
 import { loadBoard, saveBoard } from "./board";
 import { type View } from "./data";
+import { readForm } from "./form-submission";
 import { Gallery } from "./Gallery";
 import { Nav, type Page } from "./Nav";
 import { PromptOptions } from "./PromptOptions";
@@ -77,6 +79,8 @@ type Turn = {
   checklists?: Record<string, ChecklistSelection>;
   selectedMilestone?: TimelineSelection;
   artifactResponse?: string;
+  form?: SubmittedForm;
+  submittedTo?: DashboardReference;
   artifact?: DashboardReference;
   board?: Board;
 };
@@ -151,10 +155,15 @@ function App() {
     choice?: Choice,
     apply?: SelectedValue,
     explicitTarget?: DashboardReference,
+    form?: SubmittedForm,
   ) {
     if (active.current || !question.trim()) return;
     const attached = explicitTarget ?? target;
     if (apply) selections.current[workspace] = rememberChoice(selections.current[workspace], apply);
+    if (form?.intent === "updateDashboard" && !attached) {
+      setChoiceNotice("Open or save a dashboard before applying this form.");
+      return;
+    }
     if (apply && !attached) {
       setChoiceNotice(
         "Selected " + apply.value + ". Open or save a dashboard to apply this choice.",
@@ -173,6 +182,7 @@ function App() {
         question: t.question,
         answer:
           [
+            t.form && "Submitted form: " + JSON.stringify(t.form),
             t.artifact && "Already saved dashboard: " + JSON.stringify(t.artifact),
             t.selections && "Selected choices: " + JSON.stringify(t.selections),
             t.checklists && "Current checklists: " + JSON.stringify(t.checklists),
@@ -195,6 +205,8 @@ function App() {
       {
         id,
         question,
+        form,
+        submittedTo: form ? attached : undefined,
         choice,
         views: [],
         insight: "",
@@ -218,6 +230,7 @@ function App() {
           experience: lastFlow?.experience,
           filters,
           artifactId: attached?.id,
+          form,
           selections: selected,
           applySelection: !!apply,
           board: { title: board.title, views: board.views },
@@ -364,6 +377,23 @@ function App() {
       attached,
     );
   }
+  function submitForm(form: SubmittedForm, attached = target) {
+    if (active.current) {
+      setChoiceNotice("The agent is finishing a reply. Submit the form when it finishes.");
+      return;
+    }
+    void ask(
+      (form.intent === "updateDashboard"
+        ? "Update the same dashboard using "
+        : "Use my answers from ") +
+        form.title +
+        ".",
+      undefined,
+      undefined,
+      attached,
+      form,
+    );
+  }
   function openTurn(t: Turn) {
     if (t.artifact) {
       openSaved(t.artifact.id);
@@ -422,7 +452,7 @@ function App() {
           <ArtifactWorkspace
             seed={studio.seed}
             response={studio.response}
-            onContinue={(id, choice) => {
+            onContinue={(id, choice, form) => {
               const attached = { id };
               if (target?.id !== id) {
                 selections.current.Chat = [];
@@ -430,7 +460,8 @@ function App() {
                 setChoiceNotice("");
               }
               bindDashboard(attached);
-              if (choice) applyDashboardChoice(choice, attached);
+              if (form) submitForm(form, attached);
+              else if (choice) applyDashboardChoice(choice, attached);
               else setPage("Chat");
             }}
           />
@@ -494,7 +525,23 @@ function App() {
                     <Message from="user">
                       <MessageContent>
                         <MessageBubble>
-                          <MessageBubbleContent>{t.question}</MessageBubbleContent>
+                          <MessageBubbleContent>
+                            {t.question}
+                            {t.form && (
+                              <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 text-sm">
+                                {Object.entries(t.form.values).map(([key, value]) => (
+                                  <div className="contents" key={key}>
+                                    <dt>{key}</dt>
+                                    <dd>
+                                      {value === null || value === ""
+                                        ? "Unanswered"
+                                        : String(value)}
+                                    </dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            )}
+                          </MessageBubbleContent>
                         </MessageBubble>
                       </MessageContent>
                     </Message>
@@ -635,7 +682,9 @@ function App() {
                                         key={i}
                                         library={conversationLibrary}
                                         onAction={(event) => {
-                                          if (event.type === "ApplyChoice")
+                                          const form = readForm(event);
+                                          if (form) submitForm(form);
+                                          else if (event.type === "ApplyChoice")
                                             applyDashboardChoice(event.params);
                                           else if (event.type === "DraftQuestion")
                                             setDraft(event.params.text);
@@ -709,7 +758,9 @@ function App() {
                           <Button
                             className="self-start"
                             size="sm"
-                            onClick={() => ask(t.question, t.choice)}
+                            onClick={() =>
+                              ask(t.question, t.choice, undefined, t.submittedTo, t.form)
+                            }
                           >
                             Retry
                           </Button>

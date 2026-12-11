@@ -776,5 +776,39 @@
         "label": "Getting started"
       }
     ]
+  ],
+  "Form": [
+    "Trip details",
+    [
+      {
+        "name": "city",
+        "label": "City",
+        "type": "select",
+        "options": [
+          "Kyoto",
+          "Sendai"
+        ],
+        "required": true
+      },
+      {
+        "name": "guests",
+        "label": "Guests",
+        "type": "number",
+        "initial": 2
+      },
+      {
+        "name": "note",
+        "label": "Arrival note",
+        "type": "text"
+      },
+      {
+        "name": "quiet",
+        "label": "Quiet room",
+        "type": "checkbox",
+        "initial": false
+      }
+    ],
+    "Update dashboard",
+    "updateDashboard"
   ]
 }

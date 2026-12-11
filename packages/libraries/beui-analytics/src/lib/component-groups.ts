@@ -51,6 +51,7 @@ export const taskGroups = [
     components: [
       "ChoicePicker",
       "QuickPoll",
+      "Form",
       "ReviewQuestions",
       "ShortlistDeck",
       "PreferenceToggle",
