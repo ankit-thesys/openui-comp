@@ -3,14 +3,16 @@ export const seriesSchema = z
   .object({
     title: z.string().describe("Short heading that identifies what is measured."),
     categories: z.array(z.string()).describe("One axis label per observation, in display order."),
-    series: z.array(
-      z.object({
-        name: z.string().describe("Legend label."),
-        values: z
-          .array(z.number().nullable())
-          .describe("One measurement for each axis label. Preserve gaps as null."),
-      }),
-    ),
+    series: z
+      .array(
+        z.object({
+          name: z.string().describe("Legend label."),
+          values: z
+            .array(z.number().nullable())
+            .describe("One measurement for each axis label. Preserve gaps as null."),
+        }),
+      )
+      .describe("Named data series sharing the category axis and unit."),
     unit: z.string().describe("Unit shared by the data, for example visitors or degrees Celsius."),
   })
   .refine(

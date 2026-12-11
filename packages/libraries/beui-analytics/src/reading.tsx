@@ -1,8 +1,8 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { z } from "zod/v4";
 import { Bookshelf, StarRating } from "./blocks";
+import { BookReaderSchema } from "./lib/BookReader/schema";
 import {
   readingBook,
   shelfSchema,
@@ -172,16 +172,11 @@ function Reader({
     </article>
   );
 }
-const readerSchema = z.object({
-  book: readingBook.describe(
-    "The selected catalog book or a work with its complete supplied sections.",
-  ),
-});
 export const BookReader = defineComponent({
   name: "BookReader",
   description:
     "Open one work directly at its first page. A reader can page through its source text and rate it.",
-  props: readerSchema,
+  props: BookReaderSchema,
   component: ({ props }) => {
     const b = readingBook.safeParse(props.book);
     return b.success ? <SingleBook key={keyOf(b.data)} book={b.data} /> : null;

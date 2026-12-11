@@ -1,6 +1,7 @@
 import { Suspense, useState } from "react";
 import { Button } from "../src/vendor/components/motion/button";
 import { catalog } from "./catalog";
+import { coverageOf } from "./component-coverage";
 import { findComponents, uses } from "./component-guide";
 import entries from "./dictionary.json";
 export function ComponentSamples({ slugs }: { slugs: string[] }) {
@@ -46,10 +47,23 @@ export function ComponentSamples({ slugs }: { slugs: string[] }) {
     </div>
   );
 }
-export function Dictionary({ onAsk }: { onAsk: (q: string) => void }) {
+export function Dictionary({
+  onAsk,
+  onDraft,
+}: {
+  onAsk: (q: string) => void;
+  onDraft: (q: string) => void;
+}) {
   const [query, setQuery] = useState(""),
     [limit, setLimit] = useState(12);
-  const rows = findComponents(query);
+  const [filter, setFilter] = useState("All");
+  const rows = findComponents(query)
+    .map((entry) => ({ ...entry, integration: coverageOf(entry.slug, entry.category) }))
+    .filter((e) =>
+      filter === "Dashboard block"
+        ? e.integration.dashboard.length > 0
+        : filter === "All" || e.integration.status === filter,
+    );
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-semibold">Component dictionary</h2>
@@ -67,6 +81,22 @@ export function Dictionary({ onAsk }: { onAsk: (q: string) => void }) {
           setLimit(12);
         }}
       />
+      <label className="flex items-center gap-2 text-sm">
+        Integration{" "}
+        <select
+          value={filter}
+          onChange={(event) => {
+            setFilter(event.target.value);
+            setLimit(12);
+          }}
+        >
+          {["All", "Chat block", "Dashboard block", "App control", "Gallery preview"].map(
+            (option) => (
+              <option key={option}>{option}</option>
+            ),
+          )}
+        </select>
+      </label>
       <div className="grid gap-3 sm:grid-cols-2">
         {rows.slice(0, limit).map((e) => (
           <article
@@ -82,14 +112,46 @@ export function Dictionary({ onAsk }: { onAsk: (q: string) => void }) {
               {e.title}
             </a>
             <p className="text-sm">{e.description}</p>
+            <p className="text-xs text-muted-foreground">
+              {e.integration.status} ·{" "}
+              {e.integration.chat.join(", ") || e.integration.host || "Sample data"}
+              {e.integration.dashboard.length > 0 &&
+                " · Dashboard: " + e.integration.dashboard.join(", ")}
+            </p>
+            {e.integration.chat.length > 0 && (
+              <details>
+                <summary className="cursor-pointer text-sm">Schema and example</summary>
+                {e.integration.signatures.map((signature, i) => (
+                  <div key={signature} className="my-2 space-y-1">
+                    <code className="block break-words text-xs">{signature}</code>
+                    <pre className="whitespace-pre-wrap break-words text-xs">
+                      {e.integration.examples[i]}
+                    </pre>
+                  </div>
+                ))}
+              </details>
+            )}
             {uses[e.slug] && <p className="text-sm text-muted-foreground">{uses[e.slug]}</p>}
+            {e.integration.chat.length > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  onDraft(
+                    "Use " + e.integration.chat[0] + " for " + e.title + ". Here is my data: ",
+                  )
+                }
+              >
+                Use with my data
+              </Button>
+            )}
             {catalog.some((c) => c.slug === e.slug) && (
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => onAsk("Show me the " + e.title + " component in chat.")}
               >
-                Try in chat
+                Preview in chat
               </Button>
             )}
           </article>

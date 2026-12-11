@@ -3,7 +3,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "../src/vendor/componen
 import { Tabs, TabsList, TabsTrigger } from "../src/vendor/components/motion/tabs";
 import { catalog } from "./catalog";
 import { Dictionary } from "./Dictionary";
-export function Gallery({ onAsk }: { onAsk: (q: string) => void }) {
+export function Gallery({
+  onAsk,
+  onDraft,
+}: {
+  onAsk: (q: string) => void;
+  onDraft: (q: string) => void;
+}) {
   const [group, setGroup] = useState("Dictionary");
   const [limit, setLimit] = useState(8);
   return (
@@ -39,7 +45,7 @@ export function Gallery({ onAsk }: { onAsk: (q: string) => void }) {
           ))}
         </TabsList>
       </Tabs>
-      {group === "Dictionary" && <Dictionary onAsk={onAsk} />}
+      {group === "Dictionary" && <Dictionary onAsk={onAsk} onDraft={onDraft} />}
       <div className="gallery-grid">
         {catalog
           .filter((p) => p.group === group)

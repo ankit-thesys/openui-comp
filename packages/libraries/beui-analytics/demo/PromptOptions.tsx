@@ -2,6 +2,8 @@ import { Button } from "../src/vendor/components/motion/button";
 import type { View } from "./data";
 
 const starters = [
+  ["Research with sources", "Find the official visitor page for the Rijksmuseum and show sources."],
+  ["Browse saved dashboards", "Show the dashboards saved in this workspace."],
   [
     "Service health example",
     "Plot our service status on a status bar: Monday operational, Tuesday degraded during the deploy, Wednesday operational. Add expandable incident notes and a checklist to review the deploy and verify recovery.",

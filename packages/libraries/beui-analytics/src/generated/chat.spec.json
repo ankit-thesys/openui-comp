@@ -2,7 +2,7 @@
   "root": "Conversation",
   "components": {
     "Conversation": {
-      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | Timeline | ReadingShelf | BookReader)[])",
+      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | Timeline | ReadingShelf | BookReader)[])",
       "description": "Ordered interactive blocks for a single conversational turn.\nblocks — Blocks needed for this reply, in reading order."
     },
     "Metric": {
@@ -11,11 +11,11 @@
     },
     "LineChart": {
       "signature": "LineChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string)",
-      "description": "Change over ordered time periods.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
+      "description": "Change over ordered time periods.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries — Named data series sharing the category axis and unit.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
     },
     "BarChart": {
       "signature": "BarChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string)",
-      "description": "Compare quantities across named categories.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
+      "description": "Compare quantities across named categories.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries — Named data series sharing the category axis and unit.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
     },
     "CompositionChart": {
       "signature": "CompositionChart(title: string, periods: string[], series: {name: string, values: number[]}[], unit: string)",
@@ -88,6 +88,118 @@
     "TaskChecklist": {
       "signature": "TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[])",
       "description": "Track concrete tasks, tick off completed work, and use the current selection in a follow-up.\ntitle — Heading that identifies the measure or dataset.\nitems — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits."
+    },
+    "SavedDashboards": {
+      "signature": "SavedDashboards(dashboards: {id: string, name: string}[])",
+      "description": "Open actual saved dashboards from the Thesys development workspace. The host supplies this block from list_dashboards.\ndashboards — Exact dashboard artifact IDs and names returned by the workspace list tool."
+    },
+    "GameRound": {
+      "signature": "GameRound(title: string, game: \"plinko\" | \"mines\" | \"slide\" | \"crash\", slots?: string[])",
+      "description": "Play a requested practice game or draw from supplied choices. Report actual outcomes from user interaction.\ntitle — Short visible heading for this block.\ngame — Requested practice game. Scores are local to this round.\nslots — Optional Plinko landing labels in left-to-right order. Use the supplied choices for a draw."
+    },
+    "DateWindow": {
+      "signature": "DateWindow(title: string, from: string, to: string)",
+      "description": "Let the reader adjust a real calendar range and retain it for the next step.\ntitle — Short visible heading for this block.\nfrom — Start date, YYYY-MM-DD.\nto — Inclusive end date on or after the start."
+    },
+    "AmountControl": {
+      "signature": "AmountControl(title: string, min: number, max: number, initial: number, step: number, unit: string)",
+      "description": "Adjust a numeric quantity within the supplied bounds and use the current value in a follow-up.\ntitle — Short visible heading for this block.\nmin — Minimum permitted value.\nmax — Maximum permitted value above the minimum.\ninitial — Starting value within the bounds.\nstep — Increment between values.\nunit — Unit displayed alongside the chosen value."
+    },
+    "PreferenceToggle": {
+      "signature": "PreferenceToggle(title: string, enabled: boolean)",
+      "description": "Offer one named binary preference and keep the changed value available for follow-ups.\ntitle — Short visible heading for this block.\nenabled — Initial state supplied by the user or system."
+    },
+    "DetailsPanel": {
+      "signature": "DetailsPanel(title: string, text: string, style: \"drawer\" | \"sheet\" | \"dialog\" | \"center\" | \"popover\")",
+      "description": "Open longer supporting material on demand. Choose a drawer, sheet, dialog, or popover for the reading context.\ntitle — Short visible heading for this block.\ntext — Actual details to open.\nstyle — Preferred disclosure surface."
+    },
+    "UpdateStack": {
+      "signature": "UpdateStack(title: string, updates: {title: string, detail: string, time?: string}[])",
+      "description": "Browse a stack of actual updates, newest first.\ntitle — Short visible heading for this block.\nupdates — Supplied updates with optional time labels."
+    },
+    "DocumentFolder": {
+      "signature": "DocumentFolder(title: string, description: string, documents: {title: string, text: string}[])",
+      "description": "Open a project folder with up to five short documents supplied in the conversation.\ntitle — Short visible heading for this block.\ndescription — What the documents have in common.\ndocuments — Document titles and readable contents, in display order."
+    },
+    "ReviewQuestions": {
+      "signature": "ReviewQuestions(title: string, questions: {question: string, options: string[], multiple: boolean, allowCustom: boolean}[])",
+      "description": "Collect named answers to a multi-step decision. Submission records the answers in this conversation.\ntitle — Short visible heading for this block.\nquestions — Actual decision questions and options. Allow multiple selections or free text when useful."
+    },
+    "Glossary": {
+      "signature": "Glossary(title: string, terms: {term: string, definition: string, hint?: string}[])",
+      "description": "Expand definitions and inspect short hints for terms in the current answer.\ntitle — Short visible heading for this block.\nterms — Actual terms with their definitions and optional short context hints."
+    },
+    "ColorChoice": {
+      "signature": "ColorChoice(title: string, initial: string, swatches: {label: string, hex: string}[])",
+      "description": "Choose one of the supplied named colors or fine-tune a supplied starting color.\ntitle — Short visible heading for this block.\ninitial — Starting six-digit hex from the brief.\nswatches — Named palette colors. Pass an empty list for free selection."
+    },
+    "CopyText": {
+      "signature": "CopyText(title: string, text: string)",
+      "description": "Copy exact supplied text, a reference number, or a command to the clipboard.\ntitle — Short visible heading for this block.\ntext — Verbatim clipboard contents. Preserve whitespace and punctuation."
+    },
+    "FileChanges": {
+      "signature": "FileChanges(title: string, lines: {type: \"added\" | \"removed\" | \"context\", content: string, oldLine?: number, newLine?: number}[])",
+      "description": "Inspect an actual proposed file diff with added, removed, and unchanged lines.\ntitle — Short visible heading for this block.\nlines — Original diff order. Content excludes the diff marker; line numbers are one-based when known."
+    },
+    "RankedList": {
+      "signature": "RankedList(title: string, items: {id: string, label: string}[])",
+      "description": "Arrange supplied priorities by dragging rows or using the keyboard. Chat receives the revised order.\ntitle — Short visible heading for this block.\nitems — Initial priority order with a distinct stable ID per row."
+    },
+    "FeedbackActions": {
+      "signature": "FeedbackActions(title: string, actions: \"like\" | \"bookmark\" | \"pin\" | \"follow\" | \"upvote\" | \"clap\" | \"reaction\" | \"check\"[], votes?: number)",
+      "description": "Let the reader save, pin, react to or vote on a named item within the conversation. These choices belong to this chat.\ntitle — Short visible heading for this block.\nactions — Actions appropriate to this item; each appears once. For a poll across alternatives use QuickPoll.\nvotes — Existing upvotes when known. A new vote count begins at zero."
+    },
+    "Notice": {
+      "signature": "Notice(title: string, message: string, tone: \"info\" | \"success\" | \"warning\" | \"destructive\")",
+      "description": "Explain a relevant warning, success or change with a dismissible notice.\ntitle — Short visible heading for this block.\nmessage — Concrete information and any action the reader needs to take.\ntone — Severity supported by the facts."
+    },
+    "TaskProgress": {
+      "signature": "TaskProgress(title: string, tasks: {title: string, status: \"pending\" | \"in-progress\" | \"completed\" | \"cancelled\"}[])",
+      "description": "Show supplied work and each task’s status. Use TaskChecklist when the reader needs to check off items.\ntitle — Short visible heading for this block.\ntasks — One named task and its observed status per row."
+    },
+    "ShortlistDeck": {
+      "signature": "ShortlistDeck(title: string, cards: {id: string, label: string, detail: string}[])",
+      "description": "Review supplied options one card at a time, accept or pass, and undo the last choice.\ntitle — Short visible heading for this block.\ncards — Actual options in review order with distinct stable IDs, names and decision-relevant details."
+    },
+    "WeeklyHours": {
+      "signature": "WeeklyHours(title: string, days: {day: \"mon\" | \"tue\" | \"wed\" | \"thu\" | \"fri\" | \"sat\" | \"sun\", ranges: {start: string, end: string}[]}[])",
+      "description": "Edit the supplied weekly availability. Edited day and time ranges go back to chat.\ntitle — Short visible heading for this block.\ndays — One entry per available weekday with local 24-hour intervals. Omitted days start unavailable.\ndays[].ranges[].start — Time in HH:mm format.\ndays[].ranges[].end — Time in HH:mm format."
+    },
+    "ChoicePicker": {
+      "signature": "ChoicePicker(title: string, options: string[], style: \"list\" | \"menu\" | \"wheel\" | \"arc\" | \"search\" | \"multiple\")",
+      "description": "Choose one of the supplied options. The next turn receives the selection.\ntitle — Short visible heading for this block.\noptions — Unique option labels in the order supplied.\nstyle — Use list for visible choices, menu for a small menu, search for many options, multiple for a set, or wheel and arc for ordered values."
+    },
+    "SourceList": {
+      "signature": "SourceList(title: string, sources: {label: string, url: string}[])",
+      "description": "Open the source pages behind a research answer. Use verified results in cited order.\ntitle — Short visible heading for this block.\nsources — Verified page titles and their exact source URLs.\nsources[].url — HTTP or HTTPS URL from the user or a returned source."
+    },
+    "ImageGallery": {
+      "signature": "ImageGallery(title: string, images: {alt: string, src: string, page?: string, width?: number, height?: number}[])",
+      "description": "Browse and enlarge images from the user or image search, with links back to the source pages.\ntitle — Short visible heading for this block.\nimages — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.\nimages[].src — HTTP or HTTPS URL from the user or a returned source."
+    },
+    "ImageComparison": {
+      "signature": "ImageComparison(title: string, before: string, after: string, beforeLabel: string, afterLabel: string)",
+      "description": "Drag the divider to compare two supplied images of the same scene.\ntitle — Short visible heading for this block.\nbefore — Original image URL.\nafter — Revised image URL.\nbeforeLabel — Description of the original image.\nafterLabel — Description of the revised image."
+    },
+    "CodeSnippet": {
+      "signature": "CodeSnippet(title: string, code: string, language: \"bash\" | \"diff\" | \"json\" | \"text\" | \"tsx\" | \"typescript\")",
+      "description": "Display copyable source code, configuration or terminal commands.\ntitle — Short visible heading for this block.\ncode — Exact readable code with original line breaks.\nlanguage — Highlighting language. Use text for other languages."
+    },
+    "TabbedNotes": {
+      "signature": "TabbedNotes(title: string, items: {label: string, body: string}[])",
+      "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information."
+    },
+    "LinkCard": {
+      "signature": "LinkCard(title: string, url: string)",
+      "description": "Share an exact URL as a scannable QR code with a readable link.\ntitle — Short visible heading for this block.\nurl — HTTP or HTTPS URL from the user or a returned source."
+    },
+    "SoundPalette": {
+      "signature": "SoundPalette(title: string, cues: {sound: \"bell\" | \"bubble\" | \"burst\" | \"buzz\" | \"camera\" | \"check\" | \"chime\" | \"close\" | \"coin\" | \"collapse\" | \"connect\" | \"copy\" | \"delete\" | \"disconnect\" | \"dismiss\" | \"dock\" | \"drop\" | \"error\" | \"expand\" | \"heart\" | \"lift\" | \"lock\" | \"navigate\" | \"notify\" | \"open\" | \"ping\" | \"pop\" | \"press\" | \"receive\" | \"refresh\" | \"reveal\" | \"select\" | \"send\" | \"shutter\" | \"snap\" | \"star\" | \"success\" | \"swipe\" | \"switch\" | \"tap\" | \"tick\" | \"timer\" | \"toggle\" | \"trash\" | \"type\" | \"unlock\" | \"warning\" | \"whisper\", label: string}[])",
+      "description": "Audition selected beUI interaction sounds. Each cue plays only when the reader presses its button.\ntitle — Short visible heading for this block.\ncues — Requested sound presets and visible playback labels in order."
+    },
+    "QuickPoll": {
+      "signature": "QuickPoll(title: string, choices: {label: string, votes: number}[])",
+      "description": "Collect a vote on the given choices. Only include earlier vote totals supplied by the person.\ntitle — Short visible heading for this block.\nchoices — Labels and existing counts. Start each at zero for a new poll."
     },
     "Activity": {
       "signature": "Activity(state: {step: \"flights\"} | {step: \"cabin\", flight: \"BI201\" | \"BI207\", date: string} | {step: \"review\", flight: \"BI201\" | \"BI207\", date: string, seat: string} | {step: \"pass\", flight: \"BI201\" | \"BI207\", date: string, seat: string} | {step: \"shelf\"} | {step: \"issue\", issue: \"after-dark\" | \"quiet-type\" | \"on-paper\"} | {step: \"rated\", issue: \"after-dark\" | \"quiet-type\" | \"on-paper\", stars: number} | {step: \"game\", cards: number[], score: number, last: string})",
@@ -196,6 +308,90 @@
       "TaskChecklist": {
         "$ref": "#/$defs/TaskChecklist"
       },
+      "SavedDashboards": {
+        "$ref": "#/$defs/SavedDashboards"
+      },
+      "GameRound": {
+        "$ref": "#/$defs/GameRound"
+      },
+      "DateWindow": {
+        "$ref": "#/$defs/DateWindow"
+      },
+      "AmountControl": {
+        "$ref": "#/$defs/AmountControl"
+      },
+      "PreferenceToggle": {
+        "$ref": "#/$defs/PreferenceToggle"
+      },
+      "DetailsPanel": {
+        "$ref": "#/$defs/DetailsPanel"
+      },
+      "UpdateStack": {
+        "$ref": "#/$defs/UpdateStack"
+      },
+      "DocumentFolder": {
+        "$ref": "#/$defs/DocumentFolder"
+      },
+      "ReviewQuestions": {
+        "$ref": "#/$defs/ReviewQuestions"
+      },
+      "Glossary": {
+        "$ref": "#/$defs/Glossary"
+      },
+      "ColorChoice": {
+        "$ref": "#/$defs/ColorChoice"
+      },
+      "CopyText": {
+        "$ref": "#/$defs/CopyText"
+      },
+      "FileChanges": {
+        "$ref": "#/$defs/FileChanges"
+      },
+      "RankedList": {
+        "$ref": "#/$defs/RankedList"
+      },
+      "FeedbackActions": {
+        "$ref": "#/$defs/FeedbackActions"
+      },
+      "Notice": {
+        "$ref": "#/$defs/Notice"
+      },
+      "TaskProgress": {
+        "$ref": "#/$defs/TaskProgress"
+      },
+      "ShortlistDeck": {
+        "$ref": "#/$defs/ShortlistDeck"
+      },
+      "WeeklyHours": {
+        "$ref": "#/$defs/WeeklyHours"
+      },
+      "ChoicePicker": {
+        "$ref": "#/$defs/ChoicePicker"
+      },
+      "SourceList": {
+        "$ref": "#/$defs/SourceList"
+      },
+      "ImageGallery": {
+        "$ref": "#/$defs/ImageGallery"
+      },
+      "ImageComparison": {
+        "$ref": "#/$defs/ImageComparison"
+      },
+      "CodeSnippet": {
+        "$ref": "#/$defs/CodeSnippet"
+      },
+      "TabbedNotes": {
+        "$ref": "#/$defs/TabbedNotes"
+      },
+      "LinkCard": {
+        "$ref": "#/$defs/LinkCard"
+      },
+      "SoundPalette": {
+        "$ref": "#/$defs/SoundPalette"
+      },
+      "QuickPoll": {
+        "$ref": "#/$defs/QuickPoll"
+      },
       "Activity": {
         "$ref": "#/$defs/Activity"
       },
@@ -247,6 +443,34 @@
       "VolumeProfile",
       "DetailList",
       "TaskChecklist",
+      "SavedDashboards",
+      "GameRound",
+      "DateWindow",
+      "AmountControl",
+      "PreferenceToggle",
+      "DetailsPanel",
+      "UpdateStack",
+      "DocumentFolder",
+      "ReviewQuestions",
+      "Glossary",
+      "ColorChoice",
+      "CopyText",
+      "FileChanges",
+      "RankedList",
+      "FeedbackActions",
+      "Notice",
+      "TaskProgress",
+      "ShortlistDeck",
+      "WeeklyHours",
+      "ChoicePicker",
+      "SourceList",
+      "ImageGallery",
+      "ImageComparison",
+      "CodeSnippet",
+      "TabbedNotes",
+      "LinkCard",
+      "SoundPalette",
+      "QuickPoll",
       "Activity",
       "ComponentExamples",
       "Destination",
@@ -346,6 +570,90 @@
                 },
                 {
                   "$ref": "#/$defs/TaskChecklist"
+                },
+                {
+                  "$ref": "#/$defs/SavedDashboards"
+                },
+                {
+                  "$ref": "#/$defs/GameRound"
+                },
+                {
+                  "$ref": "#/$defs/DateWindow"
+                },
+                {
+                  "$ref": "#/$defs/AmountControl"
+                },
+                {
+                  "$ref": "#/$defs/PreferenceToggle"
+                },
+                {
+                  "$ref": "#/$defs/DetailsPanel"
+                },
+                {
+                  "$ref": "#/$defs/UpdateStack"
+                },
+                {
+                  "$ref": "#/$defs/DocumentFolder"
+                },
+                {
+                  "$ref": "#/$defs/ReviewQuestions"
+                },
+                {
+                  "$ref": "#/$defs/Glossary"
+                },
+                {
+                  "$ref": "#/$defs/ColorChoice"
+                },
+                {
+                  "$ref": "#/$defs/CopyText"
+                },
+                {
+                  "$ref": "#/$defs/FileChanges"
+                },
+                {
+                  "$ref": "#/$defs/RankedList"
+                },
+                {
+                  "$ref": "#/$defs/FeedbackActions"
+                },
+                {
+                  "$ref": "#/$defs/Notice"
+                },
+                {
+                  "$ref": "#/$defs/TaskProgress"
+                },
+                {
+                  "$ref": "#/$defs/ShortlistDeck"
+                },
+                {
+                  "$ref": "#/$defs/WeeklyHours"
+                },
+                {
+                  "$ref": "#/$defs/ChoicePicker"
+                },
+                {
+                  "$ref": "#/$defs/SourceList"
+                },
+                {
+                  "$ref": "#/$defs/ImageGallery"
+                },
+                {
+                  "$ref": "#/$defs/ImageComparison"
+                },
+                {
+                  "$ref": "#/$defs/CodeSnippet"
+                },
+                {
+                  "$ref": "#/$defs/TabbedNotes"
+                },
+                {
+                  "$ref": "#/$defs/LinkCard"
+                },
+                {
+                  "$ref": "#/$defs/SoundPalette"
+                },
+                {
+                  "$ref": "#/$defs/QuickPoll"
                 },
                 {
                   "$ref": "#/$defs/Timeline"
@@ -639,7 +947,9 @@
               "type": "object",
               "properties": {
                 "date": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                 },
                 "low": {
                   "anyOf": [
@@ -828,7 +1138,7 @@
           "unit"
         ],
         "additionalProperties": false,
-        "description": "Change over ordered time periods.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
+        "description": "Change over ordered time periods.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries — Named data series sharing the category axis and unit.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
       },
       "BarChart": {
         "type": "object",
@@ -882,7 +1192,7 @@
           "unit"
         ],
         "additionalProperties": false,
-        "description": "Compare quantities across named categories.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
+        "description": "Compare quantities across named categories.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries — Named data series sharing the category axis and unit.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
       },
       "CompositionChart": {
         "type": "object",
@@ -1729,6 +2039,1123 @@
         ],
         "additionalProperties": false,
         "description": "Track concrete tasks, tick off completed work, and use the current selection in a follow-up.\ntitle — Heading that identifies the measure or dataset.\nitems — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits."
+      },
+      "SavedDashboards": {
+        "type": "object",
+        "properties": {
+          "dashboards": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^art_[A-Za-z0-9_-]+$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "dashboards"
+        ],
+        "additionalProperties": false,
+        "description": "Open actual saved dashboards from the Thesys development workspace. The host supplies this block from list_dashboards.\ndashboards — Exact dashboard artifact IDs and names returned by the workspace list tool."
+      },
+      "GameRound": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "plinko",
+              "mines",
+              "slide",
+              "crash"
+            ]
+          },
+          "slots": {
+            "minItems": 2,
+            "maxItems": 17,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "title",
+          "game"
+        ],
+        "additionalProperties": false,
+        "description": "Play a requested practice game or draw from supplied choices. Report actual outcomes from user interaction.\ntitle — Short visible heading for this block.\ngame — Requested practice game. Scores are local to this round.\nslots — Optional Plinko landing labels in left-to-right order. Use the supplied choices for a draw."
+      },
+      "DateWindow": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "title",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "description": "Let the reader adjust a real calendar range and retain it for the next step.\ntitle — Short visible heading for this block.\nfrom — Start date, YYYY-MM-DD.\nto — Inclusive end date on or after the start."
+      },
+      "AmountControl": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "initial": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "min",
+          "max",
+          "initial",
+          "step",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "description": "Adjust a numeric quantity within the supplied bounds and use the current value in a follow-up.\ntitle — Short visible heading for this block.\nmin — Minimum permitted value.\nmax — Maximum permitted value above the minimum.\ninitial — Starting value within the bounds.\nstep — Increment between values.\nunit — Unit displayed alongside the chosen value."
+      },
+      "PreferenceToggle": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "enabled"
+        ],
+        "additionalProperties": false,
+        "description": "Offer one named binary preference and keep the changed value available for follow-ups.\ntitle — Short visible heading for this block.\nenabled — Initial state supplied by the user or system."
+      },
+      "DetailsPanel": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "drawer",
+              "sheet",
+              "dialog",
+              "center",
+              "popover"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "style"
+        ],
+        "additionalProperties": false,
+        "description": "Open longer supporting material on demand. Choose a drawer, sheet, dialog, or popover for the reading context.\ntitle — Short visible heading for this block.\ntext — Actual details to open.\nstyle — Preferred disclosure surface."
+      },
+      "UpdateStack": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "updates": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "time": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "updates"
+        ],
+        "additionalProperties": false,
+        "description": "Browse a stack of actual updates, newest first.\ntitle — Short visible heading for this block.\nupdates — Supplied updates with optional time labels."
+      },
+      "DocumentFolder": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "description": {
+            "type": "string"
+          },
+          "documents": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "title",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "documents"
+        ],
+        "additionalProperties": false,
+        "description": "Open a project folder with up to five short documents supplied in the conversation.\ntitle — Short visible heading for this block.\ndescription — What the documents have in common.\ndocuments — Document titles and readable contents, in display order."
+      },
+      "ReviewQuestions": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "questions": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "options": {
+                  "minItems": 2,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "multiple": {
+                  "type": "boolean"
+                },
+                "allowCustom": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "question",
+                "options",
+                "multiple",
+                "allowCustom"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "questions"
+        ],
+        "additionalProperties": false,
+        "description": "Collect named answers to a multi-step decision. Submission records the answers in this conversation.\ntitle — Short visible heading for this block.\nquestions — Actual decision questions and options. Allow multiple selections or free text when useful."
+      },
+      "Glossary": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "terms": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "definition": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "hint": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "term",
+                "definition"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "terms"
+        ],
+        "additionalProperties": false,
+        "description": "Expand definitions and inspect short hints for terms in the current answer.\ntitle — Short visible heading for this block.\nterms — Actual terms with their definitions and optional short context hints."
+      },
+      "ColorChoice": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "initial": {
+            "type": "string",
+            "pattern": "^#[a-f0-9]{6}$"
+          },
+          "swatches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "hex": {
+                  "type": "string",
+                  "pattern": "^#[a-f0-9]{6}$"
+                }
+              },
+              "required": [
+                "label",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "initial",
+          "swatches"
+        ],
+        "additionalProperties": false,
+        "description": "Choose one of the supplied named colors or fine-tune a supplied starting color.\ntitle — Short visible heading for this block.\ninitial — Starting six-digit hex from the brief.\nswatches — Named palette colors. Pass an empty list for free selection."
+      },
+      "CopyText": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Copy exact supplied text, a reference number, or a command to the clipboard.\ntitle — Short visible heading for this block.\ntext — Verbatim clipboard contents. Preserve whitespace and punctuation."
+      },
+      "FileChanges": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 250,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "added",
+                    "removed",
+                    "context"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "oldLine": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "newLine": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "type",
+                "content"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "lines"
+        ],
+        "additionalProperties": false,
+        "description": "Inspect an actual proposed file diff with added, removed, and unchanged lines.\ntitle — Short visible heading for this block.\nlines — Original diff order. Content excludes the diff marker; line numbers are one-based when known."
+      },
+      "RankedList": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Arrange supplied priorities by dragging rows or using the keyboard. Chat receives the revised order.\ntitle — Short visible heading for this block.\nitems — Initial priority order with a distinct stable ID per row."
+      },
+      "FeedbackActions": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "actions": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "like",
+                "bookmark",
+                "pin",
+                "follow",
+                "upvote",
+                "clap",
+                "reaction",
+                "check"
+              ]
+            }
+          },
+          "votes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "title",
+          "actions"
+        ],
+        "additionalProperties": false,
+        "description": "Let the reader save, pin, react to or vote on a named item within the conversation. These choices belong to this chat.\ntitle — Short visible heading for this block.\nactions — Actions appropriate to this item; each appears once. For a poll across alternatives use QuickPoll.\nvotes — Existing upvotes when known. A new vote count begins at zero."
+      },
+      "Notice": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "info",
+              "success",
+              "warning",
+              "destructive"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "message",
+          "tone"
+        ],
+        "additionalProperties": false,
+        "description": "Explain a relevant warning, success or change with a dismissible notice.\ntitle — Short visible heading for this block.\nmessage — Concrete information and any action the reader needs to take.\ntone — Severity supported by the facts."
+      },
+      "TaskProgress": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "tasks": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "in-progress",
+                    "completed",
+                    "cancelled"
+                  ]
+                }
+              },
+              "required": [
+                "title",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "tasks"
+        ],
+        "additionalProperties": false,
+        "description": "Show supplied work and each task’s status. Use TaskChecklist when the reader needs to check off items.\ntitle — Short visible heading for this block.\ntasks — One named task and its observed status per row."
+      },
+      "ShortlistDeck": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "cards": {
+            "minItems": 1,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "cards"
+        ],
+        "additionalProperties": false,
+        "description": "Review supplied options one card at a time, accept or pass, and undo the last choice.\ntitle — Short visible heading for this block.\ncards — Actual options in review order with distinct stable IDs, names and decision-relevant details."
+      },
+      "WeeklyHours": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "days": {
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "enum": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri",
+                    "sat",
+                    "sun"
+                  ]
+                },
+                "ranges": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "start": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                      },
+                      "end": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                      }
+                    },
+                    "required": [
+                      "start",
+                      "end"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "day",
+                "ranges"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "days"
+        ],
+        "additionalProperties": false,
+        "description": "Edit the supplied weekly availability. Edited day and time ranges go back to chat.\ntitle — Short visible heading for this block.\ndays — One entry per available weekday with local 24-hour intervals. Omitted days start unavailable.\ndays[].ranges[].start — Time in HH:mm format.\ndays[].ranges[].end — Time in HH:mm format."
+      },
+      "ChoicePicker": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "options": {
+            "minItems": 1,
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "list",
+              "menu",
+              "wheel",
+              "arc",
+              "search",
+              "multiple"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "options",
+          "style"
+        ],
+        "additionalProperties": false,
+        "description": "Choose one of the supplied options. The next turn receives the selection.\ntitle — Short visible heading for this block.\noptions — Unique option labels in the order supplied.\nstyle — Use list for visible choices, menu for a small menu, search for many options, multiple for a set, or wheel and arc for ordered values."
+      },
+      "SourceList": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "sources": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "label",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "sources"
+        ],
+        "additionalProperties": false,
+        "description": "Open the source pages behind a research answer. Use verified results in cited order.\ntitle — Short visible heading for this block.\nsources — Verified page titles and their exact source URLs.\nsources[].url — HTTP or HTTPS URL from the user or a returned source."
+      },
+      "ImageGallery": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "images": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "alt": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "src": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "format": "uri"
+                },
+                "page": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "format": "uri"
+                },
+                "width": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "height": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "alt",
+                "src"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "images"
+        ],
+        "additionalProperties": false,
+        "description": "Browse and enlarge images from the user or image search, with links back to the source pages.\ntitle — Short visible heading for this block.\nimages — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.\nimages[].src — HTTP or HTTPS URL from the user or a returned source."
+      },
+      "ImageComparison": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "before": {
+            "type": "string",
+            "maxLength": 4096,
+            "format": "uri"
+          },
+          "after": {
+            "type": "string",
+            "maxLength": 4096,
+            "format": "uri"
+          },
+          "beforeLabel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "afterLabel": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "title",
+          "before",
+          "after",
+          "beforeLabel",
+          "afterLabel"
+        ],
+        "additionalProperties": false,
+        "description": "Drag the divider to compare two supplied images of the same scene.\ntitle — Short visible heading for this block.\nbefore — Original image URL.\nafter — Revised image URL.\nbeforeLabel — Description of the original image.\nafterLabel — Description of the revised image."
+      },
+      "CodeSnippet": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "bash",
+              "diff",
+              "json",
+              "text",
+              "tsx",
+              "typescript"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "code",
+          "language"
+        ],
+        "additionalProperties": false,
+        "description": "Display copyable source code, configuration or terminal commands.\ntitle — Short visible heading for this block.\ncode — Exact readable code with original line breaks.\nlanguage — Highlighting language. Use text for other languages."
+      },
+      "TabbedNotes": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "label",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information."
+      },
+      "LinkCard": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 4096,
+            "format": "uri"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "additionalProperties": false,
+        "description": "Share an exact URL as a scannable QR code with a readable link.\ntitle — Short visible heading for this block.\nurl — HTTP or HTTPS URL from the user or a returned source."
+      },
+      "SoundPalette": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "cues": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sound": {
+                  "type": "string",
+                  "enum": [
+                    "bell",
+                    "bubble",
+                    "burst",
+                    "buzz",
+                    "camera",
+                    "check",
+                    "chime",
+                    "close",
+                    "coin",
+                    "collapse",
+                    "connect",
+                    "copy",
+                    "delete",
+                    "disconnect",
+                    "dismiss",
+                    "dock",
+                    "drop",
+                    "error",
+                    "expand",
+                    "heart",
+                    "lift",
+                    "lock",
+                    "navigate",
+                    "notify",
+                    "open",
+                    "ping",
+                    "pop",
+                    "press",
+                    "receive",
+                    "refresh",
+                    "reveal",
+                    "select",
+                    "send",
+                    "shutter",
+                    "snap",
+                    "star",
+                    "success",
+                    "swipe",
+                    "switch",
+                    "tap",
+                    "tick",
+                    "timer",
+                    "toggle",
+                    "trash",
+                    "type",
+                    "unlock",
+                    "warning",
+                    "whisper"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "sound",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "cues"
+        ],
+        "additionalProperties": false,
+        "description": "Audition selected beUI interaction sounds. Each cue plays only when the reader presses its button.\ntitle — Short visible heading for this block.\ncues — Requested sound presets and visible playback labels in order."
+      },
+      "QuickPoll": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "choices": {
+            "minItems": 2,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "votes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "label",
+                "votes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "choices"
+        ],
+        "additionalProperties": false,
+        "description": "Collect a vote on the given choices. Only include earlier vote totals supplied by the person.\ntitle — Short visible heading for this block.\nchoices — Labels and existing counts. Start each at zero for a new poll."
       },
       "Timeline": {
         "type": "object",

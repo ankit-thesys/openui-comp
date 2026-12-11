@@ -23,7 +23,10 @@
     "dev": "vite --config demo/vite.config.ts",
     "build": "vite build --config demo/vite.config.ts",
     "typecheck": "tsc --noEmit",
-    "generate": "openui --no-telemetry generate src/index.tsx --export library --prompt-options promptOptions --out src/generated/dashboard.txt && openui --no-telemetry generate src/conversation.tsx --export conversationLibrary --prompt-options promptOptions --out src/generated/chat.txt"
+    "generate": "openui --no-telemetry generate src/index.tsx --export library --prompt-options promptOptions --out src/generated/dashboard.txt && openui --no-telemetry generate src/conversation.tsx --export conversationLibrary --prompt-options promptOptions --out src/generated/chat.txt",
+    "audit:components": "node scripts/audit-components.mjs",
+    "test": "node --test demo/*.test.mjs && node scripts/audit-components.mjs --check",
+    "test:chat-browser": "node scripts/check-chat-rendering.mjs"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.7.0",
@@ -57,6 +60,7 @@
     "@types/react-dom": "^19.0.0",
     "csv-parse": "^7.0.3",
     "next-themes": "^0.4.6",
+    "playwright": "1.59.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "shiki": "^4.2.0",

@@ -15,11 +15,11 @@
     },
     "LineChart": {
       "signature": "LineChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string)",
-      "description": "Change over ordered time periods.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
+      "description": "Change over ordered time periods.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries — Named data series sharing the category axis and unit.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
     },
     "BarChart": {
       "signature": "BarChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string)",
-      "description": "Compare quantities across named categories.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
+      "description": "Compare quantities across named categories.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries — Named data series sharing the category axis and unit.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
     },
     "CompositionChart": {
       "signature": "CompositionChart(title: string, periods: string[], series: {name: string, values: number[]}[], unit: string)",
@@ -491,7 +491,7 @@
           "unit"
         ],
         "additionalProperties": false,
-        "description": "Change over ordered time periods.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
+        "description": "Change over ordered time periods.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries — Named data series sharing the category axis and unit.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
       },
       "BarChart": {
         "type": "object",
@@ -545,7 +545,7 @@
           "unit"
         ],
         "additionalProperties": false,
-        "description": "Compare quantities across named categories.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
+        "description": "Compare quantities across named categories.\ntitle — Short heading that identifies what is measured.\ncategories — One axis label per observation, in display order.\nseries — Named data series sharing the category axis and unit.\nseries[].name — Legend label.\nseries[].values — One measurement for each axis label. Preserve gaps as null.\nunit — Unit shared by the data, for example visitors or degrees Celsius."
       },
       "CompositionChart": {
         "type": "object",

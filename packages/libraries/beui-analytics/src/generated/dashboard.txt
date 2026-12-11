@@ -40,12 +40,14 @@ trend — Optional measurements oldest to newest for the sparkline.
 LineChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string) — Change over ordered time periods.
 title — Short heading that identifies what is measured.
 categories — One axis label per observation, in display order.
+series — Named data series sharing the category axis and unit.
 series[].name — Legend label.
 series[].values — One measurement for each axis label. Preserve gaps as null.
 unit — Unit shared by the data, for example visitors or degrees Celsius.
 BarChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string) — Compare quantities across named categories.
 title — Short heading that identifies what is measured.
 categories — One axis label per observation, in display order.
+series — Named data series sharing the category axis and unit.
 series[].name — Legend label.
 series[].values — One measurement for each axis label. Preserve gaps as null.
 unit — Unit shared by the data, for example visitors or degrees Celsius.

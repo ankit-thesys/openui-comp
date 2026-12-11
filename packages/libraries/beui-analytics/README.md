@@ -8,6 +8,14 @@ Chat and dashboard artifacts accept all 17 beUI charts, plus Metric, DataTable, 
 
 Each shared component lives under `src/lib/<Component>/`. Its `schema.ts` exports a described Zod schema and inferred props type. Its `index.tsx` binds that schema to the beUI renderer. `src/lib/defineComponents.ts` registers the same blocks in both roots. The chat and dashboard folders each own their library and prompt options. Run `pnpm generate` after changing the model-facing contract.
 
+## Catalog coverage and research tools
+
+[The component audit](docs/specs/component-audit.md) lists every installed web registry entry, its actual chat and dashboard contracts, and the location of each schema. The Components page filters by integration status and shows executable examples. Use **Use with my data** to edit a chat prompt for a supported block, or **Preview in chat** to open the upstream example.
+
+The local backend calls Thesys development web and image search with the existing server-side development key. Web results display source links. Image results display an expandable gallery with attribution. Ask to see saved dashboards to open an artifact from the same development workspace.
+
+After a schema change run `pnpm generate`, `pnpm audit:components` and `pnpm test`. The audit verifies preview files, real OpenUI parsing, Zod validation and the prompt examples for both kits. With the local demo running, use `pnpm test:chat-browser` to mount every registered chat example and gallery preview in Chrome. It supplies deterministic tool results to the real chat renderer and makes no model requests. To compare the local inventory against a downloaded beUI registry index, pass `--registry /path/to/index.json` to the audit.
+
 ## Run
 
 Use Node 24 and pnpm at the fork root.

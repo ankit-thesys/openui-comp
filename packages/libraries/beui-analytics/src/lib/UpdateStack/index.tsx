@@ -1,0 +1,29 @@
+"use client";
+import { defineComponent } from "@openuidev/react-lang";
+import { Panel } from "../../components/Panel";
+import { NotificationStack } from "../../vendor/components/motion/notification-stack";
+import { UpdateStackSchema } from "./schema";
+
+export const UpdateStack = defineComponent({
+  name: "UpdateStack",
+  description: "Browse a stack of actual updates, newest first.",
+  props: UpdateStackSchema,
+  component: ({ props }) => {
+    const result = UpdateStackSchema.safeParse(props);
+    if (!result.success) return null;
+    const p = result.data;
+    return (
+      <Panel title={p.title}>
+        <NotificationStack
+          items={p.updates.map((u, i) => ({
+            id: String(i),
+            title: u.title,
+            description: u.detail,
+            trailing: u.time,
+          }))}
+        />
+      </Panel>
+    );
+  },
+});
+export * from "./schema";

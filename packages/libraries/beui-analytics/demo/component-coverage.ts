@@ -1,0 +1,118 @@
+import chat from "../src/generated/chat.spec.json";
+import dashboard from "../src/generated/dashboard.spec.json";
+import examples from "../src/lib/chat/prompt-options/block-examples.json";
+import entries from "./dictionary.json";
+const exampleArgs: Record<string, unknown[]> = examples;
+export const blockExample = (name: string) =>
+  exampleArgs[name]
+    ? name + "(" + exampleArgs[name].map((a) => JSON.stringify(a)).join(", ") + ")"
+    : undefined;
+
+// An entry names the OpenUI block that actually renders this registry item.
+// Host-only controls and gallery previews have no independent model contract.
+const bindings: Record<string, string[]> = {
+  "like-button": ["FeedbackActions"],
+  "upvote-button": ["FeedbackActions"],
+  "follow-button": ["FeedbackActions"],
+  "bookmark-button": ["FeedbackActions"],
+  "pin-button": ["FeedbackActions"],
+  "clap-button": ["FeedbackActions"],
+  "reaction-picker": ["FeedbackActions"],
+  "task-check": ["FeedbackActions"],
+  "sortable-stack": ["RankedList"],
+  "file-diff": ["FileChanges"],
+  "copy-button": ["CopyText"],
+  "color-picker": ["ColorChoice"],
+  "color-selector": ["ColorChoice"],
+  collapsible: ["Glossary"],
+  tooltip: ["Glossary"],
+  "project-folder": ["DocumentFolder"],
+  "notification-stack": ["UpdateStack"],
+  drawer: ["DetailsPanel"],
+  "bottom-sheet": ["DetailsPanel"],
+  "morphing-modal": ["DetailsPanel"],
+  "center-morph-modal": ["DetailsPanel"],
+  popover: ["DetailsPanel"],
+  switch: ["PreferenceToggle"],
+  "range-slider": ["AmountControl"],
+  crash: ["GameRound"],
+  mines: ["GameRound"],
+  plinko: ["GameRound"],
+  "slide-game": ["GameRound"],
+  combobox: ["ChoicePicker"],
+  "multi-select": ["ChoicePicker"],
+  bookshelf: ["ReadingShelf"],
+  timeline: ["Timeline"],
+  "before-after-slider": ["ImageComparison"],
+  "image-viewer": ["ImageGallery"],
+  alert: ["Notice"],
+  "arc-picker": ["ChoicePicker"],
+  "wheel-picker": ["ChoicePicker"],
+  radio: ["ChoicePicker"],
+  select: ["ChoicePicker", "SegmentFilter", "FilterBar"],
+  tabs: ["TabbedNotes"],
+  card: ["Brief", "Metric"],
+  button: ["BookReader"],
+  checkbox: ["TaskChecklist"],
+  "date-range-picker": ["Activity", "DateWindow", "FilterBar"],
+  number: ["Metric"],
+  table: ["DataTable"],
+  "bouncy-accordion": ["DetailList"],
+  "qr-code": ["LinkCard"],
+  "poll-vote": ["QuickPoll"],
+  "star-rating": ["BookReader"],
+  "todo-list": ["TaskProgress"],
+  "code-block": ["CodeSnippet"],
+  citations: ["SourceList"],
+  "approval-card": ["Activity", "ReviewQuestions"],
+  "approval-card-question": ["Activity", "ReviewQuestions"],
+  "card-folder": ["Activity"],
+  "card-dealer": ["Activity"],
+  "flight-seat-map": ["Activity"],
+  "availability-scheduler": ["WeeklyHours"],
+  "swipe-deck": ["ShortlistDeck"],
+};
+const host: Record<string, string> = {
+  "agent-activity": "Agent tool and run events",
+  "chat-app": "Workspace chat shell",
+  "message-bubble": "User message",
+  message: "Conversation turn",
+  "message-scroller": "Message history",
+  "prompt-input": "Chat composer",
+  "streaming-response": "Streaming answer",
+  "theme-toggle": "Workspace theme",
+  "animated-sidebar": "Workspace navigation",
+  input: "Dashboard studio title field",
+};
+const chatSpec: Record<string, { signature: string; description: string }> = chat.components;
+const dashSpec: Record<string, { signature: string; description: string }> = dashboard.components;
+export function coverageOf(slug: string, category: string) {
+  const names =
+    category === "sounds"
+      ? ["SoundPalette"]
+      : category === "charts"
+        ? [
+            slug
+              .split("-")
+              .map((s) => s[0].toUpperCase() + s.slice(1))
+              .join(""),
+          ]
+        : (bindings[slug] ?? []);
+  const chatNames = names.filter((n) => Object.hasOwn(chatSpec, n));
+  const dashboardNames = names.filter((n) => Object.hasOwn(dashSpec, n));
+  return {
+    chat: chatNames,
+    dashboard: dashboardNames,
+    host: host[slug],
+    signatures: chatNames.map((n) => chatSpec[n].signature),
+    examples: chatNames.map(blockExample),
+    status: chatNames.length
+      ? "Chat block"
+      : dashboardNames.length
+        ? "Dashboard block"
+        : host[slug]
+          ? "App control"
+          : "Gallery preview",
+  };
+}
+export const catalogCoverage = entries.map((e) => ({ ...e, ...coverageOf(e.slug, e.category) }));
