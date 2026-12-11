@@ -35,8 +35,15 @@ import {
   TimelineSelectionProvider,
 } from "../src/conversation";
 import type { Choice, Experience } from "../src/experience-state";
+import { ReadingHost } from "../src/reading";
+import type { PageData, ReadingPosition } from "../src/reading-schema";
 import type { TimelineSelection } from "../src/timeline-schema";
 import { ComponentSamples } from "./Dictionary";
+async function loadBookPage(id: number, page: number, signal: AbortSignal): Promise<PageData> {
+  const r = await fetch("/api/books/" + id + "?page=" + page, { signal });
+  if (!r.ok) throw Error("Page unavailable");
+  return r.json();
+}
 type Turn = {
   id: number;
   question: string;
@@ -53,6 +60,7 @@ type Turn = {
   phase: string;
   program?: string;
   chatPrograms?: string[];
+  readingPosition?: ReadingPosition;
   selectedMilestone?: TimelineSelection;
   artifactResponse?: string;
   board?: Board;
@@ -106,6 +114,7 @@ function App() {
         question: t.question,
         answer:
           [
+            t.readingPosition && "Currently reading: " + JSON.stringify(t.readingPosition),
             t.selectedMilestone &&
               "Selected timeline milestone: " + JSON.stringify(t.selectedMilestone),
             ...(t.chatPrograms ?? []),
@@ -404,36 +413,45 @@ function App() {
                           </StreamingResponse>
                         )}
                         {(t.experience || t.components || Boolean(t.chatPrograms?.length)) && (
-                          <TimelineSelectionProvider
-                            value={(event) => update(t.id, { selectedMilestone: event })}
+                          <ReadingHost
+                            value={{
+                              loadPage: loadBookPage,
+                              onPosition: (position) => update(t.id, { readingPosition: position }),
+                            }}
                           >
-                            <ConversationHost
-                              value={{
-                                onChoice:
-                                  !busy && lastFlow?.id === t.id ? (a, q) => ask(q, a) : undefined,
-                                renderExamples: (names) => <ComponentSamples slugs={names} />,
-                              }}
+                            <TimelineSelectionProvider
+                              value={(event) => update(t.id, { selectedMilestone: event })}
                             >
-                              {t.chatPrograms?.map((response, i) => (
-                                <Renderer
-                                  key={i}
-                                  library={conversationLibrary}
-                                  response={response}
-                                />
-                              ))}
-                              {(t.experience || t.components) && (
-                                <Renderer
-                                  library={conversationLibrary}
-                                  response={
-                                    "root = Conversation([block])\nblock = " +
-                                    (t.experience
-                                      ? "Activity(" + JSON.stringify(t.experience) + ")"
-                                      : "ComponentExamples(" + JSON.stringify(t.components) + ")")
-                                  }
-                                />
-                              )}
-                            </ConversationHost>
-                          </TimelineSelectionProvider>
+                              <ConversationHost
+                                value={{
+                                  onChoice:
+                                    !busy && lastFlow?.id === t.id
+                                      ? (a, q) => ask(q, a)
+                                      : undefined,
+                                  renderExamples: (names) => <ComponentSamples slugs={names} />,
+                                }}
+                              >
+                                {t.chatPrograms?.map((response, i) => (
+                                  <Renderer
+                                    key={i}
+                                    library={conversationLibrary}
+                                    response={response}
+                                  />
+                                ))}
+                                {(t.experience || t.components) && (
+                                  <Renderer
+                                    library={conversationLibrary}
+                                    response={
+                                      "root = Conversation([block])\nblock = " +
+                                      (t.experience
+                                        ? "Activity(" + JSON.stringify(t.experience) + ")"
+                                        : "ComponentExamples(" + JSON.stringify(t.components) + ")")
+                                    }
+                                  />
+                                )}
+                              </ConversationHost>
+                            </TimelineSelectionProvider>
+                          </ReadingHost>
                         )}
                         {t.references && (
                           <ul className="space-y-1">
@@ -492,7 +510,7 @@ function App() {
                 loading={busy}
                 onStop={() => active.current?.abort()}
                 placeholder="Message Claude…"
-                maxLength={1200}
+                maxLength={12000}
               />
               <p className="mt-2 text-center text-xs text-muted-foreground">
                 Claude · local demo workspace

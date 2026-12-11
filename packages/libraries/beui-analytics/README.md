@@ -19,7 +19,7 @@ scripts/keys.sh run QA -- "$PWD/scripts/keys.sh" run openui-comp -- pnpm --dir "
 
 **Dashboard** creates a saved Thesys development artifact. Ask a follow-up in the left pane to edit the selected artifact. The right pane streams its OpenUI program and resolves its queries with the SDK interpreter. Reopen it from the saved list or its URL. Each browser in this local demo shares the user `beui-artifact-studio`.
 
-**Travel** resolves destinations and three-day forecasts through Open-Meteo and displays the location on OpenStreetMap. Try “Map Porto and check its forecast,” then ask for a weekend itinerary. Flight selection and seat reservations use sample inventory. **Chat** also offers the reading and game flows. **Components** shows the installed beUI dictionary and interactive examples.
+**Travel** resolves destinations and three-day forecasts through Open-Meteo and displays the location on OpenStreetMap. Try “Map Porto and check its forecast,” then ask for a weekend itinerary. Flight selection and seat reservations use sample inventory. **Chat** can build a reading shelf from the Project Gutenberg catalog, open its plain-text editions, or turn supplied text and original writing into readable books. **Components** shows the installed beUI dictionary and interactive examples.
 
 ## Use the library
 

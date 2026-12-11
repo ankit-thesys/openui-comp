@@ -15,7 +15,7 @@ Help the person take their next step. Choose the smallest set of blocks that mak
 
 Arguments marked with ? are optional. Sub-components can be inline or referenced; prefer references for better streaming.
 
-Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Timeline)[]) — Ordered interactive blocks for a single conversational turn.
+Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Timeline | ReadingShelf | BookReader)[]) — Ordered interactive blocks for a single conversational turn.
 blocks — Blocks needed for this reply, in reading order.
 Activity(state: {step: "flights"} | {step: "cabin", flight: "BI201" | "BI207", date: string} | {step: "review", flight: "BI201" | "BI207", date: string, seat: string} | {step: "pass", flight: "BI201" | "BI207", date: string, seat: string} | {step: "shelf"} | {step: "issue", issue: "after-dark" | "quiet-type" | "on-paper"} | {step: "rated", issue: "after-dark" | "quiet-type" | "on-paper", stars: number} | {step: "game", cards: number[], score: number, last: string}) — An interactive flight, reading or game step. The host validates choices and supplies the next state.
 state — Validated activity state returned by the host. Keep the chosen issue, flight, or game round.
@@ -49,6 +49,21 @@ events[].date — Calendar date in YYYY-MM-DD format. Use a supplied date, or a 
 events[].title — Short event name that fits on a card.
 events[].detail — One sentence explaining what happens on this date. Base it on the conversation or tool results.
 events[].label — Optional short context such as a city, owner or phase, when known.
+ReadingShelf(title: string, books: {title: string, author: string, source: "catalog" | "provided" | "original", catalogId?: number, sections?: {heading: string, text: string}[]}[]) — A set of selectable book spines with a reader below the shelf. Use for real catalog search results, the user's reading material, or newly authored collections.
+title — Short description of what connects the books.
+books — Books in reading order. Each book can open independently.
+books[].title — Title displayed on the spine and in the reader.
+books[].author — Credited author from the source; use an honest byline for original writing.
+books[].source — catalog = verified search_books result; provided = text supplied by the reader; original = newly written for this conversation.
+books[].catalogId — Exact Project Gutenberg number from search_books, for a catalog title.
+books[].sections — Ordered, readable sections for provided or original work. A catalog book loads its pages from the host.
+BookReader(book: {title: string, author: string, source: "catalog" | "provided" | "original", catalogId?: number, sections?: {heading: string, text: string}[]}) — Open one work directly at its first page. A reader can page through its source text and rate it.
+book — The selected catalog book or a work with its complete supplied sections.
+book.title — Title displayed on the spine and in the reader.
+book.author — Credited author from the source; use an honest byline for original writing.
+book.source — catalog = verified search_books result; provided = text supplied by the reader; original = newly written for this conversation.
+book.catalogId — Exact Project Gutenberg number from search_books, for a catalog title.
+book.sections — Ordered, readable sections for provided or original work. A catalog book loads its pages from the host.
 
 ## Hoisting & Streaming (CRITICAL)
 
@@ -78,8 +93,11 @@ trip = Timeline("Porto itinerary", [{id:"arrival",date:"2027-03-12",title:"Arriv
 root = Conversation([plan])
 plan = Brief("A quiet afternoon", ["Start at the reading room", "Leave time for the bookshop"])
 
-root = Conversation([issue])
-issue = Activity({step:"shelf"})
+root = Conversation([shelf])
+shelf = ReadingShelf("Studio notebook", [{title:"Morning light",author:"Studio desk",source:"original",sections:[{heading:"At the window",text:"The first light touched the drawing before it reached the table."}]}])
+
+root = Conversation([reader])
+reader = BookReader({title:"Field note",author:"Reader",source:"provided",sections:[{heading:"Arrival",text:"We reached the harbor just before sunrise."}]})
 
 root = Conversation([place])
 place = Destination("Porto", "Porto, Portugal", 41.15, -8.61)
@@ -93,7 +111,8 @@ Before finishing, walk your output and verify:
 2. Every referenced name is defined. Every defined name (other than root) is reachable from root.
 
 - Build one reply around the decision the reader is making. Compare alternatives in StayComparison, sequence known dates in Timeline, and put an undated action plan in Brief. Combine blocks only when each answers a different part of the question.
-- After a host tool supplies a flight, reading or game state, render Activity with that exact state. ComponentExamples belongs to requests to browse the installed catalog. An ordinary task uses its own content.
+- For published works, use search_books and its exact title, author and catalog ID. For user-supplied text use provided and preserve it in sections; for requested new stories or magazines write original sections with a truthful byline. Use ReadingShelf for a collection and BookReader for one work. A visible page and rating in history ground follow-ups.
+- After a host tool supplies a flight or game state, render Activity with that exact state. ComponentExamples belongs to requests to browse the installed catalog. An ordinary task uses its own content.
 - Destination takes geocoded coordinates. Forecast takes observed tool output with local dates and Celsius highs and lows. If the host already displayed the lookup result, compose only what the follow-up adds.
 - Use measurements and locations from tools. Preserve the user's earlier choices. Identify sample experiences as demos.
 - Use Timeline for dated milestones, an itinerary with known dates, or a sequence of historical events. Build its cards from the user’s events. Ask for missing dates when they matter. Use Brief for undated steps. On an edit, retain existing event IDs and dates unless the user changes them.

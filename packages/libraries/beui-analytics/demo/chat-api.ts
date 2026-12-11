@@ -21,6 +21,7 @@ import { readFileSync } from "node:fs";
 import chatSpec from "../src/generated/chat.spec.json";
 import type { AgentEvent, ToolName } from "./agent-events";
 import { category, dashboards, owner, range, runSignupQuery, scope } from "./dashboard";
+import { bookSearch, readingProblems, searchBooks } from "./reading-api";
 import { lookupTrip, tripLookup } from "./travel";
 const chatPrompt = readFileSync(new URL("../src/generated/chat.txt", import.meta.url), "utf8");
 const replyParser = createParser(chatSpec.schema, chatSpec.root);
@@ -32,13 +33,13 @@ const input = z.object({
   history: z
     .array(
       z.object({
-        question: z.string().max(1200),
+        question: z.string().max(12000),
         answer: z.string().max(6000),
         filters: scope.optional(),
       }),
     )
     .max(5),
-  question: z.string().trim().min(1).max(1200),
+  question: z.string().trim().min(1).max(12000),
   filters: scope,
   artifactId: z.string().max(160).optional(),
   board: z.object({ title: z.string().max(100), views: chartViews }),
@@ -72,6 +73,12 @@ const properties = {
   },
 };
 const availableTools: Anthropic.Tool[] = [
+  {
+    name: "search_books",
+    description:
+      "Find readable published English-language books by author, title or subject in Project Gutenberg. The exact limit you pass is displayed as a shelf immediately; use the requested count and match field. set openBook when the person asks to read one named title. For a general shelf choose relevant catalog keywords. For original writing or pasted material compose a ReadingShelf or BookReader with sections.",
+    input_schema: z.toJSONSchema(bookSearch) as Anthropic.Tool.InputSchema,
+  },
   {
     name: "render_timeline",
     description:
@@ -109,10 +116,10 @@ const availableTools: Anthropic.Tool[] = [
   {
     name: "open_experience",
     description:
-      "Start an interactive activity: pick a demo flight and seat, browse and rate magazine issues, or play five rounds of higher or lower. Use for a request to do the activity.",
+      "Start an interactive activity: pick a demo flight and seat, or play five rounds of higher or lower. Use for a request to do the activity.",
     input_schema: {
       type: "object",
-      properties: { activity: { type: "string", enum: ["flight", "reading", "game"] } },
+      properties: { activity: { type: "string", enum: ["flight", "game"] } },
       required: ["activity"],
     },
   },
@@ -183,7 +190,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
     let body = "";
     for await (const chunk of req) {
       body += chunk;
-      if (body.length > 50000) {
+      if (body.length > 120000) {
         reject(413, "Chat request is too large.");
         return;
       }
@@ -334,6 +341,51 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           });
           evidenceForReply = { error: "Location service unavailable. Offer to retry." };
         }
+      } else if (name === "search_books") {
+        const args = bookSearch.parse(argsInput);
+        try {
+          const books = await searchBooks(args);
+          const chatProgram = books.length
+            ? "root = Conversation([reading])\nreading = " +
+              (args.openBook
+                ? "BookReader(" + JSON.stringify(books[0]) + ")"
+                : "ReadingShelf(" +
+                  JSON.stringify(args.query + " · reading shelf") +
+                  "," +
+                  JSON.stringify(books) +
+                  ")")
+            : "";
+          send({
+            type: "tool.result",
+            id,
+            name,
+            filters,
+            views: [],
+            program: "",
+            chatProgram,
+            summary: books.length
+              ? books.length + " works found in Project Gutenberg"
+              : "No matching books",
+          });
+          evidenceForReply = {
+            query: args.query,
+            books,
+            opened: args.openBook ? books[0]?.title : undefined,
+          };
+        } catch {
+          send({
+            type: "tool.result",
+            id,
+            name,
+            filters,
+            views: [],
+            program: "",
+            summary: "Catalog unavailable",
+          });
+          evidenceForReply = {
+            error: "Catalog unavailable. Offer a retry or to read text the user supplies.",
+          };
+        }
       } else if (name === "render_timeline") {
         const timeline = timelineSchema.parse(argsInput);
         const chatProgram =
@@ -359,6 +411,12 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           .parse(argsInput);
         const parsedReply = replyParser.parse(chatProgram);
         const problems = parsedReply.meta.errors.map((e) => e.message);
+        problems.push(
+          ...(await readingProblems(parsedReply.root?.props.blocks, [
+            ...history.map((t) => t.question),
+            question,
+          ])),
+        );
         if (parsedReply.root?.typeName !== chatSpec.root)
           problems.push("Start with root = Conversation([...]).");
         if (parsedReply.meta.unresolved.length)
@@ -393,7 +451,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
               ],
             },
           );
-          nextTools = tools.filter((t) => t.name === "compose_reply");
+          nextTools = tools.filter((t) => t.name === "compose_reply" || t.name === "search_books");
           continue;
         }
         send({
@@ -411,15 +469,11 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
         const draw = () => randomInt(1, 14);
         let next: Experience;
         if (name === "open_experience") {
-          const { activity } = z
-            .object({ activity: z.enum(["flight", "reading", "game"]) })
-            .parse(argsInput);
+          const { activity } = z.object({ activity: z.enum(["flight", "game"]) }).parse(argsInput);
           next =
             activity === "flight"
               ? { step: "flights" }
-              : activity === "reading"
-                ? { step: "shelf" }
-                : { step: "game", cards: [draw()], score: 0, last: "" };
+              : { step: "game", cards: [draw()], score: 0, last: "" };
         } else {
           if (!experience) throw Error("Open an activity first.");
           const { choice } = z.object({ choice: actionSchema }).parse(argsInput);

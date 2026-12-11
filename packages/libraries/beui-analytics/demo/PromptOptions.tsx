@@ -7,7 +7,10 @@ const starters = [
     "Turn our launch dates into a timeline: design review on January 11, 2027, pilot on January 18, and public launch on February 1.",
   ],
   ["Pick a flight seat", "I'd like to pick a seat on a demo flight."],
-  ["Browse the reading shelf", "Find me a magazine to read."],
+  [
+    "Browse the reading shelf",
+    "Build a reading shelf of six detective stories from Project Gutenberg that I can open and read.",
+  ],
   ["Play higher or lower", "Let's play higher or lower."],
   ["Build a conversion dashboard", "Build me a signup dashboard. Where are we losing people?"],
 ] as const;

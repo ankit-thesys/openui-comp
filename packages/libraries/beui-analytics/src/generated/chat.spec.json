@@ -2,7 +2,7 @@
   "root": "Conversation",
   "components": {
     "Conversation": {
-      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Timeline)[])",
+      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Timeline | ReadingShelf | BookReader)[])",
       "description": "Ordered interactive blocks for a single conversational turn.\nblocks — Blocks needed for this reply, in reading order."
     },
     "Activity": {
@@ -32,6 +32,14 @@
     "Timeline": {
       "signature": "Timeline(title: string, events: {id: string, date: string, title: string, detail: string, label?: string}[])",
       "description": "An interactive chronological sequence of real or proposed milestones. Use for dated project plans, trips and histories. Each card can be selected by pointer or keyboard.\ntitle — Name of the project, trip or history represented by these events.\nevents — Dated milestones in chronological order. Keep separate events on the same date in their intended order.\nevents[].id — Unique stable identifier, such as beta-launch. Keep this ID if the date or wording changes.\nevents[].date — Calendar date in YYYY-MM-DD format. Use a supplied date, or a proposed date when the person asks you to schedule one.\nevents[].title — Short event name that fits on a card.\nevents[].detail — One sentence explaining what happens on this date. Base it on the conversation or tool results.\nevents[].label — Optional short context such as a city, owner or phase, when known."
+    },
+    "ReadingShelf": {
+      "signature": "ReadingShelf(title: string, books: {title: string, author: string, source: \"catalog\" | \"provided\" | \"original\", catalogId?: number, sections?: {heading: string, text: string}[]}[])",
+      "description": "A set of selectable book spines with a reader below the shelf. Use for real catalog search results, the user's reading material, or newly authored collections.\ntitle — Short description of what connects the books.\nbooks — Books in reading order. Each book can open independently.\nbooks[].title — Title displayed on the spine and in the reader.\nbooks[].author — Credited author from the source; use an honest byline for original writing.\nbooks[].source — catalog = verified search_books result; provided = text supplied by the reader; original = newly written for this conversation.\nbooks[].catalogId — Exact Project Gutenberg number from search_books, for a catalog title.\nbooks[].sections — Ordered, readable sections for provided or original work. A catalog book loads its pages from the host."
+    },
+    "BookReader": {
+      "signature": "BookReader(book: {title: string, author: string, source: \"catalog\" | \"provided\" | \"original\", catalogId?: number, sections?: {heading: string, text: string}[]})",
+      "description": "Open one work directly at its first page. A reader can page through its source text and rate it.\nbook — The selected catalog book or a work with its complete supplied sections.\nbook.title — Title displayed on the spine and in the reader.\nbook.author — Credited author from the source; use an honest byline for original writing.\nbook.source — catalog = verified search_books result; provided = text supplied by the reader; original = newly written for this conversation.\nbook.catalogId — Exact Project Gutenberg number from search_books, for a catalog title.\nbook.sections — Ordered, readable sections for provided or original work. A catalog book loads its pages from the host."
     }
   },
   "schema": {
@@ -61,6 +69,12 @@
       },
       "Timeline": {
         "$ref": "#/$defs/Timeline"
+      },
+      "ReadingShelf": {
+        "$ref": "#/$defs/ReadingShelf"
+      },
+      "BookReader": {
+        "$ref": "#/$defs/BookReader"
       }
     },
     "required": [
@@ -71,7 +85,9 @@
       "Forecast",
       "StayComparison",
       "Brief",
-      "Timeline"
+      "Timeline",
+      "ReadingShelf",
+      "BookReader"
     ],
     "additionalProperties": false,
     "$defs": {
@@ -102,6 +118,12 @@
                 },
                 {
                   "$ref": "#/$defs/Timeline"
+                },
+                {
+                  "$ref": "#/$defs/ReadingShelf"
+                },
+                {
+                  "$ref": "#/$defs/BookReader"
                 }
               ]
             }
@@ -533,6 +555,143 @@
         ],
         "additionalProperties": false,
         "description": "An interactive chronological sequence of real or proposed milestones. Use for dated project plans, trips and histories. Each card can be selected by pointer or keyboard.\ntitle — Name of the project, trip or history represented by these events.\nevents — Dated milestones in chronological order. Keep separate events on the same date in their intended order.\nevents[].id — Unique stable identifier, such as beta-launch. Keep this ID if the date or wording changes.\nevents[].date — Calendar date in YYYY-MM-DD format. Use a supplied date, or a proposed date when the person asks you to schedule one.\nevents[].title — Short event name that fits on a card.\nevents[].detail — One sentence explaining what happens on this date. Base it on the conversation or tool results.\nevents[].label — Optional short context such as a city, owner or phase, when known."
+      },
+      "ReadingShelf": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "books": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "author": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "catalog",
+                    "provided",
+                    "original"
+                  ]
+                },
+                "catalogId": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "sections": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "heading",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "author",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "books"
+        ],
+        "additionalProperties": false,
+        "description": "A set of selectable book spines with a reader below the shelf. Use for real catalog search results, the user's reading material, or newly authored collections.\ntitle — Short description of what connects the books.\nbooks — Books in reading order. Each book can open independently.\nbooks[].title — Title displayed on the spine and in the reader.\nbooks[].author — Credited author from the source; use an honest byline for original writing.\nbooks[].source — catalog = verified search_books result; provided = text supplied by the reader; original = newly written for this conversation.\nbooks[].catalogId — Exact Project Gutenberg number from search_books, for a catalog title.\nbooks[].sections — Ordered, readable sections for provided or original work. A catalog book loads its pages from the host."
+      },
+      "BookReader": {
+        "type": "object",
+        "properties": {
+          "book": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "author": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "catalog",
+                  "provided",
+                  "original"
+                ]
+              },
+              "catalogId": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sections": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "heading": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "heading",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "title",
+              "author",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "book"
+        ],
+        "additionalProperties": false,
+        "description": "Open one work directly at its first page. A reader can page through its source text and rate it.\nbook — The selected catalog book or a work with its complete supplied sections.\nbook.title — Title displayed on the spine and in the reader.\nbook.author — Credited author from the source; use an honest byline for original writing.\nbook.source — catalog = verified search_books result; provided = text supplied by the reader; original = newly written for this conversation.\nbook.catalogId — Exact Project Gutenberg number from search_books, for a catalog title.\nbook.sections — Ordered, readable sections for provided or original work. A catalog book loads its pages from the host."
       }
     }
   }

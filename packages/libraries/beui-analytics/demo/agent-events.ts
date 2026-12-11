@@ -4,6 +4,7 @@ import type { View } from "./data";
 import type { Experience } from "../src/experience-state";
 export type Board = { title: string; views: View[]; filters: AnalyticsFilters };
 export type ToolName =
+  | "search_books"
   | "lookup_destination"
   | "render_timeline"
   | "compose_reply"

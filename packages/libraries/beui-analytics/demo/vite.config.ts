@@ -3,15 +3,18 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { chatApi } from "./chat-api";
 import { artifactApi } from "./cloud-api";
+import { readingApi } from "./reading-api";
 const root = fileURLToPath(new URL(".", import.meta.url));
 const api: Plugin = {
   name: "anthropic-chat",
   configureServer(s) {
     s.middlewares.use("/api/chat", chatApi);
+    s.middlewares.use("/api/books", readingApi);
     s.middlewares.use("/api/artifacts", artifactApi);
   },
   configurePreviewServer(s) {
     s.middlewares.use("/api/chat", chatApi);
+    s.middlewares.use("/api/books", readingApi);
     s.middlewares.use("/api/artifacts", artifactApi);
   },
 };
