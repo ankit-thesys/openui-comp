@@ -7,7 +7,9 @@ export const TabbedNotesSchema = z.object({
     .array(z.object({ label: z.string().min(1), body: z.string().min(1) }))
     .min(1)
     .max(12)
-    .describe("Ordered, named panels containing the person’s actual information."),
+    .describe(
+      "Ordered, named panels containing the person’s actual information. Bodies support Markdown.",
+    ),
   style: z
     .enum(["tabs", "reorder", "compact", "rail"])
     .optional()

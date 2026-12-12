@@ -2,6 +2,7 @@
 import { defineComponent } from "@openuidev/react-lang";
 import { FileText } from "lucide-react";
 import { useState } from "react";
+import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import { Panel } from "../../components/Panel";
 import { ExpandableTabs } from "../../vendor/components/motion/expandable-tabs";
 import { MorphingTabs } from "../../vendor/components/motion/morphing-tabs";
@@ -21,7 +22,7 @@ export const TabbedNotes = defineComponent({
     const items = p.items.map((item, i) => ({
       id: String(i),
       label: item.label,
-      content: <p>{item.body}</p>,
+      content: <MarkDownRenderer textMarkdown={item.body} />,
       icon: <FileText />,
     }));
     if (p.style === "rail")
@@ -35,7 +36,7 @@ export const TabbedNotes = defineComponent({
             onActiveChange={setActive}
           />
           <h4>{p.items[Number(active)]?.label}</h4>
-          <p>{p.items[Number(active)]?.body}</p>
+          <MarkDownRenderer textMarkdown={p.items[Number(active)]?.body ?? ""} />
         </Panel>
       );
     if (p.style === "compact")
@@ -62,7 +63,7 @@ export const TabbedNotes = defineComponent({
           </TabsList>
           {p.items.map((s, i) => (
             <TabsContent key={i} value={String(i)}>
-              {s.body}
+              <MarkDownRenderer textMarkdown={s.body} />
             </TabsContent>
           ))}
         </Tabs>

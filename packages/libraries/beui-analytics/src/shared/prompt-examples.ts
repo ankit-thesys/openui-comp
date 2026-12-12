@@ -1,6 +1,7 @@
 import fixtures from "../lib/chat/prompt-options/block-examples.json";
 // Both libraries use the same signatures. Only the root changes.
 export const dataRules = [
+  "Use Markdown for narrative alongside a chart or form, instructions, or a short report. Write the content once. Use **bold**, *emphasis*, links and inline code in short descriptions and comparisons. Keep identifiers, form field names, options, button labels and raw values plain. Use Form or TaskChecklist for interactive inputs.",
   "Use Timeline for a chronology, dated itinerary or release plan. Keep exact dates, stable IDs and the other milestones when editing. If only event names are known, use those names as details. Separate events on the same day keep their order.",
 
   "Use Form for several named inputs that must be submitted together. Input changes are drafts. Use intent reply for an answer in chat and updateDashboard for an explicit edit of the active artifact. Keep stable distinct field names and use exact supplied select options.",
@@ -30,6 +31,8 @@ export function dataExamples(root: "Conversation" | "Dashboard") {
     ].join("\n");
   };
   return [
+    group("summary, total") +
+      '\nsummary = Markdown("### Dispatch update\\n\\n**18 of 24** orders shipped. Review the remaining orders before pickup.")\ntotal = Metric("Shipped", @ShareOf(18,24), "percent", "**6** pending pickup")',
     bundle("LineChart", "Sparkline"),
     bundle("DonutChart", "Treemap"),
     bundle("FunnelChart", "SankeyChart"),

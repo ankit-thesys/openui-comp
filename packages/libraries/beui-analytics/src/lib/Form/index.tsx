@@ -11,6 +11,7 @@ import {
   useTriggerAction,
 } from "@openuidev/react-lang";
 import { useId, useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { Button } from "../../vendor/components/motion/button";
 import { Checkbox } from "../../vendor/components/motion/checkbox";
 import { DateRangePickerDropdown } from "../../vendor/components/motion/date-range-picker";
@@ -134,7 +135,9 @@ export const Form = defineComponent({
             });
           }}
         >
-          <h3 className="font-semibold">{title}</h3>
+          <h3 className="font-semibold">
+            <InlineMarkdownRenderer content={title} links={false} />
+          </h3>
           {fields.map((field) => (
             <Field key={field.name} field={field} />
           ))}

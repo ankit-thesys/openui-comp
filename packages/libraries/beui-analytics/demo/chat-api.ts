@@ -827,6 +827,13 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
             ? "Search results already displayed"
             : "Prepared a conversational block",
           chatProgram: onlyExisting ? undefined : chatProgram,
+          // Copy prose from the validated program, without exposing the DSL or form state.
+          markdown: Array.isArray(blocks)
+            ? blocks
+                .filter((block) => block?.typeName === "Markdown")
+                .map((block) => block.props.text)
+                .join("\n\n") || undefined
+            : undefined,
           filters,
           views: [],
           program: "",

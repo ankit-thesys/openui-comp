@@ -2,6 +2,12 @@
 
 A React component library for OpenUI and a working demo with an analytics dashboard, Claude chat, and 206 interactive previews from the 205-entry beUI registry. The demo uses beUI Current in light and dark mode, with the upstream fonts, tokens, motion, and components.
 
+## Markdown and inline text
+
+Both kits accept `Markdown(text)` for prose alongside interactive blocks. Short fields such as metric comparisons and timeline captions accept inline emphasis, links and code. Keep form values, identifiers and labels plain. Use `DataTable` for sorting and `TaskChecklist` for interactive tasks.
+
+Import `MarkDownRenderer` (prop `textMarkdown`) or `InlineMarkdownRenderer` (prop `content`) from either kit and load `@openuidev/beui-analytics/styles.css`. These local ports of React Components use beUI typography and code blocks. Markdown images display their alt text. Use a media block for images.
+
 ## Shared charts and interactive blocks
 
 Chat and dashboard artifacts accept all 17 beUI charts, plus Metric, DataTable, DetailList and TaskChecklist. For example, paste a service status log in Chat, ask for a status bar and expandable incident notes, then tick an item in the follow-up checklist. Ask Chat to save the result as a dashboard to open it in the artifact workspace. The market charts take supplied observations. Chat uses the figures you enter. Enabling **Use sample signup data** adds the synthetic acquisition dataset for that conversation. Starter buttons place an editable example in the composer.

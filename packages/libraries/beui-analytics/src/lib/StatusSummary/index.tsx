@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { Panel } from "../../components/Panel";
 import { AnimatedBadge } from "../../vendor/components/motion/animated-badge";
 import { StatusIcon } from "../../vendor/components/motion/status-icon";
@@ -27,9 +28,11 @@ export const StatusSummary = defineComponent({
           {p.items.map((item, i) => (
             <li key={i} className="flex flex-wrap items-center gap-2">
               <StatusIcon status={icons[item.status]} />
-              <strong>{item.label}</strong>
+              <strong>
+                <InlineMarkdownRenderer content={item.label} />
+              </strong>
               <AnimatedBadge status={item.status}>{item.status}</AnimatedBadge>
-              {item.detail && <span>{item.detail}</span>}
+              {item.detail && <InlineMarkdownRenderer content={item.detail} />}
             </li>
           ))}
         </ul>

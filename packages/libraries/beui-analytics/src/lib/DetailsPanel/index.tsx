@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useState } from "react";
+import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import { BottomSheet } from "../../vendor/components/motion/bottom-sheet";
 import { Button } from "../../vendor/components/motion/button";
 import {
@@ -31,7 +32,7 @@ export const DetailsPanel = defineComponent({
     const content = (
       <div className="space-y-2 p-4">
         <h3>{p.title}</h3>
-        <p className="whitespace-pre-wrap">{p.text}</p>
+        <MarkDownRenderer textMarkdown={p.text} />
         <Button onClick={() => setOpen(false)}>Close</Button>
       </div>
     );

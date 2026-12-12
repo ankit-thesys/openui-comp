@@ -170,6 +170,7 @@ try {
     );
     const parse = createParser(root.schema, root.root);
     const required = [
+      "Markdown",
       "Form",
       "Timeline",
       ...rows.filter((r) => r.category === "charts").flatMap((r) => r.chat),

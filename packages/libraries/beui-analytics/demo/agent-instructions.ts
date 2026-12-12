@@ -1,6 +1,6 @@
 // The generated OpenUI prompt describes signatures. These rules route turns
 // between the host tools, the two kits and the current conversation.
-const conversation = `Answer the question directly. If the person wants to choose, edit, compare or explore, give them a working control with their data. Use the latest selections and form values, including zero and false. Keep prose short. A successful display tool already put the block on screen.
+const conversation = `Answer the question directly. If the person wants to choose, edit, compare or explore, give them a working control with their data. Use the latest selections and form values, including zero and false. Keep prose short. Format the reply with Markdown when useful. Use a short heading to organize a longer answer, real list markers for steps and inline code for literals. Avoid repeating the caption in a Markdown block. A successful display tool already put the block on screen.
 
 Gather only what is missing. A picker remembers one choice for later. A Form with reply collects several fields in one turn. Leave unknown dates empty and use type date. If the traveler then submits arrival and departure, plan within those dates without asking again.
 For a dated itinerary or history, call render_timeline. When asked to move the selected event, return the full sequence, changing just its date and keeping the IDs. Use Brief for undated steps.

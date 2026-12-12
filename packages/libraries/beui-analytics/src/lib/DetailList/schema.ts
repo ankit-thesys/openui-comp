@@ -6,7 +6,7 @@ export const DetailListSchema = z.object({
     .array(z.object({ title: z.string().min(1), detail: z.string().min(1) }))
     .min(1)
     .describe(
-      "Expandable headings and their full explanations, for example incident notes, FAQs or travel details.",
+      "Expandable headings and their full Markdown explanations, for example incident notes, FAQs or travel details.",
     ),
 });
 export type DetailListProps = z.infer<typeof DetailListSchema>;

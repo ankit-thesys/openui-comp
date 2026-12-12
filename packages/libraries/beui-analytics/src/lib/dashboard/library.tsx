@@ -3,6 +3,7 @@
 import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import { createContext, useContext, useEffect, useState } from "react";
 import { z } from "zod/v4";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { withFieldDescriptions } from "../../field-descriptions";
 import { SegmentFilter } from "../../segment-filter";
 import {
@@ -96,7 +97,9 @@ const Section = defineComponent({
   }),
   component: ({ props, renderNode }) => (
     <section className="col-span-full">
-      <h3 className="mb-3 font-semibold">{props.heading}</h3>
+      <h3 className="mb-3 font-semibold">
+        <InlineMarkdownRenderer content={props.heading} />
+      </h3>
       <div className="ba-grid">{renderNode(props.panels)}</div>
     </section>
   ),
@@ -113,7 +116,9 @@ const Dashboard = defineComponent({
   }),
   component: ({ props, renderNode }) => (
     <section className="ba-board" aria-label={props.title}>
-      <h2>{props.title}</h2>
+      <h2>
+        <InlineMarkdownRenderer content={props.title} />
+      </h2>
       <div className="ba-grid">{renderNode(props.children)}</div>
     </section>
   ),

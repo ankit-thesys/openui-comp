@@ -2,6 +2,7 @@
 import { defineComponent } from "@openuidev/react-lang";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Bookshelf, StarRating } from "./blocks";
+import { MarkDownRenderer } from "./components/MarkDownRenderer";
 import { BookReaderSchema } from "./lib/BookReader/schema";
 import {
   readingBook,
@@ -106,7 +107,7 @@ function Reader({
             aria-label="Reading text"
             className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-lg bg-background p-4 font-serif text-base leading-relaxed"
           >
-            {data.text}
+            {book.source === "catalog" ? data.text : <MarkDownRenderer textMarkdown={data.text} />}
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Button

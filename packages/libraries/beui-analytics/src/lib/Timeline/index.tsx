@@ -1,6 +1,8 @@
 "use client";
 import { defineComponent, useTriggerAction } from "@openuidev/react-lang";
 import { createContext, useContext, useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import { Button } from "../../vendor/components/motion/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../vendor/components/motion/card";
 import {
@@ -38,7 +40,9 @@ export const Timeline = defineComponent({
     return (
       <Card className="w-full min-w-0">
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
+          <CardTitle>
+            <InlineMarkdownRenderer content={title} />
+          </CardTitle>
         </CardHeader>
         <MotionTimeline
           aria-label={title}
@@ -65,7 +69,9 @@ export const Timeline = defineComponent({
                     }).format(new Date(e.date))}
                   </span>
                 ) : (
-                  <span className="line-clamp-4">{e.detail}</span>
+                  <span className="line-clamp-4">
+                    <InlineMarkdownRenderer content={e.detail} links={false} />
+                  </span>
                 )}
               </p>
             ),
@@ -74,13 +80,18 @@ export const Timeline = defineComponent({
         />
         <CardContent aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <strong>{focused.title}</strong>
+            <strong>
+              <InlineMarkdownRenderer content={focused.title} />
+            </strong>
             <time dateTime={focused.date} className="text-sm text-muted-foreground">
               {focused.date}
             </time>
           </div>
           {!sameAsTitle(focused) && (
-            <p className="mt-1 text-sm text-muted-foreground">{focused.detail}</p>
+            <MarkDownRenderer
+              className="mt-1 text-sm text-muted-foreground"
+              textMarkdown={focused.detail}
+            />
           )}
           <div className="mt-3 flex flex-wrap gap-2">
             <DateRangePicker

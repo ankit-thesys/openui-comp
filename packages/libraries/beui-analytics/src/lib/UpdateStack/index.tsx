@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { Panel } from "../../components/Panel";
 import { NotificationStack } from "../../vendor/components/motion/notification-stack";
 import { UpdateStackSchema } from "./schema";
@@ -18,7 +19,7 @@ export const UpdateStack = defineComponent({
           items={p.updates.map((u, i) => ({
             id: String(i),
             title: u.title,
-            description: u.detail,
+            description: u.detail && <InlineMarkdownRenderer content={u.detail} links={false} />,
             trailing: u.time,
           }))}
         />

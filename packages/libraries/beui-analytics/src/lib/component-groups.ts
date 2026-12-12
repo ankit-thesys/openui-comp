@@ -82,6 +82,7 @@ export const taskGroups = [
   {
     name: "Reading and documents",
     components: [
+      "Markdown",
       "FileBrowser",
       "TeamRoster",
       "ReadingShelf",

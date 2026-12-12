@@ -16,6 +16,7 @@ import {
   StreamingResponse,
   type AgentActivityItem,
 } from "../src/chat";
+import { MarkDownRenderer } from "../src/components/MarkDownRenderer";
 import type { SubmittedForm } from "../src/lib/Form/schema";
 import "../src/styles.css";
 import { ToolResult } from "../src/vendor/components/agents/tool-result";
@@ -74,6 +75,7 @@ type Turn = {
   program?: string;
   usedSignupTool?: boolean;
   chatPrograms?: string[];
+  markdown?: string;
   readingPosition?: ReadingPosition;
   selections?: Record<string, string>;
   checklists?: Record<string, ChecklistSelection>;
@@ -259,6 +261,7 @@ function App() {
         complete = false;
       let insight = "";
       const chatPrograms: string[] = [];
+      const markdown: string[] = [];
       let pendingBoard: Board | undefined;
       const activity: AgentActivityItem[] = [];
       const toolResults: NonNullable<Turn["toolResults"]> = [];
@@ -316,6 +319,7 @@ function App() {
               pendingBoard = packet.board ?? pendingBoard;
               if (packet.artifact) bindDashboard(packet.artifact);
               if (packet.chatProgram) chatPrograms.push(packet.chatProgram);
+              if (packet.markdown) markdown.push(packet.markdown);
               activity.push({
                 id: packet.id + "-result",
                 type: "trace",
@@ -344,6 +348,7 @@ function App() {
                 filters: packet.filters,
                 program: packet.program,
                 chatPrograms: [...chatPrograms],
+                markdown: markdown.join("\n\n"),
                 ...(packet.artifactResponse
                   ? { artifactResponse: packet.artifactResponse, artifact: packet.artifact }
                   : {}),
@@ -611,6 +616,8 @@ function App() {
                         ) : null}
                         {(t.insight || t.error || t.status === "stopped") && (
                           <StreamingResponse
+                            showActions={false}
+                            contentClassName="text-[0.9375rem]"
                             status={
                               t.status === "running"
                                 ? "streaming"
@@ -618,28 +625,13 @@ function App() {
                                   ? "error"
                                   : "complete"
                             }
-                            showActions={t.status === "complete"}
-                            sources={
-                              t.status === "complete" && t.usedSignupTool
-                                ? [
-                                    {
-                                      id: "signup",
-                                      title:
-                                        "Sample signup events · " +
-                                        t.filters.range.from +
-                                        " to " +
-                                        t.filters.range.to,
-                                      domain: "Synthetic dataset",
-                                    },
-                                  ]
-                                : undefined
-                            }
                           >
                             {t.error ||
-                              t.insight ||
-                              (t.status === "running"
-                                ? "Preparing your answer…"
-                                : "Response stopped.")}
+                              (t.insight ? (
+                                <MarkDownRenderer textMarkdown={t.insight} listLeadIn="spaced" />
+                              ) : (
+                                "Response stopped."
+                              ))}
                           </StreamingResponse>
                         )}
                         {(t.experience || t.components || Boolean(t.chatPrograms?.length)) && (
@@ -762,6 +754,31 @@ function App() {
                         )}
 
                         {t.program && <Renderer library={library} response={t.program} />}
+                        {t.status === "complete" && (t.insight || t.markdown) && (
+                          <StreamingResponse
+                            status="complete"
+                            announce={false}
+                            contentClassName="hidden"
+                            copyText={[t.insight, t.markdown].filter(Boolean).join("\n\n")}
+                            sources={
+                              t.usedSignupTool
+                                ? [
+                                    {
+                                      id: "signup",
+                                      title:
+                                        "Sample signup events · " +
+                                        t.filters.range.from +
+                                        " to " +
+                                        t.filters.range.to,
+                                      domain: "Synthetic dataset",
+                                    },
+                                  ]
+                                : undefined
+                            }
+                          >
+                            {null}
+                          </StreamingResponse>
+                        )}
                         {t.status === "complete" && (t.views.length > 0 || t.artifactResponse) && (
                           <Button
                             className="self-start"

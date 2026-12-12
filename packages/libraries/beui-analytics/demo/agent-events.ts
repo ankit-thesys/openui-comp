@@ -31,6 +31,7 @@ export type AgentEvent =
       program: string;
       board?: Board;
       chatProgram?: string;
+      markdown?: string;
       artifactResponse?: string;
       artifact?: import("./artifact-turn").DashboardReference;
       summary: string;

@@ -13,6 +13,7 @@ import { FunnelChartSchema } from "./FunnelChart/schema";
 import { HeatCalendarSchema } from "./HeatCalendar/schema";
 import { LineChartSchema } from "./LineChart/schema";
 import { LiquidityHeatmapSchema } from "./LiquidityHeatmap/schema";
+import { MarkdownSchema } from "./Markdown/schema";
 import { MediaBoardSchema } from "./MediaBoard/schema";
 import { MetricSchema } from "./Metric/schema";
 import { OrderBookSchema } from "./OrderBook/schema";
@@ -31,6 +32,7 @@ import { TournamentBracketSchema } from "./TournamentBracket/schema";
 import { TreemapSchema } from "./Treemap/schema";
 import { VolumeProfileSchema } from "./VolumeProfile/schema";
 export const dataSchemas = {
+  Markdown: MarkdownSchema,
   Timeline: TimelineSchema,
   Form: FormSchema,
   FollowUp: FollowUpSchema,

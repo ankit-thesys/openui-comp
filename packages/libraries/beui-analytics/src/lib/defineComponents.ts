@@ -13,6 +13,7 @@ import { FunnelChart } from "./FunnelChart";
 import { HeatCalendar } from "./HeatCalendar";
 import { LineChart } from "./LineChart";
 import { LiquidityHeatmap } from "./LiquidityHeatmap";
+import { Markdown } from "./Markdown";
 import { MediaBoard } from "./MediaBoard";
 import { Metric } from "./Metric";
 import { OrderBook } from "./OrderBook";
@@ -32,6 +33,7 @@ import { Treemap } from "./Treemap";
 import { VolumeProfile } from "./VolumeProfile";
 
 export const dataBlocks = [
+  Markdown,
   Timeline,
   Form,
   FollowUp,

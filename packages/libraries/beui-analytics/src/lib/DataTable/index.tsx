@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { Panel, empty } from "../../components/Panel";
 import { Table } from "../../vendor/components/motion/table";
 import { DataTableSchema } from "./schema";
@@ -17,7 +18,10 @@ export const DataTable = defineComponent({
             key: String(i),
             header,
             sortable: true,
-            cell: (row) => row[i],
+            cell: (row) => {
+              const value = row[i];
+              return typeof value === "string" ? <InlineMarkdownRenderer content={value} /> : value;
+            },
             sortValue: (row) => row[i] ?? "",
           }))}
         />

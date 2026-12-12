@@ -18,6 +18,7 @@ try {
       body:
         [
           { type: "run.started" },
+          ...(output.deltas ?? []).map((text) => ({ type: "text.delta", text })),
           {
             type: "tool.result",
             id: "fixture",
@@ -44,6 +45,97 @@ try {
     await root.locator(":scope > *").first().waitFor();
     return root;
   }
+  const prose = [
+    "## Departure notes",
+    "",
+    "**Kyoto** to *Tokyo* via [rail](https://example.org/rail)",
+    "",
+    "- Find platform `3`",
+    "- Keep your ticket",
+    "",
+    "> Arrive early.",
+    "",
+    "| Station | Time |",
+    "| --- | ---: |",
+    "| Kyoto | 08:00 |",
+    "",
+    "```ts",
+    "  const train = 3;",
+    "```",
+    "",
+    "[Invalid](javascript:alert) ![Photo](https://example.org/pixel) <script>bad()</script>",
+  ].join("\n");
+  const markdown = await show("Show travel notes", {
+    deltas: ["Check **plat", "form** before boarding."],
+    markdown: prose,
+    chatProgram:
+      "root = Conversation([note,summary])\nnote = Markdown(" +
+      JSON.stringify(prose) +
+      ')\nsummary = Brief("Plan",["**Bring** your `pass`"])',
+    program:
+      'root = Dashboard("Trip", [note, count])\nnote = Markdown("### Tickets\\n\\n**Ready**")\ncount = Metric("Seats",2,"number","*Confirmed*")',
+  });
+  await page.locator(".ba-md strong").getByText("platform", { exact: true }).waitFor();
+  const copy = page.getByRole("button", { name: "Copy response" });
+  await copy.waitFor();
+  await page.evaluate(() => {
+    // Keep the user's clipboard untouched while exercising beUI's copy action.
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copiedText = text;
+        },
+      },
+    });
+  });
+  await copy.click();
+  assert.equal(
+    await page.evaluate(() => window.copiedText),
+    "Check **platform** before boarding.\n\n" + prose,
+  );
+  const note = markdown.locator(".ba-md-block").first();
+  await note.getByRole("heading", { name: "Departure notes" }).waitFor();
+  assert.equal(await note.locator("li").count(), 2);
+  assert.equal(await note.locator("blockquote").innerText(), "Arrive early.");
+  assert.equal(await note.getByRole("link").getAttribute("rel"), "noopener noreferrer");
+  assert.equal(await note.locator("img, script").count(), 0);
+  assert.equal(await note.locator("td").last().innerText(), "08:00");
+  await note.getByRole("button", { name: "Copy code" }).waitFor();
+  await markdown.locator(".ba-md-inline strong").getByText("Bring").waitFor();
+  assert.equal(await markdown.locator(".ba-md-inline :is(div,p,ol,ul,table,pre)").count(), 0);
+  const tripBoard = page.getByRole("region", { name: "Trip", exact: true });
+  await tripBoard.locator(".ba-md-block strong").getByText("Ready").waitFor();
+  await tripBoard.locator(".ba-md-inline em").getByText("Confirmed").waitFor();
+  assert.match(
+    await note.locator("h2").evaluate((el) => getComputedStyle(el).fontFamily),
+    /Jakarta/,
+  );
+  assert.match(
+    await note.locator("li code").evaluate((el) => getComputedStyle(el).fontFamily),
+    /JetBrains/,
+  );
+  assert.match(
+    await note
+      .locator("p")
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontFamily),
+    /Inter/,
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator("html.dark").waitFor();
+  await note.scrollIntoViewIfNeeded();
+  assert(
+    await note.evaluate(
+      (el) => el.scrollWidth <= el.clientWidth + 1 && el.clientWidth <= window.innerWidth,
+    ),
+  );
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ colorScheme: "light" });
+  console.log(
+    "Verified streamed Markdown, chat and dashboard blocks, inline formatting, fonts and mobile dark mode.",
+  );
+  assert.deepEqual(errors, []);
   for (const [name, args] of Object.entries(examples)) {
     const program =
       "root = Conversation([item])\nitem = " +

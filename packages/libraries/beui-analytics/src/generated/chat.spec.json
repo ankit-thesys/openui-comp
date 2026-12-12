@@ -2,8 +2,12 @@
   "root": "Conversation",
   "components": {
     "Conversation": {
-      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Timeline | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | ReadingShelf | BookReader)[])",
+      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Markdown | Timeline | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | ReadingShelf | BookReader)[])",
       "description": "Ordered interactive blocks for a single conversational turn.\nblocks — Blocks needed for this reply, in reading order."
+    },
+    "Markdown": {
+      "signature": "Markdown(text: string)",
+      "description": "Readable narrative, instructions, context or a takeaway alongside other blocks. Use DataTable when the reader needs sorting.\ntext — Markdown prose. Use real paragraph breaks, short headings, lists, links, quotes, fenced code or a small pipe table. Preserve supplied wording. No HTML."
     },
     "Timeline": {
       "signature": "Timeline(title: string, events: {id: string, date: string, title: string, detail: string, label?: string}[])",
@@ -51,7 +55,7 @@
     },
     "Metric": {
       "signature": "Metric(title: string, value?: number, format: \"number\" | \"percent\", comparison?: string, trend?: number[], accent?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\")",
-      "description": "A headline value; percent values are fractions. Supply a comparison label and optional trend samples.\ntitle — Short heading that identifies what is measured.\nvalue — Measured value. Use null for missing data and 0.25 for 25 percent.\nformat — Use number for counts and percent for fractions.\ncomparison — Optional comparison with its baseline period.\ntrend — Optional measurements oldest to newest for the sparkline.\naccent — Optional semantic emphasis justified by a supplied status or threshold. Omit when the value has no known interpretation."
+      "description": "A headline value; percent values are fractions. Supply a comparison label and optional trend samples.\ntitle — Short heading that identifies what is measured.\nvalue — Measured value. Use null for missing data and 0.25 for 25 percent.\nformat — Use number for counts and percent for fractions.\ncomparison — Optional comparison with its baseline period. Supports inline Markdown.\ntrend — Optional measurements oldest to newest for the sparkline.\naccent — Optional semantic emphasis justified by a supplied status or threshold. Omit when the value has no known interpretation."
     },
     "LineChart": {
       "signature": "LineChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string)",
@@ -127,7 +131,7 @@
     },
     "DetailList": {
       "signature": "DetailList(title: string, items: {title: string, detail: string}[])",
-      "description": "Let the reader open individual explanations or incident notes.\ntitle — Heading that identifies the measure or dataset.\nitems — Expandable headings and their full explanations, for example incident notes, FAQs or travel details."
+      "description": "Let the reader open individual explanations or incident notes.\ntitle — Heading that identifies the measure or dataset.\nitems — Expandable headings and their full Markdown explanations, for example incident notes, FAQs or travel details."
     },
     "TaskChecklist": {
       "signature": "TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[])",
@@ -235,7 +239,7 @@
     },
     "TabbedNotes": {
       "signature": "TabbedNotes(title: string, items: {label: string, body: string}[], style?: \"tabs\" | \"reorder\" | \"compact\" | \"rail\")",
-      "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence."
+      "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information. Bodies support Markdown.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence."
     },
     "LinkCard": {
       "signature": "LinkCard(title: string, url: string)",
@@ -387,6 +391,7 @@
     {
       "name": "Reading and documents",
       "components": [
+        "Markdown",
         "FileBrowser",
         "TeamRoster",
         "ReadingShelf",
@@ -480,6 +485,9 @@
     "properties": {
       "Conversation": {
         "$ref": "#/$defs/Conversation"
+      },
+      "Markdown": {
+        "$ref": "#/$defs/Markdown"
       },
       "Timeline": {
         "$ref": "#/$defs/Timeline"
@@ -691,6 +699,7 @@
     },
     "required": [
       "Conversation",
+      "Markdown",
       "Timeline",
       "Form",
       "FollowUp",
@@ -787,6 +796,9 @@
                 },
                 {
                   "$ref": "#/$defs/Brief"
+                },
+                {
+                  "$ref": "#/$defs/Markdown"
                 },
                 {
                   "$ref": "#/$defs/Timeline"
@@ -1481,6 +1493,20 @@
         ],
         "additionalProperties": false,
         "description": "A short recommendation or plan with an ordered set of actionable details.\ntitle — Specific recommendation or plan name.\nsteps — Concrete steps in the order someone would take them."
+      },
+      "Markdown": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Readable narrative, instructions, context or a takeaway alongside other blocks. Use DataTable when the reader needs sorting.\ntext — Markdown prose. Use real paragraph breaks, short headings, lists, links, quotes, fenced code or a small pipe table. Preserve supplied wording. No HTML."
       },
       "Timeline": {
         "type": "object",
@@ -2299,7 +2325,7 @@
           "format"
         ],
         "additionalProperties": false,
-        "description": "A headline value; percent values are fractions. Supply a comparison label and optional trend samples.\ntitle — Short heading that identifies what is measured.\nvalue — Measured value. Use null for missing data and 0.25 for 25 percent.\nformat — Use number for counts and percent for fractions.\ncomparison — Optional comparison with its baseline period.\ntrend — Optional measurements oldest to newest for the sparkline.\naccent — Optional semantic emphasis justified by a supplied status or threshold. Omit when the value has no known interpretation."
+        "description": "A headline value; percent values are fractions. Supply a comparison label and optional trend samples.\ntitle — Short heading that identifies what is measured.\nvalue — Measured value. Use null for missing data and 0.25 for 25 percent.\nformat — Use number for counts and percent for fractions.\ncomparison — Optional comparison with its baseline period. Supports inline Markdown.\ntrend — Optional measurements oldest to newest for the sparkline.\naccent — Optional semantic emphasis justified by a supplied status or threshold. Omit when the value has no known interpretation."
       },
       "LineChart": {
         "type": "object",
@@ -3212,7 +3238,7 @@
           "items"
         ],
         "additionalProperties": false,
-        "description": "Let the reader open individual explanations or incident notes.\ntitle — Heading that identifies the measure or dataset.\nitems — Expandable headings and their full explanations, for example incident notes, FAQs or travel details."
+        "description": "Let the reader open individual explanations or incident notes.\ntitle — Heading that identifies the measure or dataset.\nitems — Expandable headings and their full Markdown explanations, for example incident notes, FAQs or travel details."
       },
       "TaskChecklist": {
         "type": "object",
@@ -4297,7 +4323,7 @@
           "items"
         ],
         "additionalProperties": false,
-        "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence."
+        "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information. Bodies support Markdown.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence."
       },
       "LinkCard": {
         "type": "object",

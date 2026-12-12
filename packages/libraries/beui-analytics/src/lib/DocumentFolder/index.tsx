@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import { ProjectFolder } from "../../vendor/components/motion/project-folder";
 import { DocumentFolderSchema } from "./schema";
 
@@ -21,7 +22,7 @@ export const DocumentFolder = defineComponent({
           content: (
             <article className="size-full overflow-auto p-4">
               <h3>{d.title}</h3>
-              <p className="whitespace-pre-wrap">{d.text}</p>
+              <MarkDownRenderer textMarkdown={d.text} />
             </article>
           ),
         }))}

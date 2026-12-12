@@ -7,7 +7,10 @@ export const MetricSchema = z.object({
     .nullable()
     .describe("Measured value. Use null for missing data and 0.25 for 25 percent."),
   format: metricFormat.describe("Use number for counts and percent for fractions."),
-  comparison: z.string().optional().describe("Optional comparison with its baseline period."),
+  comparison: z
+    .string()
+    .optional()
+    .describe("Optional comparison with its baseline period. Supports inline Markdown."),
   trend: z
     .array(z.number())
     .optional()

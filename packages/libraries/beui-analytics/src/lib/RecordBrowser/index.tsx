@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useState } from "react";
+import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import { Panel } from "../../components/Panel";
 import { MorphingSearch } from "../../vendor/components/motion/morphing-search";
 import { Pagination } from "../../vendor/components/motion/pagination";
@@ -30,7 +31,7 @@ export const RecordBrowser = defineComponent({
           onSelect={(r) => setSelected(Number(r.id))}
         />
         <h4>{record.label}</h4>
-        <p>{record.detail}</p>
+        <MarkDownRenderer textMarkdown={record.detail} />
         <Pagination
           page={index + 1}
           totalPages={p.records.length}

@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { Panel } from "../../components/Panel";
 import {
   Collapsible,
@@ -22,7 +23,7 @@ export const Glossary = defineComponent({
           <Collapsible key={i}>
             <CollapsibleTrigger>{term.term}</CollapsibleTrigger>
             <CollapsibleContent>
-              {term.definition}
+              <InlineMarkdownRenderer content={term.definition} />
               {term.hint && (
                 <Tooltip content={term.hint}>
                   <button aria-label={"Context for " + term.term}>ⓘ</button>

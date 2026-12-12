@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { Card, CardContent, CardHeader, CardTitle } from "../../vendor/components/motion/card";
 import { StayComparisonSchema } from "./schema";
 export const StayComparison = defineComponent({
@@ -16,8 +17,12 @@ export const StayComparison = defineComponent({
         {p.options?.map((option, i) => (
           <div key={i} className="border-t border-border pt-3">
             <h4 className="font-semibold">{option.name}</h4>
-            <p>{option.bestFor}</p>
-            <p className="text-sm text-muted-foreground">{option.tradeoff}</p>
+            <p>
+              <InlineMarkdownRenderer content={option.bestFor} />
+            </p>
+            <p className="text-sm text-muted-foreground">
+              <InlineMarkdownRenderer content={option.tradeoff} />
+            </p>
           </div>
         ))}
       </CardContent>
