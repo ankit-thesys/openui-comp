@@ -13,6 +13,12 @@ import { Input } from "../src/vendor/components/motion/input";
 import { readForm } from "./form-submission";
 const starters = [
   {
+    label: "Plan a trip timeline",
+    title: "Japan itinerary",
+    prompt:
+      "Build a timeline for Tokyo on March 12, Kyoto on March 15 and Osaka on March 18, 2027. Include a packing checklist.",
+  },
+  {
     label: "Compare route rankings",
     title: "Route rankings",
     prompt:
@@ -33,14 +39,14 @@ const starters = [
 ];
 const edits = [
   {
-    label: "Add channel detail",
+    label: "Add a checklist",
     prompt:
-      "Keep the existing views and filters. Add a table of visits, signups and activations by channel for the same dates.",
+      "Add a short checklist of next steps based on this dashboard. Keep the existing content.",
   },
   {
-    label: "Show the daily trend",
+    label: "Show details",
     prompt:
-      "Add a line chart of the daily signup conversion rate for the same scope. Keep the current views and any filter.",
+      "Add an expandable list of important details from this dashboard. Keep the existing layout and use only information already here.",
   },
 ];
 type Source = { id: string } | { response: string };
@@ -100,6 +106,15 @@ export function ArtifactWorkspace({
   const [id, setId] = useState<string | undefined>(initial ?? undefined);
   const [saved, setSaved] = useState<{ id: string; name?: string }[]>([]);
   const [draft, setDraft] = useState(seed ?? "");
+  const composer = useRef<HTMLDivElement>(null);
+  function draftAction(text: string) {
+    setDraft(text);
+    requestAnimationFrame(() => {
+      const input = composer.current?.querySelector("textarea");
+      input?.focus();
+      input?.setSelectionRange(text.length, text.length);
+    });
+  }
   const [title, setTitle] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [error, setError] = useState("");
@@ -263,7 +278,7 @@ export function ArtifactWorkspace({
                     variant="outline"
                     disabled={sending || generating}
                     onClick={() => {
-                      setDraft(option.prompt);
+                      draftAction(option.prompt);
                       if ("title" in option) setTitle(String(option.title));
                     }}
                   >
@@ -288,14 +303,16 @@ export function ArtifactWorkspace({
               disabled={sending}
             />
           )}
-          <PromptInput
-            value={draft}
-            onValueChange={setDraft}
-            onSubmit={submit}
-            disabled={generating || sending}
-            placeholder={id ? "Ask for a change…" : "Describe a dashboard…"}
-            maxLength={3500}
-          />
+          <div ref={composer}>
+            <PromptInput
+              value={draft}
+              onValueChange={setDraft}
+              onSubmit={submit}
+              disabled={generating || sending}
+              placeholder={id ? "Ask for a change…" : "Describe a dashboard…"}
+              maxLength={3500}
+            />
+          </div>
         </section>
         <section
           className="min-h-0 overflow-auto border-border p-4"
@@ -310,8 +327,8 @@ export function ArtifactWorkspace({
                 if (form && id && !generating && !sending) onContinue(id, undefined, form);
                 else if (event.type === "ApplyChoice" && id && !generating && !sending)
                   onContinue(id, event.params);
-                else if (event.type === "DraftQuestion") setDraft(event.params.text);
-                else if (event.humanFriendlyMessage) setDraft(event.humanFriendlyMessage);
+                else if (event.type === "DraftQuestion") draftAction(event.params.text);
+                else if (event.humanFriendlyMessage) draftAction(event.humanFriendlyMessage);
               }}
               interpreter={{ url: "/api/artifacts/interpreter" }}
               preview={false}

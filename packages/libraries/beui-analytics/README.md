@@ -16,9 +16,17 @@ Use `@ShareOf(part, total)` for percent metrics and `@RemainingCount(total, comp
 
 With the local backend running, `pnpm test:live-promotions` checks model selection and rendered data through Chrome using real Anthropic requests. Pass a block name to run one case. `pnpm test:chat-browser` runs the offline model-output fixtures.
 
+## Interactive journeys
+
+Chat and Travel default to Claude Sonnet 5.5. A live reply reports the provider model in the composer. Run `pnpm test:live-journeys` with the local backend running to verify a flight and a timeline with real prompts.
+
+- Try “Help me pick a window seat on tomorrow’s afternoon demo flight from Bengaluru to Goa.” Choose an available seat, review the fare and save the demo pass. You can change the seat or departure afterwards. All routes use simulated inventory.
+- Try “Put the design review on January 6, 2027, pilot on January 18 and launch on February 2 on a timeline.” Select the pilot and use **Change date**, then pick a day on the calendar. Review the drafted change before sending. The same timeline component works in saved dashboards.
+- Try “Ask for my travel dates in a form, then plan a route.” The date fields start empty until you choose dates.
+
 ## Grouped forms
 
-Both kits expose `Form(title, fields, submitLabel, intent)`. Give each text, number, select or checkbox field its own stable name and visible label. Selects take an options list. Fields can be required and can have an initial value. Submitting dispatches the OpenUI continue-conversation action with the named form’s state. Text stays text, numbers stay numeric and checkboxes stay boolean. An empty optional number is null.
+Both kits expose `Form(title, fields, submitLabel, intent)`. Give each text, number, select, date or checkbox field its own stable name and visible label. Selects take an options list. Fields can be required and can have an initial value. Submitting dispatches the OpenUI continue-conversation action with the named form’s state. Text stays text, numbers stay numeric and checkboxes stay boolean. An empty optional number is null.
 
 Use `reply` to continue in chat and `updateDashboard` to apply all values in one edit to the attached dashboard. Run `pnpm test:live-form` with the local server running to exercise both submissions and read back the saved revisions from Thesys development.
 

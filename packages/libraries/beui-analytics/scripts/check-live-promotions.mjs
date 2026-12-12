@@ -130,7 +130,7 @@ async function run([name, question, expected, mode]) {
       );
     const blocks = page.getByRole("region", { name: "Conversation blocks" });
     if (name === "NextStepsMenu") {
-      await blocks.getByRole("button").first().click();
+      await blocks.getByRole("button", { name: /.+/ }).first().click();
       await page.getByRole("menuitem", { name: /Costs/i }).click();
       assert.match(await input.inputValue(), /18 credits/i);
     } else {
@@ -156,7 +156,12 @@ async function run([name, question, expected, mode]) {
     console.log("PASS", name, expected);
   } catch (error) {
     errors.push(name);
-    console.error("FAIL", name, error.message);
+    console.error(
+      "FAIL",
+      name,
+      error.message,
+      (await page.locator("body").innerText()).slice(-440),
+    );
   } finally {
     await page.close();
   }

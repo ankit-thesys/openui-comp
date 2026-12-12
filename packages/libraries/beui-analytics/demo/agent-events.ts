@@ -20,6 +20,7 @@ export type ToolName =
   | "show_components";
 export type AgentEvent =
   | { type: "run.started" }
+  | { type: "run.model"; model: string }
   | { type: "tool.started"; id: string; name: ToolName }
   | {
       type: "tool.result";

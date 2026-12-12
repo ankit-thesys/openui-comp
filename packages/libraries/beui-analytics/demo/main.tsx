@@ -93,12 +93,17 @@ function App() {
         ? "Dashboard"
         : "Chat";
   });
-  const [studio, setStudio] = useState<{ seed?: string; response?: string }>({});
+  const [studio, setStudio] = useState<{
+    seed?: string;
+    response?: string;
+    origin?: "Chat" | "Travel";
+  }>({});
   const [travelTurns, setTravelTurns] = useState<Turn[]>([]);
   const [chatTurns, setChatTurns] = useState<Turn[]>([]);
+  const workspace =
+    page === "Dashboard" ? (studio.origin ?? "Chat") : page === "Travel" ? "Travel" : "Chat";
   const [turns, setTurns] =
-    page === "Travel" ? [travelTurns, setTravelTurns] : [chatTurns, setChatTurns];
-  const workspace = page === "Travel" ? "Travel" : "Chat";
+    workspace === "Travel" ? [travelTurns, setTravelTurns] : [chatTurns, setChatTurns];
   const [targets, setTargets] = useState<Partial<Record<"Chat" | "Travel", DashboardReference>>>(
     () => {
       const candidate = artifactIdSchema.safeParse(
@@ -127,6 +132,16 @@ function App() {
     history.replaceState(null, "", url);
   }, [page, target]);
   const [useSampleSignups, setUseSampleSignups] = useState(false);
+  const composer = useRef<HTMLDivElement>(null);
+  function draftAction(text: string) {
+    setDraft(text);
+    requestAnimationFrame(() => {
+      const field = composer.current?.querySelector("textarea");
+      field?.focus();
+      field?.setSelectionRange(text.length, text.length);
+    });
+  }
+  const [model, setModel] = useState("");
   const [draft, setDraft] = useState("");
   const [choiceNotice, setChoiceNotice] = useState("");
   const [board, setBoard] = useState(loadBoard);
@@ -141,13 +156,13 @@ function App() {
   function newChat() {
     active.current?.abort();
     active.current = null;
-    setChatTurns([]);
+    setTurns([]);
     setChoiceNotice("");
-    selections.current.Chat = [];
-    setTargets((current) => ({ ...current, Chat: undefined }));
-    setUseSampleSignups(false);
+    selections.current[workspace] = [];
+    bindDashboard(undefined);
+    if (workspace === "Chat") setUseSampleSignups(false);
     setDraft("");
-    setPage("Chat");
+    setPage(workspace);
   }
   const lastFlow = turns.filter((t) => t.status === "complete" && t.experience).at(-1);
   async function ask(
@@ -182,6 +197,7 @@ function App() {
         question: t.question,
         answer:
           [
+            t.experience && "Activity: " + JSON.stringify(t.experience),
             t.form && "Submitted form: " + JSON.stringify(t.form),
             t.artifact && "Already saved dashboard: " + JSON.stringify(t.artifact),
             t.selections && "Selected choices: " + JSON.stringify(t.selections),
@@ -199,7 +215,7 @@ function App() {
         filters: t.usedSignupTool ? t.filters : undefined,
       }));
     setDraft("");
-    if (page === "Components" || page === "Dashboard") setPage("Chat");
+    if (page === "Components" || page === "Dashboard") setPage(workspace);
     setTurns((prev) => [
       ...prev,
       {
@@ -259,6 +275,9 @@ function App() {
           switch (packet.type) {
             case "run.error":
               throw Error(packet.error);
+            case "run.model":
+              setModel(packet.model);
+              break;
             case "run.started":
               activity.push({
                 id: "start",
@@ -328,8 +347,8 @@ function App() {
                 ...(packet.artifactResponse
                   ? { artifactResponse: packet.artifactResponse, artifact: packet.artifact }
                   : {}),
-                experience: packet.experience,
-                components: packet.components,
+                ...(packet.experience ? { experience: packet.experience } : {}),
+                ...(packet.components ? { components: packet.components } : {}),
                 ...(packet.references ? { references: packet.references } : {}),
                 phase: "Waiting for Claude’s answer",
               });
@@ -362,7 +381,7 @@ function App() {
     const url = new URL(location.href);
     url.searchParams.set("artifact", id);
     history.replaceState(null, "", url);
-    setStudio({});
+    setStudio({ origin: workspace });
     setPage("Dashboard");
   }
   function applyDashboardChoice(value: SelectedValue, attached = target) {
@@ -455,14 +474,14 @@ function App() {
             onContinue={(id, choice, form) => {
               const attached = { id };
               if (target?.id !== id) {
-                selections.current.Chat = [];
-                setChatTurns([]);
+                selections.current[workspace] = [];
+                setTurns([]);
                 setChoiceNotice("");
               }
               bindDashboard(attached);
               if (form) submitForm(form, attached);
               else if (choice) applyDashboardChoice(choice, attached);
-              else setPage("Chat");
+              else setPage(workspace);
             }}
           />
         ) : (
@@ -494,19 +513,28 @@ function App() {
                 {page === "Travel" ? (
                   <div className="flex flex-wrap gap-2">
                     {[
-                      "Map Porto and check its forecast",
-                      "Compare quiet and central places to stay in Porto",
-                      "Plan a weekend in Kyoto",
-                      "Try the flight seat picker",
-                    ].map((q) => (
-                      <Button key={q} variant="outline" onClick={() => setDraft(q)}>
-                        {q}
+                      ["Map Porto and check its forecast", "Map Porto and check its forecast"],
+                      [
+                        "Compare places to stay",
+                        "Compare quiet and central places to stay in Porto",
+                      ],
+                      [
+                        "Plan a Japan timeline",
+                        "Put my Japan trip on a timeline. Tokyo on March 12, Kyoto on March 15 and Osaka on March 18, 2027.",
+                      ],
+                      [
+                        "Pick a window seat",
+                        "Pick a window seat on tomorrow’s afternoon demo flight from Bengaluru to Goa.",
+                      ],
+                    ].map(([label, prompt]) => (
+                      <Button key={label} variant="outline" onClick={() => draftAction(prompt)}>
+                        {label}
                       </Button>
                     ))}
                   </div>
                 ) : (
                   <PromptOptions
-                    onAsk={setDraft}
+                    onAsk={draftAction}
                     onSample={(q) => {
                       setUseSampleSignups(true);
                       setDraft(q);
@@ -687,12 +715,12 @@ function App() {
                                           else if (event.type === "ApplyChoice")
                                             applyDashboardChoice(event.params);
                                           else if (event.type === "DraftQuestion")
-                                            setDraft(event.params.text);
+                                            draftAction(event.params.text);
                                           else if (
                                             event.type === BuiltinActionType.ContinueConversation &&
                                             event.humanFriendlyMessage
                                           )
-                                            setDraft(event.humanFriendlyMessage);
+                                            draftAction(event.humanFriendlyMessage);
                                         }}
                                         response={response}
                                       />
@@ -771,7 +799,7 @@ function App() {
                 ))}
               </MessageScroller>
             )}
-            <div className="px-4 pb-4 pt-2">
+            <div ref={composer} className="px-4 pb-4 pt-2">
               {choiceNotice && (
                 <p role="status" className="mb-2 text-sm text-muted-foreground">
                   {choiceNotice}
@@ -798,7 +826,8 @@ function App() {
                 </label>
               )}
               <p className="mt-2 text-center text-xs text-muted-foreground">
-                Claude · local demo workspace
+                {model === "claude-sonnet-5-5" ? "Claude Sonnet 5.5" : model || "Claude"} · local
+                demo workspace
               </p>
             </div>
           </div>

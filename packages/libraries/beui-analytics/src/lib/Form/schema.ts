@@ -14,6 +14,7 @@ const base = {
   required: z.boolean().optional().describe("Require an answer before submission."),
 };
 export const formField = z.discriminatedUnion("type", [
+  z.object({ ...base, type: z.literal("date"), initial: z.iso.date().optional() }),
   z.object({ ...base, type: z.literal("text"), initial: z.string().max(2000).optional() }),
   z.object({ ...base, type: z.literal("number"), initial: z.number().optional() }),
   z.object({
@@ -42,7 +43,7 @@ export const FormSchema = z.object({
       "Select defaults must be offered options.",
     )
     .describe(
-      "Ordered fields with name, label and type (text, number, select, checkbox). Select needs options. Optional initial values use the field’s type.",
+      "Ordered fields with name, label and type (text, number, select, date, checkbox). Select needs options. Date inputs take ISO YYYY-MM-DD values. Omit unknown defaults.",
     ),
   submitLabel: z
     .string()

@@ -169,6 +169,18 @@ try {
       "/src/lib/" + kit + "/prompt-options/index.ts",
     );
     const parse = createParser(root.schema, root.root);
+    const required = [
+      "Form",
+      "Timeline",
+      ...rows.filter((r) => r.category === "charts").flatMap((r) => r.chat),
+    ];
+    for (const name of new Set(required)) {
+      if (
+        !root.components[name] ||
+        !promptOptions.examples.some((program) => program.includes("= " + name + "("))
+      )
+        throw Error(kit + " needs a registered block and prompt example for " + name);
+    }
     for (const program of promptOptions.examples) {
       const result = parse.parse(program);
       if (result.meta.errors.length || result.meta.incomplete || result.meta.unresolved.length)

@@ -83,7 +83,7 @@ const bindings: Record<string, string[]> = {
   card: ["Brief", "Metric"],
   button: ["BookReader"],
   checkbox: ["Form", "TaskChecklist"],
-  "date-range-picker": ["Activity", "DateWindow", "FilterBar"],
+  "date-range-picker": ["Activity", "DateWindow", "Form", "FilterBar", "Timeline"],
   number: ["Metric"],
   table: ["DataTable"],
   "bouncy-accordion": ["DetailList"],

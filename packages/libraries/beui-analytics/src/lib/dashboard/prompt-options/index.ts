@@ -6,7 +6,7 @@ export const promptOptions = {
     "Answer the question with a dashboard people can explore. Let the available data determine which views belong together.",
   bindings: true,
   additionalRules: [
-    "Use a regular picker for a selection the reader can refer to later. When the reader asks for a clickable edit to their saved dashboard, use a FollowUp with @ApplyChoice(field,value) and a label such as Apply West to dashboard. The host binds the artifact. Use @ValueForChoice to read the selected observation from labeled values.",
+    "Use SegmentFilter for an immediate local filter, FollowUp with @ApplyChoice for a single saved change, and Form with updateDashboard for several edits at once. Keep the form when updating its summary. Use @ValueForChoice to read a labeled observation.",
     ...dataRules,
     "For supplied observations, put the given data directly in the dashboard. For live tool-backed data, start with one Query per distinct data scope. Bind cards, axes and table rows to the returned fields. Supply shape-correct loading values, such as null for a measurement or [] for rows. Preserve measured zeroes.",
     "For a user-selectable segment, put SegmentFilter first. Initialize its $variable to a supported option and use that same variable in the query arguments. Give category filters the domain of the data tool. On an edit, reuse existing state and queries.",

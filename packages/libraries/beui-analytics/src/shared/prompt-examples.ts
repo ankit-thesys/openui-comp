@@ -1,5 +1,8 @@
+import fixtures from "../lib/chat/prompt-options/block-examples.json";
 // Both libraries use the same signatures. Only the root changes.
 export const dataRules = [
+  "Use Timeline for a chronology, dated itinerary or release plan. Keep exact dates, stable IDs and the other milestones when editing. If only event names are known, use those names as details. Separate events on the same day keep their order.",
+
   "Use Form for several named inputs that must be submitted together. Input changes are drafts. Use intent reply for an answer in chat and updateDashboard for an explicit edit of the active artifact. Keep stable distinct field names and use exact supplied select options.",
   "Plot the observations the person supplied or a tool returned. Keep units, dates, gaps and order. Ask for missing inputs when a chart requires them. Label example datasets when the person asks for an illustration.",
   "Use BumpChart for ranks, HeatCalendar for daily event counts, StatusBar for service health and Sparkline for a compact trend. Choose TaskChecklist for actions someone can complete and DetailList for explanations they can open.",
@@ -10,9 +13,34 @@ export function dataExamples(root: "Conversation" | "Dashboard") {
     root === "Conversation"
       ? "root = Conversation([" + children + "])"
       : 'root = Dashboard("Operations review", [' + children + "])";
+  // Share executable examples with the dictionary, keeping related views in one program.
+  const bundle = (...names: (keyof typeof fixtures)[]) => {
+    const ids = names.map((_, i) => "view" + i);
+    return [
+      group(ids.join(", ")),
+      ...names.map(
+        (name, i) =>
+          ids[i] +
+          " = " +
+          name +
+          "(" +
+          fixtures[name].map((arg) => JSON.stringify(arg)).join(", ") +
+          ")",
+      ),
+    ].join("\n");
+  };
   return [
+    bundle("LineChart", "Sparkline"),
+    bundle("DonutChart", "Treemap"),
+    bundle("FunnelChart", "SankeyChart"),
+    bundle("CompositionChart", "BarChart", "DataTable"),
+    bundle("StatusBar"),
+    bundle("CandlestickChart", "VolumeProfile"),
+    bundle("PriceTargetFan", "ReturnsCalendar", "LiquidityHeatmap"),
     group("item") +
       '\nitem = Form("Trip details", [{"name": "city", "label": "City", "type": "select", "options": ["Kyoto", "Sendai"], "required": true}, {"name": "guests", "label": "Guests", "type": "number", "initial": 2}, {"name": "note", "label": "Arrival note", "type": "text"}, {"name": "quiet", "label": "Quiet room", "type": "checkbox", "initial": false}], "Update dashboard", "updateDashboard")',
+    group("delivery, tasks") +
+      '\ndelivery = Timeline("Delivery milestones", [{id:"dispatch",date:"2027-02-10",title:"Dispatch",detail:"Leave the warehouse."},{id:"arrival",date:"2027-02-12",title:"Arrival",detail:"Deliver to the customer."}])\ntasks = TaskChecklist("Before dispatch", [{id:"labels",label:"Print labels",done:false}])',
     group("rank") +
       '\nrank = BumpChart("Route rankings", ["May","June"], [{name:"North",ranks:[1,2]},{name:"South",ranks:[2,1]}])',
     group("volume, notes, tasks") +

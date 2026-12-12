@@ -1,9 +1,22 @@
 "use client";
-import { defineComponent } from "@openuidev/react-lang";
+import { defineComponent, useTriggerAction } from "@openuidev/react-lang";
 import { createContext, useContext, useState } from "react";
+import { Button } from "../../vendor/components/motion/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../vendor/components/motion/card";
+import {
+  DateRangePicker,
+  DateRangePickerCalendar,
+  DateRangePickerContent,
+  DateRangePickerGrid,
+  DateRangePickerHeader,
+  DateRangePickerTrigger,
+} from "../../vendor/components/motion/date-range-picker";
 import { Timeline as MotionTimeline } from "../../vendor/components/motion/timeline";
 import { timelineSchema, type TimelineSelection } from "./schema";
+
+const sameAsTitle = (event: TimelineSelection) =>
+  event.title.replace(/[.!?]+$/, "").toLowerCase() ===
+  event.detail.replace(/[.!?]+$/, "").toLowerCase();
 
 const Selection = createContext<((event: TimelineSelection) => void) | undefined>(undefined);
 export const TimelineSelectionProvider = Selection.Provider;
@@ -15,6 +28,7 @@ export const Timeline = defineComponent({
   props: timelineSchema,
   component: ({ props }) => {
     const [active, setActive] = useState<string>();
+    const trigger = useTriggerAction();
     const onSelect = useContext(Selection);
     const result = timelineSchema.safeParse(props);
     if (!result.success) return null;
@@ -38,19 +52,80 @@ export const Timeline = defineComponent({
               onSelect?.(event);
             }
           }}
-          events={ordered.map((e) => ({
+          events={ordered.map((e, index) => ({
             ...e,
             media: (
               <p className="flex h-full items-center overflow-hidden p-3 text-sm text-foreground">
-                <span className="line-clamp-4">{e.detail}</span>
+                {sameAsTitle(e) ? (
+                  <span className="mx-auto text-center text-3xl font-semibold tabular-nums">
+                    {new Intl.DateTimeFormat("en", {
+                      day: "numeric",
+                      month: "short",
+                      timeZone: "UTC",
+                    }).format(new Date(e.date))}
+                  </span>
+                ) : (
+                  <span className="line-clamp-4">{e.detail}</span>
+                )}
               </p>
             ),
-            meta: e.label,
+            meta: e.label ?? index + 1 + " of " + ordered.length,
           }))}
         />
         <CardContent aria-live="polite">
-          <strong>{focused.title}</strong>
-          <p className="mt-1 text-sm text-muted-foreground">{focused.detail}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <strong>{focused.title}</strong>
+            <time dateTime={focused.date} className="text-sm text-muted-foreground">
+              {focused.date}
+            </time>
+          </div>
+          {!sameAsTitle(focused) && (
+            <p className="mt-1 text-sm text-muted-foreground">{focused.detail}</p>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <DateRangePicker
+              key={focused.id + focused.date}
+              mode="single"
+              label={"Move " + focused.title}
+              value={{ from: focused.date, to: focused.date }}
+              onValueChange={(range) => {
+                if (range && range.from !== focused.date) {
+                  trigger(
+                    "Move “" +
+                      focused.title +
+                      "” in “" +
+                      title +
+                      "” from " +
+                      focused.date +
+                      " to " +
+                      range.from +
+                      ".",
+                  );
+                }
+              }}
+              autoFocus
+              closeOnSelect
+            >
+              <DateRangePickerTrigger aria-label="Change date" className="h-8 px-3">
+                Change date
+              </DateRangePickerTrigger>
+              <DateRangePickerContent autoFocus>
+                <DateRangePickerCalendar className="w-full rounded-none border-0">
+                  <DateRangePickerHeader />
+                  <DateRangePickerGrid />
+                </DateRangePickerCalendar>
+              </DateRangePickerContent>
+            </DateRangePicker>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                trigger("Add a milestone after “" + focused.title + "” in “" + title + "”: ")
+              }
+            >
+              Add milestone
+            </Button>
+          </div>
         </CardContent>
       </Card>
     );

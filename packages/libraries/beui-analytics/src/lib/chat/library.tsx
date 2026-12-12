@@ -3,7 +3,6 @@ import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import { z } from "zod/v4";
 import { Destination, Forecast, StayComparison } from "../../destinations";
 import { withFieldDescriptions } from "../../field-descriptions";
-import { Timeline } from "../../timeline";
 import { Activity } from "../Activity";
 import { BookReader } from "../BookReader";
 import { Brief } from "../Brief";
@@ -37,7 +36,6 @@ const Conversation = defineComponent({
           Brief.ref,
           ...dataBlockRefs,
           ...chatBlocks.map((b) => b.ref),
-          Timeline.ref,
           ReadingShelf.ref,
           BookReader.ref,
         ]),
@@ -60,7 +58,6 @@ const components = [
   Forecast,
   StayComparison,
   Brief,
-  Timeline,
   ReadingShelf,
   BookReader,
 ].map(withFieldDescriptions);

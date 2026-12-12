@@ -26,7 +26,7 @@ NextStepsMenu(title: string, options: {label: string, question: string}[], style
 title — Short visible heading for this block.
 options — Short labels paired with actual editable follow-up questions.
 options[].label — Short visible heading for this block.
-style — Use menu by default, bar for frequent choices, overflow for a primary choice, or grid for a compact launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline.
+style — Use menu for a dropdown, including compact menus. Use bar for frequent choices, overflow for a primary choice, or grid for a launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline.
 FollowUp(label: string, action?: @DraftQuestion | @ApplyChoice) — Offer an editable next question or a labeled action that applies one supplied choice to the active dashboard.
 label — Short visible heading for this block.
 action — Use @DraftQuestion(text) to fill the composer or @ApplyChoice(field,value) to start an agent turn updating the active dashboard on click.
@@ -34,7 +34,7 @@ RecordBrowser(title: string, records: {label: string, detail: string}[]) — Bro
 title — Short visible heading for this block.
 records — Actual records with a short title and the detail to display when selected.
 records[].label — Short visible heading for this block.
-Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | Timeline | ReadingShelf | BookReader)[]) — Ordered interactive blocks for a single conversational turn.
+Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Timeline | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | ReadingShelf | BookReader)[]) — Ordered interactive blocks for a single conversational turn.
 blocks — Blocks needed for this reply, in reading order.
 ComponentExamples(names: string[]) — Show installed beUI previews by registry slug.
 names — Exact installed beUI slugs from the component dictionary.
@@ -152,9 +152,9 @@ style — Use list for visible choices, menu for a small menu, search for many o
 QuickPoll(title: string, choices: {label: string, votes: number}[]) — Collect a vote on the given choices. Only include earlier vote totals supplied by the person.
 title — Short visible heading for this block.
 choices — Labels and existing counts. Start each at zero for a new poll.
-Form(title: string, fields: ({name: string, label: string, required?: boolean, type: "text", initial?: string} | {name: string, label: string, required?: boolean, type: "number", initial?: number} | {name: string, label: string, required?: boolean, type: "select", options: string[], initial?: string} | {name: string, label: string, required?: boolean, type: "checkbox", initial?: boolean})[], submitLabel: string, intent: "reply" | "updateDashboard") — Group named inputs in one OpenUI form. Submit one scoped snapshot with all field values, including unchanged defaults. Use in chat or on a dashboard.
+Form(title: string, fields: ({name: string, label: string, required?: boolean, type: "date", initial?: string} | {name: string, label: string, required?: boolean, type: "text", initial?: string} | {name: string, label: string, required?: boolean, type: "number", initial?: number} | {name: string, label: string, required?: boolean, type: "select", options: string[], initial?: string} | {name: string, label: string, required?: boolean, type: "checkbox", initial?: boolean})[], submitLabel: string, intent: "reply" | "updateDashboard") — Group named inputs in one OpenUI form. Submit one scoped snapshot with all field values, including unchanged defaults. Use in chat or on a dashboard.
 title — Visible name for this group of inputs.
-fields — Ordered fields with name, label and type (text, number, select, checkbox). Select needs options. Optional initial values use the field’s type.
+fields — Ordered fields with name, label and type (text, number, select, date, checkbox). Select needs options. Date inputs take ISO YYYY-MM-DD values. Omit unknown defaults.
 submitLabel — Button text describing what submitting all fields will do.
 intent — reply sends all values to the agent. updateDashboard applies them to the attached artifact in one edit.
 ReviewQuestions(title: string, questions: {question: string, options: string[], multiple: boolean, allowCustom: boolean}[]) — Collect named answers to a multi-step decision. Submit the completed answers to continue the conversation with the agent.
@@ -204,7 +204,7 @@ events — Dated milestones in chronological order. Keep separate events on the 
 events[].id — Unique stable identifier, such as beta-launch. Keep this ID if the date or wording changes.
 events[].date — Calendar date in YYYY-MM-DD format. Use a supplied date, or a proposed date when the person asks you to schedule one.
 events[].title — Short event name that fits on a card.
-events[].detail — One sentence explaining what happens on this date. Base it on the conversation or tool results.
+events[].detail — Use a supplied detail or repeat the event title if only the date and title were supplied. Preserve exact times and locations.
 events[].label — Optional short context such as a city, owner or phase, when known.
 WeeklyHours(title: string, days: {day: "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", ranges: {start: string, end: string}[]}[]) — Edit the supplied weekly availability. Edited day and time ranges go back to chat.
 title — Short visible heading for this block.
@@ -340,7 +340,7 @@ title — Short visible heading for this block.
 game — Requested practice game. Scores are local to this round.
 slots — Optional Plinko landing labels in left-to-right order. Use the supplied choices for a draw.
 accent — For a Plinko choice draw, use confetti only when the person requests a celebration after the result.
-Activity(state: {step: "flights"} | {step: "cabin", flight: "BI201" | "BI207", date: string} | {step: "review", flight: "BI201" | "BI207", date: string, seat: string} | {step: "pass", flight: "BI201" | "BI207", date: string, seat: string} | {step: "shelf"} | {step: "issue", issue: "after-dark" | "quiet-type" | "on-paper"} | {step: "rated", issue: "after-dark" | "quiet-type" | "on-paper", stars: number} | {step: "game", cards: number[], score: number, last: string}) — An interactive flight, reading or game step. The host validates choices and supplies the next state.
+Activity(state: {step: "flights", route?: {from: string, to: string}, preference?: "window" | "aisle" | "extra-legroom", date?: string, flight?: "BI201" | "BI207"} | {step: "cabin", route?: {from: string, to: string}, preference?: "window" | "aisle" | "extra-legroom", flight: "BI201" | "BI207", date: string} | {step: "review", route?: {from: string, to: string}, preference?: "window" | "aisle" | "extra-legroom", flight: "BI201" | "BI207", date: string, seat: string} | {step: "pass", route?: {from: string, to: string}, preference?: "window" | "aisle" | "extra-legroom", flight: "BI201" | "BI207", date: string, seat: string} | {step: "shelf"} | {step: "issue", issue: "after-dark" | "quiet-type" | "on-paper"} | {step: "rated", issue: "after-dark" | "quiet-type" | "on-paper", stars: number} | {step: "game", cards: number[], score: number, last: string}) — Host-rendered flight, seat map, boarding pass, reading or game step. Start with open_experience and use continue_experience for a typed choice.
 state — Validated activity state returned by the host. Keep the chosen issue, flight, or game round.
 Use GameRound for a playable round. Activity resumes guided experiences with state supplied by the host.
 
@@ -397,6 +397,24 @@ Always write the root = Conversation(...) statement first so the UI shell appear
 
 ## Examples
 
+root = Conversation([dates])
+dates = Form("Travel dates", [{type:"date",name:"arrival",label:"Arrival",required:true},{type:"date",name:"departure",label:"Departure",required:true}], "Build my itinerary", "reply")
+
+root = Conversation([orders, details, region])
+orders = BarChart("Orders by region", ["West","East"], [{name:"Orders",values:[8,0]}], "orders")
+details = DataTable("Order totals", ["Region","Orders"], [["West",8],["East",0]])
+region = ChoicePicker("Explore a region", ["West","East"], "list")
+
+root = Conversation([prefs])
+prefs = Form("Plan a stay", [{type:"text",name:"city",label:"City",required:true},{type:"number",name:"nights",label:"Nights",required:true},{type:"select",name:"pace",label:"Pace",options:["Relaxed","Packed"]}], "Plan my stay", "reply")
+
+root = Conversation([questions])
+questions = ReviewQuestions("Trip preferences", [{question:"What should we include?",options:["Food","Nature","Museums"],multiple:true,allowCustom:true},{question:"When would you like to go?",options:["Spring","Autumn"],multiple:false,allowCustom:true}])
+
+root = Conversation([plan, next])
+plan = Brief("Weekend in Sendai",["Walk the market on Saturday","Take the train to Matsushima on Sunday"])
+next = FollowUp("Add dates", @DraftQuestion("Start this weekend on "))
+
 root = Conversation([choices])
 choices = FollowUp("Apply West to dashboard", @ApplyChoice("Region", "West"))
 
@@ -448,8 +466,41 @@ item = Metric("Outstanding", @RemainingCount(24,18), "number")
 root = Conversation([item])
 item = FollowUp("Inspect delays", @DraftQuestion("Which deliveries are late?"))
 
+root = Conversation([view0, view1])
+view0 = LineChart("Monthly orders", ["Jan","Feb"], [{"name":"Orders","values":[3,8]}], "orders")
+view1 = Sparkline("Orders this week", [2,3,1], ["Mon","Tue","Wed"])
+
+root = Conversation([view0, view1])
+view0 = DonutChart("Orders by region", [{"label":"North","value":2},{"label":"South","value":8}])
+view1 = Treemap("Warehouse capacity", [{"label":"North","value":2},{"label":"South","value":8}])
+
+root = Conversation([view0, view1])
+view0 = FunnelChart("Registration funnel", [{"label":"Visited","value":120},{"label":"Signed up","value":45},{"label":"Activated","value":31}], "people")
+view1 = SankeyChart("Visitor journeys", [{"source":"Start","target":"End","value":2}])
+
+root = Conversation([view0, view1, view2])
+view0 = CompositionChart("Orders by channel", ["Jan","Feb"], [{"name":"Organic","values":[30,42]},{"name":"Direct","values":[20,18]}], "orders")
+view1 = BarChart("Monthly orders", ["Jan","Feb"], [{"name":"Orders","values":[3,8]}], "orders")
+view2 = DataTable("Walk lengths", ["Walk","km"], [["North",3],["Park",5]])
+
+root = Conversation([view0])
+view0 = StatusBar("Service availability", [{"label":"Monday","status":"operational"},{"label":"Tuesday","status":"degraded","description":"Search delay"}])
+
+root = Conversation([view0, view1])
+view0 = CandlestickChart("Daily prices", [{"label":"Monday","open":3,"close":4,"low":2,"high":5,"volume":45}])
+view1 = VolumeProfile("Volume by price", "units", [{"priceLow":90,"priceHigh":95,"volume":40},{"priceLow":95,"priceHigh":100,"volume":60}])
+
+root = Conversation([view0, view1, view2])
+view0 = PriceTargetFan("Analyst targets", 100, [{"key":"High","price":120,"analysts":2},{"key":"Mean","price":110,"analysts":4},{"key":"Low","price":90,"analysts":2}], [{"date":"2026-12-08","price":98}], "Q1")
+view1 = ReturnsCalendar("Monthly returns", [{"year":2025,"months":[1,-3,2,4,-2,1,0,3,4,2,-1,5]}])
+view2 = LiquidityHeatmap("Liquidity by price", "units", [{"label":"09:00","levels":[{"price":100,"size":4}],"price":100}])
+
 root = Conversation([item])
 item = Form("Trip details", [{"name": "city", "label": "City", "type": "select", "options": ["Kyoto", "Sendai"], "required": true}, {"name": "guests", "label": "Guests", "type": "number", "initial": 2}, {"name": "note", "label": "Arrival note", "type": "text"}, {"name": "quiet", "label": "Quiet room", "type": "checkbox", "initial": false}], "Update dashboard", "updateDashboard")
+
+root = Conversation([delivery, tasks])
+delivery = Timeline("Delivery milestones", [{id:"dispatch",date:"2027-02-10",title:"Dispatch",detail:"Leave the warehouse."},{id:"arrival",date:"2027-02-12",title:"Arrival",detail:"Deliver to the customer."}])
+tasks = TaskChecklist("Before dispatch", [{id:"labels",label:"Print labels",done:false}])
 
 root = Conversation([rank])
 rank = BumpChart("Route rankings", ["May","June"], [{name:"North",ranks:[1,2]},{name:"South",ranks:[2,1]}])
@@ -502,18 +553,18 @@ Before finishing, walk your output and verify:
 2. Every referenced name is defined. Every defined name (other than root) is reachable from root.
 
 - Use a regular picker for a selection the reader can refer to later. When the reader asks for a clickable edit to their saved dashboard, use a FollowUp with @ApplyChoice(field,value) and a label such as Apply West to dashboard. The host binds the artifact. Use @ValueForChoice to read the selected observation from labeled values.
+- Use Timeline for a chronology, dated itinerary or release plan. Keep exact dates, stable IDs and the other milestones when editing. If only event names are known, use those names as details. Separate events on the same day keep their order.
 - Use Form for several named inputs that must be submitted together. Input changes are drafts. Use intent reply for an answer in chat and updateDashboard for an explicit edit of the active artifact. Keep stable distinct field names and use exact supplied select options.
 - Plot the observations the person supplied or a tool returned. Keep units, dates, gaps and order. Ask for missing inputs when a chart requires them. Label example datasets when the person asks for an illustration.
 - Use BumpChart for ranks, HeatCalendar for daily event counts, StatusBar for service health and Sparkline for a compact trend. Choose TaskChecklist for actions someone can complete and DetailList for explanations they can open.
 - For market data, use CandlestickChart for OHLC and volume, OrderBook for a snapshot, LiquidityHeatmap for resting size over time and VolumeProfile for executed volume by price. PriceTargetFan requires three sourced targets and analyst counts. ReturnsCalendar takes twelve monthly percentage points per year.
-- Use ReviewQuestions when the next step needs the reader’s answers, WeeklyHours or DateWindow for availability, and GameRound for a requested practice game or draw. DocumentFolder holds short readable documents. Use list_dashboards for links to saved artifacts. Use the actual returned IDs.
+- For a guided interview use ReviewQuestions. For simultaneous fields such as city, nights and budget use Form with reply. A single ChoicePicker supplies context for a later turn. A submitted form or interview already contains answers. Continue the task from them. Use list_dashboards for links to saved artifacts.
 - For an editable weekly schedule use WeeklyHours with the given local time ranges. ShortlistDeck supports accept/pass and undo, and RankedList supports reordering priorities. ChoicePicker and QuickPoll take the actual alternatives. Use FeedbackActions for local feedback on one item. The host includes the reader’s selections in follow-up messages.
 - Use FileChanges for an actual diff, CopyText for verbatim clipboard content, ColorChoice for a palette, Glossary for definitions, and Notice for a factual alert. TaskProgress displays known statuses; TaskChecklist lets the person change them.
 - Use SourceList for verified citations and ImageGallery for actual images and source pages. Use ImageComparison for a supplied before/after pair. Search already displays its results. Use QuickPoll for a new vote with zero initial votes, TabbedNotes for distinct topics, SoundPalette for requested sounds, CodeSnippet for readable code, and LinkCard for a scannable URL.
 - Build one reply around the decision the reader is making. Compare alternatives in StayComparison, sequence known dates in Timeline, and put an undated action plan in Brief. Combine blocks only when each answers a different part of the question.
 - For published works, use search_books and its exact title, author and catalog ID. For user-supplied text use provided and preserve it in sections; for requested new stories or magazines write original sections with a truthful byline. Use ReadingShelf for a collection and BookReader for one work. A visible page and rating in history ground follow-ups.
-- After a host tool supplies a flight or game state, render Activity with that exact state. ComponentExamples belongs to requests to browse the installed catalog. An ordinary task uses its own content.
+- For a seat map or higher-or-lower game call open_experience. For typed changes call continue_experience. The host renders Activity and owns availability, prices, passes and game state. Use show_components only for explicit catalog browsing.
 - Destination takes geocoded coordinates. Forecast takes observed tool output with local dates and Celsius highs and lows. If the host already displayed the lookup result, compose only what the follow-up adds.
 - Use supplied measurements or tool results, and use verified coordinates for locations. Preserve the user's earlier choices. Identify sample experiences as demos.
-- Use Timeline for dated milestones, an itinerary with known dates, or a sequence of historical events. Build its cards from the user’s events. Ask for missing dates when they matter. Use Brief for undated steps. On an edit, retain existing event IDs and dates unless the user changes them.
-- Use StayComparison when someone asks where to stay and Brief for an undated plan or a recommendation. Choose a Destination when the person needs to locate a place.
+- When a timeline needs dates, ask for the missing ones together in a reply Form with date fields. DateWindow adjusts a range the reader already supplied.

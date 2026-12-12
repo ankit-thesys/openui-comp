@@ -26,10 +26,12 @@ import { StatusBarSchema } from "./StatusBar/schema";
 import { StatusSummarySchema } from "./StatusSummary/schema";
 import { TaskChecklistSchema } from "./TaskChecklist/schema";
 import { TeamRosterSchema } from "./TeamRoster/schema";
+import { TimelineSchema } from "./Timeline/schema";
 import { TournamentBracketSchema } from "./TournamentBracket/schema";
 import { TreemapSchema } from "./Treemap/schema";
 import { VolumeProfileSchema } from "./VolumeProfile/schema";
 export const dataSchemas = {
+  Timeline: TimelineSchema,
   Form: FormSchema,
   FollowUp: FollowUpSchema,
   PathLinks: PathLinksSchema,

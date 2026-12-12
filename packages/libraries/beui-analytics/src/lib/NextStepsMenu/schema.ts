@@ -11,7 +11,7 @@ export const NextStepsMenuSchema = z.object({
     .enum(["menu", "bar", "overflow", "grid", "palette", "chips"])
     .optional()
     .describe(
-      "Use menu by default, bar for frequent choices, overflow for a primary choice, or grid for a compact launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline.",
+      "Use menu for a dropdown, including compact menus. Use bar for frequent choices, overflow for a primary choice, or grid for a launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline.",
     ),
 });
 export type NextStepsMenuProps = z.infer<typeof NextStepsMenuSchema>;

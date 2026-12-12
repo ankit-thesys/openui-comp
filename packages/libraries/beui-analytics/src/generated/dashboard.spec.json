@@ -2,16 +2,20 @@
   "root": "Dashboard",
   "components": {
     "Dashboard": {
-      "signature": "Dashboard(title: string, children: (Section | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
+      "signature": "Dashboard(title: string, children: (Section | Timeline | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
       "description": "Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.\ntitle — Name of the dashboard.\nchildren — Lead with the answer, then supporting panels or labeled sections."
     },
     "Section": {
-      "signature": "Section(heading: string, panels: (Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
+      "signature": "Section(heading: string, panels: (Timeline | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[])",
       "description": "Group related dashboard panels under a question or topic.\nheading — Short heading that relates these panels.\npanels — Related cards in reading order."
     },
+    "Timeline": {
+      "signature": "Timeline(title: string, events: {id: string, date: string, title: string, detail: string, label?: string}[])",
+      "description": "An interactive chronological sequence of real or proposed milestones. Use for dated project plans, trips and histories. Each card can be selected by pointer or keyboard.\ntitle — Name of the project, trip or history represented by these events.\nevents — Dated milestones in chronological order. Keep separate events on the same date in their intended order.\nevents[].id — Unique stable identifier, such as beta-launch. Keep this ID if the date or wording changes.\nevents[].date — Calendar date in YYYY-MM-DD format. Use a supplied date, or a proposed date when the person asks you to schedule one.\nevents[].title — Short event name that fits on a card.\nevents[].detail — Use a supplied detail or repeat the event title if only the date and title were supplied. Preserve exact times and locations.\nevents[].label — Optional short context such as a city, owner or phase, when known."
+    },
     "Form": {
-      "signature": "Form(title: string, fields: ({name: string, label: string, required?: boolean, type: \"text\", initial?: string} | {name: string, label: string, required?: boolean, type: \"number\", initial?: number} | {name: string, label: string, required?: boolean, type: \"select\", options: string[], initial?: string} | {name: string, label: string, required?: boolean, type: \"checkbox\", initial?: boolean})[], submitLabel: string, intent: \"reply\" | \"updateDashboard\")",
-      "description": "Group named inputs in one OpenUI form. Submit one scoped snapshot with all field values, including unchanged defaults. Use in chat or on a dashboard.\ntitle — Visible name for this group of inputs.\nfields — Ordered fields with name, label and type (text, number, select, checkbox). Select needs options. Optional initial values use the field’s type.\nsubmitLabel — Button text describing what submitting all fields will do.\nintent — reply sends all values to the agent. updateDashboard applies them to the attached artifact in one edit."
+      "signature": "Form(title: string, fields: ({name: string, label: string, required?: boolean, type: \"date\", initial?: string} | {name: string, label: string, required?: boolean, type: \"text\", initial?: string} | {name: string, label: string, required?: boolean, type: \"number\", initial?: number} | {name: string, label: string, required?: boolean, type: \"select\", options: string[], initial?: string} | {name: string, label: string, required?: boolean, type: \"checkbox\", initial?: boolean})[], submitLabel: string, intent: \"reply\" | \"updateDashboard\")",
+      "description": "Group named inputs in one OpenUI form. Submit one scoped snapshot with all field values, including unchanged defaults. Use in chat or on a dashboard.\ntitle — Visible name for this group of inputs.\nfields — Ordered fields with name, label and type (text, number, select, date, checkbox). Select needs options. Date inputs take ISO YYYY-MM-DD values. Omit unknown defaults.\nsubmitLabel — Button text describing what submitting all fields will do.\nintent — reply sends all values to the agent. updateDashboard applies them to the attached artifact in one edit."
     },
     "FollowUp": {
       "signature": "FollowUp(label: string, action?: @DraftQuestion | @ApplyChoice)",
@@ -211,6 +215,15 @@
       ]
     },
     {
+      "name": "Travel and schedules",
+      "components": [
+        "Timeline"
+      ],
+      "notes": [
+        "Use dated events for an itinerary or project timeline, weekly hours for recurring availability and a date window for a range."
+      ]
+    },
+    {
       "name": "Sources and media",
       "components": [
         "MediaBoard"
@@ -292,6 +305,9 @@
       },
       "Section": {
         "$ref": "#/$defs/Section"
+      },
+      "Timeline": {
+        "$ref": "#/$defs/Timeline"
       },
       "Form": {
         "$ref": "#/$defs/Form"
@@ -396,6 +412,7 @@
     "required": [
       "Dashboard",
       "Section",
+      "Timeline",
       "Form",
       "FollowUp",
       "PathLinks",
@@ -447,6 +464,9 @@
                 },
                 {
                   "anyOf": [
+                    {
+                      "$ref": "#/$defs/Timeline"
+                    },
                     {
                       "$ref": "#/$defs/Form"
                     },
@@ -570,6 +590,9 @@
             "items": {
               "anyOf": [
                 {
+                  "$ref": "#/$defs/Timeline"
+                },
+                {
                   "$ref": "#/$defs/Form"
                 },
                 {
@@ -679,6 +702,58 @@
         "additionalProperties": false,
         "description": "Group related dashboard panels under a question or topic.\nheading — Short heading that relates these panels.\npanels — Related cards in reading order."
       },
+      "Timeline": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "events": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "title",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "events"
+        ],
+        "additionalProperties": false,
+        "description": "An interactive chronological sequence of real or proposed milestones. Use for dated project plans, trips and histories. Each card can be selected by pointer or keyboard.\ntitle — Name of the project, trip or history represented by these events.\nevents — Dated milestones in chronological order. Keep separate events on the same date in their intended order.\nevents[].id — Unique stable identifier, such as beta-launch. Keep this ID if the date or wording changes.\nevents[].date — Calendar date in YYYY-MM-DD format. Use a supplied date, or a proposed date when the person asks you to schedule one.\nevents[].title — Short event name that fits on a card.\nevents[].detail — Use a supplied detail or repeat the event title if only the date and title were supplied. Preserve exact times and locations.\nevents[].label — Optional short context such as a city, owner or phase, when known."
+      },
       "Form": {
         "type": "object",
         "properties": {
@@ -693,6 +768,40 @@
             "type": "array",
             "items": {
               "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "date"
+                    },
+                    "initial": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "label",
+                    "type"
+                  ],
+                  "additionalProperties": false
+                },
                 {
                   "type": "object",
                   "properties": {
@@ -856,7 +965,7 @@
           "intent"
         ],
         "additionalProperties": false,
-        "description": "Group named inputs in one OpenUI form. Submit one scoped snapshot with all field values, including unchanged defaults. Use in chat or on a dashboard.\ntitle — Visible name for this group of inputs.\nfields — Ordered fields with name, label and type (text, number, select, checkbox). Select needs options. Optional initial values use the field’s type.\nsubmitLabel — Button text describing what submitting all fields will do.\nintent — reply sends all values to the agent. updateDashboard applies them to the attached artifact in one edit."
+        "description": "Group named inputs in one OpenUI form. Submit one scoped snapshot with all field values, including unchanged defaults. Use in chat or on a dashboard.\ntitle — Visible name for this group of inputs.\nfields — Ordered fields with name, label and type (text, number, select, date, checkbox). Select needs options. Date inputs take ISO YYYY-MM-DD values. Omit unknown defaults.\nsubmitLabel — Button text describing what submitting all fields will do.\nintent — reply sends all values to the agent. updateDashboard applies them to the attached artifact in one edit."
       },
       "FollowUp": {
         "type": "object",

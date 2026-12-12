@@ -1,6 +1,6 @@
 {
   "BarChart": [
-    "Example BarChart",
+    "Monthly orders",
     [
       "Jan",
       "Feb"
@@ -17,7 +17,7 @@
     "orders"
   ],
   "LineChart": [
-    "Example LineChart",
+    "Monthly orders",
     [
       "Jan",
       "Feb"
@@ -34,24 +34,31 @@
     "orders"
   ],
   "CompositionChart": [
-    "Example CompositionChart",
+    "Orders by channel",
     [
       "Jan",
       "Feb"
     ],
     [
       {
-        "name": "Orders",
+        "name": "Organic",
         "values": [
-          3,
-          8
+          30,
+          42
+        ]
+      },
+      {
+        "name": "Direct",
+        "values": [
+          20,
+          18
         ]
       }
     ],
     "orders"
   ],
   "DonutChart": [
-    "Example DonutChart",
+    "Orders by region",
     [
       {
         "label": "North",
@@ -64,7 +71,7 @@
     ]
   ],
   "Treemap": [
-    "Example Treemap",
+    "Warehouse capacity",
     [
       {
         "label": "North",
@@ -77,21 +84,25 @@
     ]
   ],
   "FunnelChart": [
-    "Example FunnelChart",
+    "Registration funnel",
     [
       {
-        "label": "North",
-        "value": 2
+        "label": "Visited",
+        "value": 120
       },
       {
-        "label": "South",
-        "value": 8
+        "label": "Signed up",
+        "value": 45
+      },
+      {
+        "label": "Activated",
+        "value": 31
       }
     ],
     "people"
   ],
   "SankeyChart": [
-    "Example SankeyChart",
+    "Visitor journeys",
     [
       {
         "source": "Start",
@@ -101,7 +112,7 @@
     ]
   ],
   "Sparkline": [
-    "Example Sparkline",
+    "Orders this week",
     [
       2,
       3,
@@ -114,7 +125,7 @@
     ]
   ],
   "BumpChart": [
-    "Example BumpChart",
+    "Regional rankings",
     [
       "May",
       "June"
@@ -137,7 +148,7 @@
     ]
   ],
   "CandlestickChart": [
-    "Example CandlestickChart",
+    "Daily prices",
     [
       {
         "label": "Monday",
@@ -150,7 +161,7 @@
     ]
   ],
   "HeatCalendar": [
-    "Example HeatCalendar",
+    "Daily check-ins",
     "events",
     [
       {
@@ -164,7 +175,7 @@
     ]
   ],
   "OrderBook": [
-    "Example OrderBook",
+    "Market depth",
     [
       {
         "price": 99,
@@ -181,7 +192,7 @@
     "USD"
   ],
   "LiquidityHeatmap": [
-    "Example LiquidityHeatmap",
+    "Liquidity by price",
     "units",
     [
       {
@@ -197,7 +208,7 @@
     ]
   ],
   "PriceTargetFan": [
-    "Example PriceTargetFan",
+    "Analyst targets",
     100,
     [
       {
@@ -225,7 +236,7 @@
     "Q1"
   ],
   "StatusBar": [
-    "Example StatusBar",
+    "Service availability",
     [
       {
         "label": "Monday",
@@ -239,7 +250,7 @@
     ]
   ],
   "ReturnsCalendar": [
-    "Example ReturnsCalendar",
+    "Monthly returns",
     [
       {
         "year": 2025,
@@ -261,7 +272,7 @@
     ]
   ],
   "VolumeProfile": [
-    "Example VolumeProfile",
+    "Volume by price",
     "units",
     [
       {
@@ -517,13 +528,19 @@
     ]
   ],
   "Timeline": [
-    "Departure",
+    "Release plan",
     [
       {
-        "id": "station",
-        "date": "2027-01-12",
-        "title": "Reach station",
-        "detail": "Use the east entrance."
+        "id": "design",
+        "date": "2027-01-06",
+        "title": "Design review",
+        "detail": "Review the prototype."
+      },
+      {
+        "id": "pilot",
+        "date": "2027-01-18",
+        "title": "Pilot",
+        "detail": "Open the pilot to the first group."
       }
     ]
   ],

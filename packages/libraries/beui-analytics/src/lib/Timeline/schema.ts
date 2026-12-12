@@ -19,7 +19,7 @@ const milestone = z.object({
     .trim()
     .min(1)
     .describe(
-      "One sentence explaining what happens on this date. Base it on the conversation or tool results.",
+      "Use a supplied detail or repeat the event title if only the date and title were supplied. Preserve exact times and locations.",
     ),
   label: z
     .string()

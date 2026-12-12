@@ -114,3 +114,35 @@ test("final answers offer no tools and restricted turns advertise only callable 
     tool_choice: { type: "auto", disable_parallel_tool_use: true },
   });
 });
+
+test("dashboard intent uses structured output and only complete, valid decisions permit writes", async () => {
+  const { dashboardIntent } = await server.ssrLoadModule("/demo/dashboard-intent.ts");
+  for (const [value, stop_reason, expected] of [
+    ['{"mode":"new"}', "end_turn", "new"],
+    ['{"mode":"edit"}', "end_turn", "edit"],
+    ['{"mode":"save"}', "max_tokens", "none"],
+    ['{"mode":"unknown"}', "end_turn", "none"],
+    ["invalid", "end_turn", "none"],
+  ]) {
+    const client = {
+      messages: {
+        create: async (request) => {
+          assert.equal(request.tool_choice, undefined);
+          assert.equal(request.output_config.format.type, "json_schema");
+          return { stop_reason, content: [{ type: "text", text: value }] };
+        },
+      },
+    };
+    assert.equal(
+      await dashboardIntent(
+        client,
+        "claude-sonnet-5-5",
+        "Save",
+        undefined,
+        false,
+        new AbortController().signal,
+      ),
+      expected,
+    );
+  }
+});

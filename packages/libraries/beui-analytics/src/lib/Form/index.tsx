@@ -13,6 +13,7 @@ import {
 import { useId, useState } from "react";
 import { Button } from "../../vendor/components/motion/button";
 import { Checkbox } from "../../vendor/components/motion/checkbox";
+import { DateRangePickerDropdown } from "../../vendor/components/motion/date-range-picker";
 import { Input } from "../../vendor/components/motion/input";
 import {
   Select,
@@ -40,6 +41,19 @@ function Field({ field }: { field: FormProps["fields"][number] }) {
   const current = value === undefined ? initial : value;
   const change = (next: string | number | boolean | null) =>
     set(formName, field.type, field.name, next, false);
+  if (field.type === "date")
+    return (
+      <div role="group" aria-label={field.label} className="grid gap-1 text-sm">
+        <span>{field.label}</span>
+        <DateRangePickerDropdown
+          mode="single"
+          placeholder="Choose date"
+          value={current ? { from: current, to: current } : null}
+          onValueChange={(range) => change(range?.from ?? "")}
+          closeOnSelect
+        />
+      </div>
+    );
   if (field.type === "checkbox")
     return (
       <Checkbox

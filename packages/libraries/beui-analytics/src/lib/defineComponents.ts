@@ -26,11 +26,13 @@ import { StatusBar } from "./StatusBar";
 import { StatusSummary } from "./StatusSummary";
 import { TaskChecklist } from "./TaskChecklist";
 import { TeamRoster } from "./TeamRoster";
+import { Timeline } from "./Timeline";
 import { TournamentBracket } from "./TournamentBracket";
 import { Treemap } from "./Treemap";
 import { VolumeProfile } from "./VolumeProfile";
 
 export const dataBlocks = [
+  Timeline,
   Form,
   FollowUp,
   PathLinks,

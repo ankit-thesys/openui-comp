@@ -33,14 +33,12 @@ import { SourceListSchema } from "../SourceList/schema";
 import { StayComparisonSchema } from "../StayComparison/schema";
 import { TabbedNotesSchema } from "../TabbedNotes/schema";
 import { TaskProgressSchema } from "../TaskProgress/schema";
-import { TimelineSchema } from "../Timeline/schema";
 import { UpdateStackSchema } from "../UpdateStack/schema";
 import { WeeklyHoursSchema } from "../WeeklyHours/schema";
 export const chatSchemas = {
   NextStepsMenu: NextStepsMenuSchema,
   ReadingShelf: ReadingShelfSchema,
   BookReader: BookReaderSchema,
-  Timeline: TimelineSchema,
   StayComparison: StayComparisonSchema,
   Forecast: ForecastSchema,
   Destination: DestinationSchema,

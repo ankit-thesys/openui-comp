@@ -15,6 +15,7 @@ import {
   issues,
   itinerary,
   rank,
+  suggestedSeats,
   type Choice,
   type Experience,
 } from "./experience-state";
@@ -28,10 +29,14 @@ export function ExperienceBlock({
   state: Experience;
   onChoice?: (a: Choice, text: string) => void;
 }) {
-  const [date, setDate] = useState(() =>
-    new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(
-      new Date(),
-    ),
+  const [date, setDate] = useState(
+    () =>
+      (s.step === "flights" ? s.date : undefined) ??
+      new Intl.DateTimeFormat("en-CA", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date()),
   );
   const [seat, setSeat] = useState<string | null>(null),
     [book, setBook] = useState<string | null>(null),
@@ -52,40 +57,93 @@ export function ExperienceBlock({
               onValueChange={(v) => v && setDate(v.from)}
               closeOnSelect
             />
-            <div className="flex flex-wrap gap-3">
-              {flights.map((f) => (
-                <div key={f.id} className="space-y-2 rounded-xl border border-border p-3">
-                  <p>
-                    {f.departure} – {f.arrival}
-                  </p>
-                  <p className="text-sm">
-                    {f.id} · {currency(f.fare)}
-                  </p>
-                  {action(
-                    { kind: "flight", flight: f.id, date },
-                    "Choose " + f.departure,
-                    "Take " + f.id + " on " + date + ".",
-                  )}
-                </div>
-              ))}
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+              {flights
+                .toSorted((a, b) => Number(b.id === s.flight) - Number(a.id === s.flight))
+                .map((f) => (
+                  <div key={f.id} className="space-y-2 rounded-xl border border-border p-3">
+                    <p>
+                      {f.departure} – {f.arrival}
+                    </p>
+                    <p className="text-sm">
+                      {f.id} · {currency(f.fare)}
+                    </p>
+                    {action(
+                      { kind: "flight", flight: f.id, date },
+                      "Choose " + f.departure,
+                      "Take " + f.id + " on " + date + ".",
+                    )}
+                  </div>
+                ))}
             </div>
           </>
         );
-      case "cabin":
+      case "cabin": {
+        const flight = flights.find((f) => f.id === s.flight)!;
+        const route = s.route ?? flight;
+        const fee = seat ? itinerary({ ...s, step: "review", seat }).total - flight.fare : 0;
         return (
           <>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="font-medium">
+                  {route.from} → {route.to}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {flight.id} · {s.date} · {flight.departure}–{flight.arrival} · Demo
+                </p>
+              </div>
+              {action({ kind: "change_flight" }, "Change flight")}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm">
+                {s.preference === "aisle"
+                  ? "Aisle seats"
+                  : s.preference === "extra-legroom"
+                    ? "Extra legroom"
+                    : "Window seats"}
+              </span>
+              {suggestedSeats(flight, s.preference).map((id) => (
+                <Button
+                  key={id}
+                  size="sm"
+                  variant={seat === id ? "primary" : "outline"}
+                  aria-pressed={seat === id}
+                  onClick={() => setSeat(id)}
+                >
+                  {id}
+                </Button>
+              ))}
+            </div>
             <FlightSeatMap
               layout={cabin}
               passengers={[{ id: "me", name: "You" }]}
-              taken={[...flights.find((f) => f.id === s.flight)!.taken]}
+              taken={[...flight.taken]}
               value={{ me: seat }}
               onChange={(v) => setSeat(v.me)}
               currency="INR"
             />
-            {seat &&
-              action({ kind: "seat", seat }, "Review seat " + seat, "I'd like seat " + seat + ".")}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+              <div>
+                <strong>{currency(flight.fare + fee)}</strong>
+                <p className="text-sm text-muted-foreground">
+                  {seat
+                    ? fee
+                      ? currency(fee) + " extra for legroom"
+                      : "Seat included"
+                    : "Choose a seat to review"}
+                </p>
+              </div>
+              {seat &&
+                action(
+                  { kind: "seat", seat },
+                  "Review seat " + seat,
+                  "I'd like seat " + seat + ".",
+                )}
+            </div>
           </>
         );
+      }
       case "review": {
         const f = itinerary(s);
         return (
@@ -107,6 +165,7 @@ export function ExperienceBlock({
               currency(f.total) +
               " including seat selection"
             }
+            labels={{ requestChanges: "Change seat" }}
             approveLabel="Save demo pass"
             onApprove={() => onChoice?.({ kind: "confirm" }, "Save my demo pass.")}
             onRequestChanges={() =>
@@ -143,8 +202,12 @@ export function ExperienceBlock({
               }
             />
             <p>
-              Seat {s.seat} · {currency(f.total)} · Demo itinerary
+              {f.from} → {f.to} · {s.date} · {f.departure} · Seat {s.seat} · {currency(f.total)}
             </p>
+            <div className="flex flex-wrap gap-2">
+              {action({ kind: "change_seat" }, "Change seat")}
+              {action({ kind: "change_flight" }, "Change flight")}
+            </div>
           </>
         );
       }
@@ -230,10 +293,13 @@ export function ExperienceBlock({
     }
   }
   const title = {
-    flights: "Bengaluru → Goa · Demo flights",
+    flights:
+      s.step === "flights" && s.route
+        ? s.route.from + " → " + s.route.to + " · Demo flights"
+        : "Bengaluru → Goa · Demo flights",
     cabin: "Choose your seat",
     review: "Review your trip",
-    pass: "Your cardholder",
+    pass: "Your demo boarding pass",
     shelf: "The reading shelf",
     issue: s.step === "issue" ? issues.find((i) => i.id === s.issue)!.title : "",
     rated: "Your reading log",
