@@ -136,6 +136,46 @@ try {
     "Verified streamed Markdown, chat and dashboard blocks, inline formatting, fonts and mobile dark mode.",
   );
   assert.deepEqual(errors, []);
+  // Check semantic markup inside the actual tab panel, including after switching.
+  const tools = [
+    {
+      label: "Research",
+      body: [
+        "- **Web search** – find current facts, with cited sources",
+        "- **Image search** – find source-attributed images in a gallery",
+        "- **Books** – search and read free Project Gutenberg books",
+      ].join("\n"),
+    },
+    { label: "Plan & travel", body: "1. **Choose** a date\n2. Pick a seat on `BI207`" },
+  ];
+  for (const style of ["tabs", "rail", "reorder", "compact"]) {
+    const tabs = await show("My tools", {
+      chatProgram:
+        'root = Conversation([guide])\nguide = TabbedNotes("My tools", ' +
+        JSON.stringify(tools) +
+        ', "' +
+        style +
+        '")',
+    });
+    const role = style === "rail" ? "button" : "tab";
+    const pick = (name) => tabs.getByRole(role, { name, exact: true }).click();
+    if (style === "compact") await pick("Research");
+    const list = tabs.locator("ul:visible").filter({ hasText: "Web search" });
+    await list.waitFor();
+    assert.deepEqual(
+      await list.locator("li strong").allTextContents(),
+      ["Web search", "Image search", "Books"],
+      style,
+    );
+    assert.doesNotMatch(await list.innerText(), /\*\*/);
+    await pick("Plan & travel");
+    await tabs.locator("ol:visible li code").getByText("BI207").waitFor();
+    await pick("Research");
+    await list.waitFor();
+    assert.equal(await list.locator("li").count(), 3);
+    console.log("Verified My tools Markdown in", style);
+  }
+  assert.deepEqual(errors, []);
   for (const [name, args] of Object.entries(examples)) {
     const program =
       "root = Conversation([item])\nitem = " +
