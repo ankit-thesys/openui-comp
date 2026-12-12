@@ -5,7 +5,7 @@ import { createServer } from "vite";
 import spec from "../src/generated/chat.spec.json" with { type: "json" };
 const server = await createServer({
   configFile: false,
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, ws: false },
 });
 after(() => server.close());
 const { evaluateReply } = await server.ssrLoadModule("/demo/evaluate-chat.ts");
@@ -145,4 +145,22 @@ test("dashboard intent uses structured output and only complete, valid decisions
       expected,
     );
   }
+});
+
+test("composed results enforce distinct cards and exact saved dashboard records", async () => {
+  const { displayProblems } = await server.ssrLoadModule("/demo/evaluate-chat.ts");
+  const listed = new Map([["art_abc", "Trips"]]);
+  const validate = (ids) => {
+    const parsed = createParser(spec.schema, spec.root).parse(
+      "root = Conversation([" +
+        ids +
+        "])" +
+        '\na = Destination("Kolkata","West Bengal",22.57,88.36)\nb = Destination("Porto","Portugal",41.1,-8.6)\nc = Forecast("Kolkata",[{date:"2026-12-13",low:20,high:28}])\nd = SavedDashboards([{id:"art_abc",name:"Trips"}])\ne = SavedDashboards([{id:"art_other",name:"Trips"}])',
+    );
+    assert.deepEqual(parsed.meta.errors, []);
+    return displayProblems(evaluateReply(parsed).root.props.blocks, listed);
+  };
+  assert.deepEqual(validate("a,b,c,d"), []);
+  assert.equal(validate("a,c,a,c").length, 2);
+  assert.match(validate("e")[0], /list_dashboards/);
 });

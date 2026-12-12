@@ -1,6 +1,11 @@
 import { z } from "zod/v4";
 export const tripLookup = z.object({
-  place: z.string().trim().min(2).max(100).describe("City or town. Add a country code when known."),
+  place: z
+    .string()
+    .trim()
+    .min(2)
+    .max(100)
+    .describe("City or town name only. Use countryCode separately when known."),
   countryCode: z
     .string()
     .regex(/^[A-Z]{2}$/)
@@ -29,6 +34,7 @@ export async function lookupTrip(args: z.infer<typeof tripLookup>, signal: Abort
         .array(
           z.object({
             name: z.string(),
+            timezone: z.string().optional(),
             admin1: z.string().optional(),
             country: z.string().optional(),
             latitude: z.number(),
@@ -74,4 +80,71 @@ export async function lookupTrip(args: z.infer<typeof tripLookup>, signal: Abort
     if (signal.aborted) throw error;
     return { places, days: [], weatherError: "Forecast unavailable" };
   }
+}
+
+export const clockInput = z.object({
+  timeZone: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .describe("IANA zone from a place lookup or the user, such as Asia/Kolkata."),
+});
+export function localTime(timeZone: string, now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZoneName: "longOffset",
+  }).formatToParts(now);
+  const fields = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return {
+    timeZone,
+    date: [fields.year, fields.month, fields.day].join("-"),
+    time: fields.hour + ":" + fields.minute,
+    offset: fields.timeZoneName,
+  };
+}
+
+export const budgetInput = z.object({
+  total: z.number().nonnegative().max(1e10).describe("Total trip budget for the group."),
+  nights: z.number().int().positive().max(3650),
+  travelers: z.number().int().positive().max(1000).default(1),
+  fixedCosts: z
+    .number()
+    .nonnegative()
+    .max(1e10)
+    .default(0)
+    .describe("Known costs for the whole group. Include only amounts the person supplied."),
+  currency: z
+    .string()
+    .trim()
+    .min(1)
+    .max(20)
+    .optional()
+    .describe("Only when explicitly provided. Never infer currency from location."),
+});
+export function tripBudget({
+  total,
+  nights,
+  travelers,
+  fixedCosts,
+  currency,
+}: z.output<typeof budgetInput>) {
+  const remaining = Math.round(total * 100) - Math.round(fixedCosts * 100);
+  const available = Math.max(remaining, 0);
+  return {
+    total,
+    nights,
+    travelers,
+    fixedCosts,
+    currency: currency ?? null,
+    remaining: remaining / 100,
+    perNight: Math.floor(available / nights) / 100,
+    perPersonPerNight: Math.floor(available / (nights * travelers)) / 100,
+  };
 }

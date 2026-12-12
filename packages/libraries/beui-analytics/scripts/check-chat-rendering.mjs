@@ -18,6 +18,7 @@ try {
       body:
         [
           { type: "run.started" },
+          ...(output.beforeReply ?? []),
           ...(output.deltas ?? []).map((text) => ({ type: "text.delta", text })),
           {
             type: "tool.result",
@@ -45,6 +46,30 @@ try {
     await root.locator(":scope > *").first().waitFor();
     return root;
   }
+  // A stale lookup payload must never create a second conversation region.
+  const location =
+    'root = Conversation([map,weather])\nmap = Destination("Kolkata","West Bengal, India",22.57,88.36)\nweather = Forecast("Kolkata",[{date:"2026-12-13",low:20,high:28}])';
+  await page.route("https://www.openstreetmap.org/**", (route) =>
+    route.fulfill({ body: "", contentType: "text/html" }),
+  );
+  const tripReply = await show("Kolkata", {
+    beforeReply: [
+      {
+        type: "tool.result",
+        id: "lookup",
+        name: "lookup_destination",
+        summary: "Located Kolkata",
+        chatProgram: location,
+      },
+    ],
+    chatProgram: location,
+  });
+  assert.equal(await tripReply.count(), 1);
+  assert.equal(await tripReply.locator('iframe[title="Map of Kolkata"]').count(), 1);
+  assert.equal(
+    await tripReply.getByRole("link", { name: /Weather data by Open-Meteo/ }).count(),
+    1,
+  );
   const prose = [
     "## Departure notes",
     "",

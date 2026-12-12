@@ -6,7 +6,7 @@ import { SavedDashboardsSchema } from "./schema";
 export const SavedDashboards = defineComponent({
   name: "SavedDashboards",
   description:
-    "Open actual saved dashboards from the Thesys development workspace. The host supplies this block from list_dashboards.",
+    "Open actual saved dashboards from the Thesys development workspace. Use only exact id and name pairs from list_dashboards.",
   props: SavedDashboardsSchema,
   component: ({ props }) => {
     const parsed = SavedDashboardsSchema.safeParse(props);

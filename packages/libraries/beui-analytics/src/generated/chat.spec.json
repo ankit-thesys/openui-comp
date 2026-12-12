@@ -143,7 +143,7 @@
     },
     "SavedDashboards": {
       "signature": "SavedDashboards(dashboards: {id: string, name: string}[])",
-      "description": "Open actual saved dashboards from the Thesys development workspace. The host supplies this block from list_dashboards.\ndashboards — Exact dashboard artifact IDs and names returned by the workspace list tool."
+      "description": "Open actual saved dashboards from the Thesys development workspace. Use only exact id and name pairs from list_dashboards.\ndashboards — Exact dashboard artifact IDs and names returned by the workspace list tool."
     },
     "GameRound": {
       "signature": "GameRound(title: string, game: \"plinko\" | \"mines\" | \"slide\" | \"crash\", slots?: string[], accent?: \"none\" | \"confetti\")",
@@ -3363,7 +3363,7 @@
           "dashboards"
         ],
         "additionalProperties": false,
-        "description": "Open actual saved dashboards from the Thesys development workspace. The host supplies this block from list_dashboards.\ndashboards — Exact dashboard artifact IDs and names returned by the workspace list tool."
+        "description": "Open actual saved dashboards from the Thesys development workspace. Use only exact id and name pairs from list_dashboards.\ndashboards — Exact dashboard artifact IDs and names returned by the workspace list tool."
       },
       "GameRound": {
         "type": "object",

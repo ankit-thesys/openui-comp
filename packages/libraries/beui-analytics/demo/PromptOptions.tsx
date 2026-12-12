@@ -2,6 +2,10 @@ import { Button } from "../src/vendor/components/motion/button";
 import type { View } from "./data";
 
 const starters = [
+  [
+    "Explore with photos",
+    "Find the official visitor page for Victoria Memorial in Kolkata. Show a short introduction with the source and a gallery of three credited photos.",
+  ],
   ["Research with sources", "Find the official visitor page for the Rijksmuseum and show sources."],
   [
     "Plan a trip together",

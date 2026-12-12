@@ -6,7 +6,7 @@ import { createServer } from "vite";
 process.env.THESYS_API_KEY_DEV = "unused-in-mocked-search";
 const server = await createServer({
   configFile: false,
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, ws: false },
 });
 const { searchThesys, searchInput } = await server.ssrLoadModule("/demo/thesys-search.ts");
 after(() => server.close());
@@ -31,8 +31,10 @@ test("web results retain real URLs and fit the requested count and text budget",
     searchInput.parse({ query: "test", count: 1 }),
     new AbortController().signal,
   );
-  assert.deepEqual(result.items, [{ label: "Source", url: "https://example.org/" }]);
-  assert.equal(result.rows[0].text.length, 1400);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].url, "https://example.org/");
+  assert.equal(result[0].title, "Source");
+  assert.equal(result[0].text.length, 1400);
 });
 test("image search retries a 500 once and preserves the credited source page", async (t) => {
   const replies = [
@@ -48,8 +50,8 @@ test("image search retries a 500 once and preserves the credited source page", a
   setup(t, replies);
   const result = await searchThesys("images", { query: "test" }, new AbortController().signal);
   assert.deepEqual(replies, []);
-  assert.equal(result.items[0].page, "https://example.org/photo");
-  assert.equal(result.items[0].src, "https://example.org/a.jpg");
+  assert.equal(result[0].page, "https://example.org/photo");
+  assert.equal(result[0].src, "https://example.org/a.jpg");
 });
 test("rate limits propagate without a retry or fabricated results", async (t) => {
   setup(t, [new Response(null, { status: 429 })]);
@@ -57,4 +59,81 @@ test("rate limits propagate without a retry or fabricated results", async (t) =>
     searchThesys("web", { query: "test" }, new AbortController().signal),
     /HTTP 429/,
   );
+});
+
+test("only web search forwards source and location filters", async (t) => {
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async (_, options) => {
+    requests.push(JSON.parse(options.body));
+    return http([]);
+  });
+  for (const kind of ["web", "images"])
+    await searchThesys(
+      kind,
+      { query: "Victoria Memorial", count: 2, domains: ["example.org"], country: "IN" },
+      new AbortController().signal,
+    );
+  assert.deepEqual(requests, [
+    {
+      query: "Victoria Memorial",
+      num_results: 2,
+      include_domains: ["example.org"],
+      user_location: "IN",
+    },
+    { query: "Victoria Memorial", num_results: 2 },
+  ]);
+});
+
+test("a lookup returns evidence for composition without sending a map or forecast", async (t) => {
+  const { readTool } = await server.ssrLoadModule("/demo/read-tools.ts");
+  const results = [
+    {
+      name: "Kolkata",
+      admin1: "West Bengal",
+      country: "India",
+      latitude: 22.57,
+      longitude: 88.36,
+      timezone: "Asia/Kolkata",
+    },
+  ];
+  const daily = { time: ["2026-12-13"], temperature_2m_min: [20], temperature_2m_max: [28] };
+  setup(t, [
+    http(results),
+    Response.json({ daily }),
+    http(results),
+    new Response(null, { status: 503 }),
+  ]);
+  const lookup = () =>
+    readTool(
+      "lookup_destination",
+      { place: "Kolkata", weather: true },
+      new AbortController().signal,
+    );
+  const result = await lookup();
+  assert.deepEqual(Object.keys(result).sort(), ["data", "summary"]);
+  assert.equal(result.data.places[0].region, "West Bengal, India");
+  assert.deepEqual(result.data.days, [{ date: "2026-12-13", low: 20, high: 28 }]);
+  const partial = await lookup();
+  assert.equal(partial.data.places[0].name, "Kolkata");
+  assert.deepEqual(partial.data.days, []);
+  assert.match(partial.summary, /unavailable/);
+});
+
+test("travel helpers handle a half-hour offset, unknown currency and overspending", async () => {
+  const { localTime, tripBudget, budgetInput } = await server.ssrLoadModule("/demo/travel.ts");
+  const clock = localTime("Asia/Kolkata", new Date("2026-12-12T21:10:00Z"));
+  assert.equal(clock.date, "2026-12-13");
+  assert.equal(clock.time, "02:40");
+  const result = tripBudget(budgetInput.parse({ total: 5000, nights: 3 }));
+  assert.equal(result.perNight, 1666.66);
+  assert.equal(result.currency, null);
+  assert.equal(
+    tripBudget(budgetInput.parse({ total: 36000, nights: 3, travelers: 2, fixedCosts: 6000 }))
+      .perPersonPerNight,
+    5000,
+  );
+  const over = tripBudget(budgetInput.parse({ total: 40, nights: 1, fixedCosts: 50 }));
+  assert.equal(over.remaining, -10);
+  assert.equal(over.perNight, 0);
+  assert.equal(budgetInput.safeParse({ total: 5000, nights: 0 }).success, false);
 });

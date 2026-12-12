@@ -115,13 +115,7 @@ export const bookSearch = z.object({
     .min(1)
     .max(12)
     .optional()
-    .describe(
-      "The exact number of spines requested. Results are displayed immediately. Default six when unspecified.",
-    ),
-  openBook: z
-    .boolean()
-    .optional()
-    .describe("Open the best match directly when a specific title is requested for reading."),
+    .describe("Maximum matching works to return. Use one for a specific title. Default six."),
 });
 export async function searchBooks({ query, field, limit = 6 }: z.infer<typeof bookSearch>) {
   const term = normalize(query),

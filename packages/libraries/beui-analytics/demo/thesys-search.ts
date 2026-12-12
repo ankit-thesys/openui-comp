@@ -15,6 +15,26 @@ export const searchInput = z.object({
     .optional()
     .describe("Maximum result count, defaults to five."),
 });
+export const webSearchInput = searchInput.extend({
+  domains: z
+    .array(
+      z
+        .string()
+        .trim()
+        .regex(/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i),
+    )
+    .min(1)
+    .max(10)
+    .optional()
+    .describe(
+      "Restrict to these host names when a person asks for specific sources. Omit for general research.",
+    ),
+  country: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .optional()
+    .describe("Two-letter country code for region-specific results."),
+});
 const page = z.object({ title: z.string(), url: webUrl, text: z.string().nullish() });
 const image = z.object({
   title: z.string(),
@@ -25,7 +45,7 @@ const image = z.object({
 });
 export async function searchThesys(
   kind: "web" | "images",
-  args: z.infer<typeof searchInput>,
+  args: z.infer<typeof webSearchInput>,
   signal: AbortSignal,
 ) {
   const key = process.env.THESYS_API_KEY_DEV;
@@ -34,7 +54,11 @@ export async function searchThesys(
     method: "POST",
     signal,
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-    body: JSON.stringify({ query: args.query, num_results: args.count ?? 5 }),
+    body: JSON.stringify({
+      query: args.query,
+      num_results: args.count ?? 5,
+      ...(kind === "web" ? { include_domains: args.domains, user_location: args.country } : {}),
+    }),
   };
   const url = "https://api.dev.thesys.dev/v1/search/" + kind;
   let response = await fetch(url, request);
@@ -50,15 +74,17 @@ export async function searchThesys(
       .map((r) => page.safeParse(r))
       .flatMap((r) =>
         r.success
-          ? [{ title: r.data.title, url: r.data.url, text: r.data.text?.slice(0, 1400) }]
+          ? [
+              {
+                title: r.data.title || new URL(r.data.url).hostname,
+                url: r.data.url,
+                text: r.data.text?.slice(0, 1400),
+              },
+            ]
           : [],
       )
       .slice(0, limit);
-    return {
-      rows: pages,
-      block: "SourceList",
-      items: pages.map((p) => ({ label: p.title || new URL(p.url).hostname, url: p.url })),
-    };
+    return pages;
   }
   const images = candidates
     .map((r) => image.safeParse(r))
@@ -76,5 +102,5 @@ export async function searchThesys(
         : [],
     )
     .slice(0, limit);
-  return { rows: images, block: "ImageGallery", items: images };
+  return images;
 }

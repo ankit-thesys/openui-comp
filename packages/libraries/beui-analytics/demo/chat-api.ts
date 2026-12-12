@@ -27,7 +27,7 @@ import {
 import { findBlocks, findComponents, uses } from "./component-guide";
 import { collections, selectExamples } from "./component-names";
 import { dashboardIntent, type DashboardIntent } from "./dashboard-intent";
-import { channels, program, views } from "./data";
+import { channels, views } from "./data";
 
 import { createParser } from "@openuidev/react-lang";
 import { readFileSync } from "node:fs";
@@ -46,10 +46,11 @@ import {
   scope,
   suppliedDashboards,
 } from "./dashboard";
-import { evaluateReply } from "./evaluate-chat";
-import { bookSearch, readingProblems, searchBooks } from "./reading-api";
-import { searchInput, searchThesys } from "./thesys-search";
-import { lookupTrip, tripLookup } from "./travel";
+import { displayProblems, evaluateReply } from "./evaluate-chat";
+import { isLookup, readNames, readTool } from "./read-tools";
+import { bookSearch, readingProblems } from "./reading-api";
+import { searchInput, webSearchInput } from "./thesys-search";
+import { budgetInput, clockInput, tripLookup } from "./travel";
 const replySchemas = { ...dataSchemas, ...chatSchemas };
 const chatPrompt = readFileSync(new URL("../src/generated/chat.txt", import.meta.url), "utf8");
 const replyParser = createParser(chatSpec.schema, chatSpec.root);
@@ -106,7 +107,7 @@ const availableTools: Anthropic.Tool[] = [
   {
     name: "list_dashboards",
     description:
-      "List the saved dashboards in this Thesys workspace. Filter by a title fragment when asked and return links that open the actual artifacts.",
+      "Get exact names and IDs of saved dashboards. Filter by a title fragment when asked. Compose SavedDashboards with returned rows for clickable links.",
     input_schema: {
       type: "object",
       properties: { title: { type: "string" } },
@@ -117,18 +118,18 @@ const availableTools: Anthropic.Tool[] = [
     name: "search_web",
     description:
       "Find sources for current or externally verifiable facts through Thesys web search. Use returned pages as evidence and cite them.",
-    input_schema: z.toJSONSchema(searchInput) as Anthropic.Tool.InputSchema,
+    input_schema: z.toJSONSchema(webSearchInput) as Anthropic.Tool.InputSchema,
   },
   {
     name: "search_images",
     description:
-      "Find source-attributed images through Thesys image search and display them in an interactive gallery.",
+      "Find images through Thesys. Results include alt, src and page. Preserve each exact source page in the final gallery.",
     input_schema: z.toJSONSchema(searchInput) as Anthropic.Tool.InputSchema,
   },
   {
     name: "search_books",
     description:
-      "Find readable published English-language books by author, title or subject in Project Gutenberg. The exact limit you pass is displayed as a shelf immediately; use the requested count and match field. set openBook when the person asks to read one named title. For a general shelf choose relevant catalog keywords. For original writing or pasted material compose a ReadingShelf or BookReader with sections.",
+      "Find English-language works in Project Gutenberg. Use exact returned records in a ReadingShelf or a BookReader when the person wants to read.",
     input_schema: z.toJSONSchema(bookSearch) as Anthropic.Tool.InputSchema,
   },
   {
@@ -140,8 +141,19 @@ const availableTools: Anthropic.Tool[] = [
   {
     name: "lookup_destination",
     description:
-      "Locate a city or town on a map. Request the three-day forecast when relevant. Geocoding and weather come from Open-Meteo.",
+      "Look up coordinates, region and time zone with Open-Meteo. Request weather for the next three days when relevant. Returned days belong to the first place only.",
     input_schema: z.toJSONSchema(tripLookup) as Anthropic.Tool.InputSchema,
+  },
+  {
+    name: "local_time",
+    description: "Get the current local date, time and UTC offset for a known time zone.",
+    input_schema: z.toJSONSchema(clockInput) as Anthropic.Tool.InputSchema,
+  },
+  {
+    name: "trip_budget",
+    description:
+      "Calculate remaining budget and nightly limits from a total, nights and optional fixed costs. No price quotes or currency conversion.",
+    input_schema: z.toJSONSchema(budgetInput) as Anthropic.Tool.InputSchema,
   },
   {
     name: "compose_reply",
@@ -205,7 +217,8 @@ const availableTools: Anthropic.Tool[] = [
   },
   {
     name: "query_signups",
-    description: "Query the synthetic event dataset for an answer and optional inline views.",
+    description:
+      "Return synthetic signups, grouped counts, funnel stages and time series. Choose relevant views for follow-ups and compose the requested charts from the data.",
     input_schema: { type: "object", properties, required: ["views"], additionalProperties: false },
   },
   {
@@ -370,8 +383,8 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
         : parsed.data.form
           ? "none"
           : undefined;
-    const searched = new Set<ToolName>();
-    const displayedSearchBlocks = new Set<string>();
+    const reads = new Set<ToolName>();
+    const listedDashboards = new Map<string, string>();
     while (true) {
       let name: ToolName, id: string, argsInput: unknown;
       let assistantBlocks: Anthropic.ContentBlock[] | undefined;
@@ -486,7 +499,6 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
             summary: "No dashboard changed",
             filters,
             views: [],
-            program: "",
           });
           messages.push(
             { role: "assistant", content: assistantBlocks! },
@@ -513,6 +525,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
         const rows = list.data
           .map((a) => ({ id: a.id, name: a.name || a.id }))
           .filter((a) => !title || a.name.toLowerCase().includes(title.toLowerCase()));
+        for (const row of rows) listedDashboards.set(row.id, row.name);
         send({
           type: "tool.result",
           name,
@@ -520,157 +533,20 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           summary: rows.length + " saved dashboards",
           filters,
           views: [],
-          program: "",
-          chatProgram:
-            "root = Conversation([saved])\nsaved = SavedDashboards(" + JSON.stringify(rows) + ")",
         });
-        evidenceForReply = { count: rows.length, names: rows.map((r) => r.name) };
-      } else if (name === "search_web" || name === "search_images") {
-        searched.add(name);
-        const args = searchInput.parse(argsInput);
-        try {
-          const result = await searchThesys(
-            name === "search_web" ? "web" : "images",
-            args,
-            abort.signal,
-          );
-          const chatProgram = result.items.length
-            ? "root = Conversation([results])\nresults = " +
-              result.block +
-              "(" +
-              JSON.stringify(args.query.slice(0, 240)) +
-              ", " +
-              JSON.stringify(result.items) +
-              ")"
-            : undefined;
-          if (chatProgram) displayedSearchBlocks.add(result.block);
-          send({
-            type: "tool.result",
-            name,
-            id,
-            summary: result.items.length + " Thesys search results",
-            filters,
-            views: [],
-            program: "",
-            chatProgram,
-          });
-          evidenceForReply = {
-            query: args.query,
-            results: result.rows,
-            alreadyDisplayed: result.block,
-          };
-        } catch (error) {
-          if (abort.signal.aborted) throw error;
-          const message =
-            error instanceof Error && error.message.startsWith("Thesys")
-              ? error.message
-              : "Thesys search is unavailable.";
-          send({
-            type: "tool.result",
-            name,
-            id,
-            summary: message,
-            failed: true,
-            filters,
-            views: [],
-            program: "",
-          });
-          evidenceForReply = { error: message };
-        }
-      } else if (name === "lookup_destination") {
-        try {
-          const result = await lookupTrip(tripLookup.parse(argsInput), abort.signal);
-          const city = result.places[0];
-          const blocks = city ? ["location", ...(result.days.length ? ["forecast"] : [])] : [];
-          const chatProgram = city
-            ? "root = Conversation([" +
-              blocks.join(",") +
-              "])\nlocation = Destination(" +
-              [city.name, city.region, city.latitude, city.longitude]
-                .map((v) => JSON.stringify(v))
-                .join(",") +
-              ")" +
-              (result.days.length
-                ? "\nforecast = Forecast(" +
-                  JSON.stringify(city.name) +
-                  "," +
-                  JSON.stringify(result.days) +
-                  ")"
-                : "")
-            : "";
-          send({
-            type: "tool.result",
-            name,
-            id,
-            summary: city
-              ? "Located " + city.name + " · " + result.days.length + " forecast days"
-              : "No location matched",
-            chatProgram,
-            filters,
-            views: [],
-            program: "",
-          });
-          evidenceForReply = result;
-        } catch (error) {
-          if (abort.signal.aborted) throw error;
-          send({
-            type: "tool.result",
-            name,
-            id,
-            summary: "Location lookup unavailable",
-            failed: true,
-            filters,
-            views: [],
-            program: "",
-          });
-          evidenceForReply = { error: "Location service unavailable. Offer to retry." };
-        }
-      } else if (name === "search_books") {
-        const args = bookSearch.parse(argsInput);
-        try {
-          const books = await searchBooks(args);
-          const chatProgram = books.length
-            ? "root = Conversation([reading])\nreading = " +
-              (args.openBook
-                ? "BookReader(" + JSON.stringify(books[0]) + ")"
-                : "ReadingShelf(" +
-                  JSON.stringify(args.query + " · reading shelf") +
-                  "," +
-                  JSON.stringify(books) +
-                  ")")
-            : "";
-          send({
-            type: "tool.result",
-            id,
-            name,
-            filters,
-            views: [],
-            program: "",
-            chatProgram,
-            summary: books.length
-              ? books.length + " works found in Project Gutenberg"
-              : "No matching books",
-          });
-          evidenceForReply = {
-            query: args.query,
-            books,
-            opened: args.openBook ? books[0]?.title : undefined,
-          };
-        } catch {
-          send({
-            type: "tool.result",
-            id,
-            name,
-            filters,
-            views: [],
-            program: "",
-            summary: "Catalog unavailable",
-            failed: true,
-          });
-          evidenceForReply = {
-            error: "Catalog unavailable. Offer a retry or to read text the user supplies.",
-          };
-        }
+        evidenceForReply = { dashboards: rows };
+      } else if (isLookup(name)) {
+        const result = await readTool(name, argsInput, abort.signal);
+        send({
+          type: "tool.result",
+          id,
+          name,
+          summary: result.summary,
+          failed: result.failed,
+          filters,
+          views: [],
+        });
+        evidenceForReply = result.data;
       } else if (name === "render_timeline") {
         const timeline = timelineSchema.parse(argsInput);
         timeline.events.sort((a, b) => a.date.localeCompare(b.date));
@@ -686,7 +562,6 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           name,
           filters,
           views: [],
-          program: "",
           chatProgram,
           summary: timeline.events.length + " milestones · " + timeline.title,
         });
@@ -716,7 +591,6 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           name,
           filters,
           views: [],
-          program: "",
           artifactResponse,
           summary: (targetId ? "Requested an edit to " : "Created ") + title,
         });
@@ -744,19 +618,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
         const blocks = evaluated.root?.props.blocks;
         if (Array.isArray(blocks) && blocks.some((b) => b?.typeName === "Activity"))
           problems.push("Use open_experience or continue_experience to render a working activity.");
-        if (Array.isArray(blocks) && blocks.some((b) => b?.typeName === "SavedDashboards"))
-          problems.push("Use list_dashboards to display saved dashboards.");
-        const duplicates = Array.isArray(blocks)
-          ? blocks.filter((block) => displayedSearchBlocks.has(block?.typeName))
-          : [];
-        const onlyExisting =
-          Array.isArray(blocks) && duplicates.length > 0 && duplicates.length === blocks.length;
-        if (duplicates.length && !onlyExisting)
-          problems.push(
-            "The search tool already rendered " +
-              duplicates.map((b) => b.typeName).join(", ") +
-              ". Remove these duplicates and keep the other blocks.",
-          );
+        problems.push(...displayProblems(blocks, listedDashboards));
         if (Array.isArray(blocks))
           for (const block of blocks) {
             if (!block || !Object.hasOwn(replySchemas, block.typeName)) continue;
@@ -790,7 +652,6 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
             name,
             filters,
             views: [],
-            program: "",
             summary: "Checking the component arguments before rendering",
           });
           messages.push(
@@ -823,10 +684,8 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           type: "tool.result",
           name,
           id,
-          summary: onlyExisting
-            ? "Search results already displayed"
-            : "Prepared a conversational block",
-          chatProgram: onlyExisting ? undefined : chatProgram,
+          summary: "Prepared a conversational block",
+          chatProgram,
           // Copy prose from the validated program, without exposing the DSL or form state.
           markdown: Array.isArray(blocks)
             ? blocks
@@ -836,7 +695,6 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
             : undefined,
           filters,
           views: [],
-          program: "",
         });
         if (caption?.trim()) send({ type: "text.delta", text: caption.trim() });
         if (!saveAfterDisplay || wroteDashboard || intent === "none") {
@@ -884,7 +742,6 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           summary,
           filters,
           views: [],
-          program: "",
         });
         evidenceForReply = {
           summary,
@@ -932,10 +789,8 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           id,
           name,
           summary: blocks.length + " matching blocks and " + matches.length + " catalog entries",
-          references: results,
           filters,
           views: [],
-          program: "",
         });
         evidenceForReply = {
           groups: group ? [group] : taskGroups.map((g) => g.name),
@@ -963,7 +818,6 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
               : components.join(", ") || "No matching preview",
           filters,
           views: [],
-          program: "",
         });
         evidenceForReply = {
           shown: components.length,
@@ -986,7 +840,8 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
               views: edit.mode === "add" ? [...new Set([...board.views, ...selected])] : selected,
             }
           : undefined;
-        const { facts, evidence } = await runSignupQuery(selection, abort.signal);
+        const result = await runSignupQuery(selection, abort.signal);
+        const { facts } = result;
         const summary =
           facts.visits.toLocaleString("en-US") +
           " visits · " +
@@ -1004,7 +859,6 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           views: selected,
           filters: selection,
           summary,
-          program: selected.length ? program(selected, selection) : "",
           board: nextBoard,
           artifactResponse:
             nextBoard && intent !== "new" && parsed.data.artifactId
@@ -1043,8 +897,14 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
                   )
                 : undefined,
         });
-        evidenceForReply = { facts, evidence, views: selected, preparedDashboard: nextBoard };
+        evidenceForReply = {
+          ...result,
+          filters: selection,
+          views: selected,
+          preparedDashboard: nextBoard,
+        };
       }
+      if (readNames.has(name)) reads.add(name);
       if (name === "save_data_dashboard" || name === "update_dashboard") wroteDashboard = true;
       if (name === "compose_reply") composedReply = true;
       // A button already carries the user's exact choice. Commit the tool result
@@ -1071,18 +931,9 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
               intent !== "none" &&
               !(intent === "edit" && !parsed.data.artifactId)
             ? tools.filter((t) => t.name === "save_data_dashboard" || t.name === "update_dashboard")
-            : searched.has(name)
-              ? tools.filter(
-                  (t) =>
-                    t.name === "compose_reply" ||
-                    ((t.name === "search_web" || t.name === "search_images") &&
-                      !searched.has(t.name)),
-                )
-              : name === "lookup_destination"
-                ? tools.filter((t) => t.name === "compose_reply" || t.name === "render_timeline")
-                : name === "find_components"
-                  ? tools.filter((t) => t.name !== "find_components")
-                  : [];
+            : readNames.has(name)
+              ? nextTools.filter((t) => !reads.has(t.name as ToolName))
+              : [];
     }
   } catch (e) {
     if (!abort.signal.aborted) {

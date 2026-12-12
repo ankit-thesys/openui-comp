@@ -24,7 +24,7 @@ import { ToolResult } from "../src/vendor/components/agents/tool-result";
 import { AnimatedSidebarTrigger } from "../src/vendor/components/motion/animated-sidebar";
 import { Button } from "../src/vendor/components/motion/button";
 import { ThemeToggle } from "../src/vendor/components/motion/theme-toggle";
-import type { AgentEvent, Board } from "./agent-events";
+import { toolLabels, type AgentEvent, type Board, type ToolName } from "./agent-events";
 import {
   artifactIdSchema,
   rememberChoice,
@@ -69,13 +69,12 @@ type Turn = {
   experience?: Experience;
   choice?: Choice;
   components?: string[];
-  references?: { name: string; url: string }[];
   activity: AgentActivityItem[];
-  toolResults?: { id: string; name: string; summary: string; failed?: boolean }[];
+  toolResults?: { id: string; name: ToolName; summary: string; failed?: boolean }[];
   phase: string;
   program?: string;
   usedSignupTool?: boolean;
-  chatPrograms?: string[];
+  chatProgram?: string;
   markdown?: string;
   readingPosition?: ReadingPosition;
   selections?: Record<string, string>;
@@ -208,7 +207,7 @@ function App() {
             t.readingPosition && "Currently reading: " + JSON.stringify(t.readingPosition),
             t.selectedMilestone &&
               "Selected timeline milestone: " + JSON.stringify(t.selectedMilestone),
-            ...(t.chatPrograms ?? []),
+            t.chatProgram,
             t.insight,
           ]
             .filter(Boolean)
@@ -261,8 +260,6 @@ function App() {
       let buffer = "",
         complete = false;
       let insight = "";
-      const chatPrograms: string[] = [];
-      const markdown: string[] = [];
       let pendingBoard: Board | undefined;
       const activity: AgentActivityItem[] = [];
       const toolResults: NonNullable<Turn["toolResults"]> = [];
@@ -296,15 +293,15 @@ function App() {
               });
               break;
             case "tool.started":
-              activity.push({ id: packet.id, type: "tool", action: "run", target: packet.name });
+              activity.push({
+                id: packet.id,
+                type: "tool",
+                action: "run",
+                target: toolLabels[packet.name],
+              });
               update(id, {
                 activity: [...activity],
-                phase:
-                  packet.name === "update_dashboard" || packet.name === "save_data_dashboard"
-                    ? "Preparing dashboard"
-                    : packet.name === "query_signups"
-                      ? "Querying signup events"
-                      : "Opening the requested block",
+                phase: toolLabels[packet.name],
               });
               break;
             case "tool.result":
@@ -314,48 +311,33 @@ function App() {
                 summary: packet.summary,
                 failed: packet.failed,
               });
-              update(id, { toolResults: [...toolResults] });
-              if (packet.name === "query_signups" || packet.name === "update_dashboard")
-                update(id, { usedSignupTool: true });
-              pendingBoard = packet.board ?? pendingBoard;
+              if (packet.board) pendingBoard = packet.board;
               if (packet.artifact) bindDashboard(packet.artifact);
-              if (packet.chatProgram) chatPrograms.push(packet.chatProgram);
-              if (packet.markdown) markdown.push(packet.markdown);
               activity.push({
                 id: packet.id + "-result",
                 type: "trace",
-                kind: "read",
-                label:
-                  packet.experience || packet.components || packet.references || packet.chatProgram
-                    ? "Activity result"
-                    : packet.artifactResponse
-                      ? "Dashboard prepared"
-                      : packet.name === "search_web" || packet.name === "search_images"
-                        ? "Thesys search"
-                        : "Signup query result",
+                kind: packet.artifactResponse ? "write" : "read",
+                label: toolLabels[packet.name],
                 detail: <InlineMarkdownRenderer content={packet.summary} links={false} />,
               });
-              if (pendingBoard)
-                activity.push({
-                  id: "board",
-                  type: "trace",
-                  kind: "write",
-                  label: "Started " + pendingBoard.title,
-                  detail: pendingBoard.views.join(", "),
-                });
               update(id, {
                 activity: [...activity],
-                views: packet.views,
-                filters: packet.filters,
-                program: packet.program,
-                chatPrograms: [...chatPrograms],
-                markdown: markdown.join("\n\n"),
+                toolResults: [...toolResults],
+                ...(packet.name === "query_signups" || packet.name === "update_dashboard"
+                  ? { usedSignupTool: true, views: packet.views, filters: packet.filters }
+                  : {}),
+                ...(packet.name === "compose_reply" && packet.program
+                  ? { program: packet.program }
+                  : {}),
+                ...(packet.chatProgram &&
+                (packet.name === "compose_reply" || packet.name === "render_timeline")
+                  ? { chatProgram: packet.chatProgram, markdown: packet.markdown }
+                  : {}),
                 ...(packet.artifactResponse
                   ? { artifactResponse: packet.artifactResponse, artifact: packet.artifact }
                   : {}),
                 ...(packet.experience ? { experience: packet.experience } : {}),
                 ...(packet.components ? { components: packet.components } : {}),
-                ...(packet.references ? { references: packet.references } : {}),
                 phase: "Waiting for Claude’s answer",
               });
               break;
@@ -523,6 +505,14 @@ function App() {
                 {page === "Travel" ? (
                   <div className="flex flex-wrap gap-2">
                     {[
+                      [
+                        "Kolkata city guide",
+                        "Show Kolkata on a map, check local time and the three-day forecast, then suggest a relaxed walk with two source-credited photos.",
+                      ],
+                      [
+                        "Split a trip budget",
+                        "For two travelers sharing ₹36,000 over three nights, deduct ₹6,000 for trains. Show the nightly budget per person and for both of us.",
+                      ],
                       ["Map Porto and check its forecast", "Map Porto and check its forecast"],
                       [
                         "Compare places to stay",
@@ -616,7 +606,7 @@ function App() {
                               <ToolResult
                                 key={item.id}
                                 tool={item.name}
-                                title={item.name}
+                                title={toolLabels[item.name]}
                                 status={item.failed ? "error" : "success"}
                               >
                                 <MarkDownRenderer textMarkdown={item.summary} />
@@ -644,7 +634,7 @@ function App() {
                               ))}
                           </StreamingResponse>
                         )}
-                        {(t.experience || t.components || Boolean(t.chatPrograms?.length)) && (
+                        {(t.experience || t.components || t.chatProgram) && (
                           <SelectionContext.Provider
                             value={(title, value, intent) => {
                               if (intent === "submit") {
@@ -707,9 +697,8 @@ function App() {
                                       renderExamples: (names) => <ComponentSamples slugs={names} />,
                                     }}
                                   >
-                                    {t.chatPrograms?.map((response, i) => (
+                                    {t.chatProgram && (
                                       <Renderer
-                                        key={i}
                                         library={conversationLibrary}
                                         onAction={(event) => {
                                           const form = readForm(event);
@@ -724,9 +713,9 @@ function App() {
                                           )
                                             draftAction(event.humanFriendlyMessage);
                                         }}
-                                        response={response}
+                                        response={t.chatProgram}
                                       />
-                                    ))}
+                                    )}
                                     {(t.experience || t.components) && (
                                       <Renderer
                                         library={conversationLibrary}
@@ -746,23 +735,6 @@ function App() {
                             </ReadingHost>
                           </SelectionContext.Provider>
                         )}
-                        {t.references && (
-                          <ul className="space-y-1">
-                            {t.references.map((r) => (
-                              <li key={r.url}>
-                                <a
-                                  className="underline underline-offset-4"
-                                  href={r.url}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  <InlineMarkdownRenderer content={r.name} links={false} />
-                                </a>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-
                         {t.program && <Renderer library={library} response={t.program} />}
                         {t.status === "complete" && (t.insight || t.markdown) && (
                           <StreamingResponse
