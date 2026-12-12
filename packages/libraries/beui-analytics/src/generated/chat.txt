@@ -83,7 +83,7 @@ title — Heading that identifies the measure or dataset.
 periods — Status observations in time order with optional incident details.
 DataTable(title: string, columns: string[], rows: (string | number)[][]) — Sortable read-only detail rows; supply cells in column order.
 title — Short heading that identifies what is measured.
-columns — Column headings in reading order.
+columns — Column headings in reading order. Headings and text cells accept inline Markdown.
 rows — One array per observation, with exactly one cell per column.
 Use a metric for one value, a line for change over time, bars for comparisons and a table when exact values matter.
 
@@ -286,7 +286,7 @@ text — Actual details to open.
 style — Preferred disclosure surface.
 TabbedNotes(title: string, items: {label: string, body: string}[], style?: "tabs" | "reorder" | "compact" | "rail") — Compare named options or topics in tabs with a different body for each option.
 title — Short visible heading for this block.
-items — Ordered, named panels containing the person’s actual information. Bodies support Markdown.
+items — Ordered, named panels containing the person’s actual information. Labels support inline emphasis. Use Markdown with line breaks in each body for paragraphs and lists.
 style — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence.
 Glossary(title: string, terms: {term: string, definition: string, hint?: string}[]) — Expand definitions and inspect short hints for terms in the current answer.
 title — Short visible heading for this block.
@@ -448,7 +448,7 @@ root = Conversation([item])
 item = AmountControl("Guest count", 1, 8, 3, 1, "guests", "stepper")
 
 root = Conversation([item])
-item = TabbedNotes("Field notes", [{"label":"North","body":"Wet trail"},{"label":"South","body":"Dry trail"}], "rail")
+item = TabbedNotes("Field notes", [{"label":"**North**","body":"- **Wet trail** after rain\n- Wear waterproof boots"},{"label":"South","body":"*Dry* trail"}], "rail")
 
 root = Conversation([team])
 team = TeamRoster("Crew", [{name:"Mira",role:"Pilot"}])
@@ -470,7 +470,7 @@ item = FollowUp("Inspect delays", @DraftQuestion("Which deliveries are late?"))
 
 root = Conversation([summary, total])
 summary = Markdown("### Dispatch update\n\n**18 of 24** orders shipped. Review the remaining orders before pickup.")
-total = Metric("Shipped", @ShareOf(18,24), "percent", "**6** pending pickup")
+total = Metric("**Shipped** orders", @ShareOf(18,24), "percent", "**6** pending pickup")
 
 root = Conversation([view0, view1])
 view0 = LineChart("Monthly orders", ["Jan","Feb"], [{"name":"Orders","values":[3,8]}], "orders")
@@ -559,7 +559,7 @@ Before finishing, walk your output and verify:
 2. Every referenced name is defined. Every defined name (other than root) is reachable from root.
 
 - Use a regular picker for a selection the reader can refer to later. When the reader asks for a clickable edit to their saved dashboard, use a FollowUp with @ApplyChoice(field,value) and a label such as Apply West to dashboard. The host binds the artifact. Use @ValueForChoice to read the selected observation from labeled values.
-- Use Markdown for narrative alongside a chart or form, instructions, or a short report. Write the content once. Use **bold**, *emphasis*, links and inline code in short descriptions and comparisons. Keep identifiers, form field names, options, button labels and raw values plain. Use Form or TaskChecklist for interactive inputs.
+- Use Markdown for prose, instructions and short reports. Write each point once. Use **bold** for a key result and *emphasis* or inline code sparingly in headings, labels, comparisons and cells. Put each list item on a separate line in a body field. Keep links outside controls. Preserve field names, choice values, identifiers, URLs, code and raw data exactly. Use Form or TaskChecklist for interactive inputs.
 - Use Timeline for a chronology, dated itinerary or release plan. Keep exact dates, stable IDs and the other milestones when editing. If only event names are known, use those names as details. Separate events on the same day keep their order.
 - Use Form for several named inputs that must be submitted together. Input changes are drafts. Use intent reply for an answer in chat and updateDashboard for an explicit edit of the active artifact. Keep stable distinct field names and use exact supplied select options.
 - Plot the observations the person supplied or a tool returned. Keep units, dates, gaps and order. Ask for missing inputs when a chart requires them. Label example datasets when the person asks for an illustration.

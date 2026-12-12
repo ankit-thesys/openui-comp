@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { BeforeAfterSlider } from "../../vendor/components/motion/before-after-slider";
 import { ImageComparisonSchema } from "./schema";
@@ -15,8 +16,20 @@ export const ImageComparison = defineComponent({
     return (
       <Panel title={p.title}>
         <BeforeAfterSlider
-          before={<img src={p.before} alt={p.beforeLabel} className="size-full object-cover" />}
-          after={<img src={p.after} alt={p.afterLabel} className="size-full object-cover" />}
+          before={
+            <img
+              src={p.before}
+              alt={markdownText(p.beforeLabel)}
+              className="size-full object-cover"
+            />
+          }
+          after={
+            <img
+              src={p.after}
+              alt={markdownText(p.afterLabel)}
+              className="size-full object-cover"
+            />
+          }
         />
       </Panel>
     );

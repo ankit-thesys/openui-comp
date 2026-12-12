@@ -29,6 +29,7 @@ export interface PreviewRailItem {
   id: string;
   /** Title of the preview card and the tick's accessible name. */
   label: string;
+  displayLabel?: import("react").ReactNode;
   /** Accessible name for the tick when it should differ from `label`. */
   ariaLabel?: string;
   /** Muted text under the title in the preview card. */
@@ -89,7 +90,7 @@ function DefaultPreview({ item }: { item: PreviewRailItem }) {
         data-slot="preview-rail-title"
         className="font-medium text-card-foreground"
       >
-        {item.label}
+        {item.displayLabel ?? item.label}
       </p>
       {item.description ? (
         <div

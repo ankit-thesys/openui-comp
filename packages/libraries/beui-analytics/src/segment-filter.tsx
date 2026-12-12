@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent, isReactiveAssign, reactive, useStateField } from "@openuidev/react-lang";
 import { z } from "zod/v4";
+import { InlineMarkdownRenderer } from "./components/InlineMarkdownRenderer";
 import {
   Select,
   SelectContent,
@@ -37,16 +38,22 @@ export const SegmentFilter = defineComponent({
     const options = [...new Set(props.options ?? [])];
     return (
       <div className="col-span-full flex flex-wrap items-center gap-3">
-        <span className="text-sm font-medium">{props.label}</span>
+        <span className="text-sm font-medium">
+          <InlineMarkdownRenderer content={props.label} links={false} />
+        </span>
         <Select value={field.value} onValueChange={field.setValue}>
           <SelectTrigger>
-            <span className="sr-only">{props.label}: </span>
-            <SelectValue />
+            <span className="sr-only">
+              <InlineMarkdownRenderer content={props.label} links={false} />:{" "}
+            </span>
+            <SelectValue
+              renderLabel={(text) => <InlineMarkdownRenderer content={text} links={false} />}
+            />
           </SelectTrigger>
           <SelectContent>
             {options.map((o) => (
               <SelectItem key={o} value={o}>
-                {o}
+                <InlineMarkdownRenderer content={o} links={false} />
               </SelectItem>
             ))}
           </SelectContent>

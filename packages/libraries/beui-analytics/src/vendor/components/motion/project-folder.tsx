@@ -45,8 +45,9 @@ export type ProjectFolderMessages = typeof projectFolderMessages;
 export interface ProjectFolderProps {
   /** Folder name shown on the front and in the overlay header. */
   title: string;
+  displayTitle?: import("react").ReactNode;
   /** Secondary text beside the count. Default: "Updated recently" */
-  description?: string;
+  description?: import("react").ReactNode;
   /** Cards that fan out of the folder and fill the overlay. Only the first 5 show. */
   previews?: ProjectFolderPreview[];
   /** Number shown in the count text. Default: the number of previews */
@@ -100,6 +101,7 @@ function getPreviewTransform(index: number, count: number) {
 
 export function ProjectFolder({
   title,
+  displayTitle,
   description: descriptionProp,
   previews = [],
   count = previews.length,
@@ -257,7 +259,7 @@ export function ProjectFolder({
                     id={dialogTitleId}
                     className="text-xl font-medium text-foreground"
                   >
-                    {title}
+                    {displayTitle ?? title}
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">{countText}</p>
                 </div>
@@ -401,7 +403,7 @@ export function ProjectFolder({
         >
           <span className="flex h-16 items-center px-4">
             <span className="line-clamp-2 text-xl font-medium leading-tight text-foreground">
-              {title}
+              {displayTitle ?? title}
             </span>
           </span>
           <span className="flex h-12 items-center justify-between gap-3 border-t border-foreground/10 px-4">

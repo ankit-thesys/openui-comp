@@ -87,7 +87,7 @@
     },
     "DataTable": {
       "signature": "DataTable(title: string, columns: string[], rows: (string | number)[][])",
-      "description": "Sortable read-only detail rows; supply cells in column order.\ntitle — Short heading that identifies what is measured.\ncolumns — Column headings in reading order.\nrows — One array per observation, with exactly one cell per column."
+      "description": "Sortable read-only detail rows; supply cells in column order.\ntitle — Short heading that identifies what is measured.\ncolumns — Column headings in reading order. Headings and text cells accept inline Markdown.\nrows — One array per observation, with exactly one cell per column."
     },
     "Sparkline": {
       "signature": "Sparkline(title: string, values: number[], labels?: string[])",
@@ -239,7 +239,7 @@
     },
     "TabbedNotes": {
       "signature": "TabbedNotes(title: string, items: {label: string, body: string}[], style?: \"tabs\" | \"reorder\" | \"compact\" | \"rail\")",
-      "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information. Bodies support Markdown.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence."
+      "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information. Labels support inline emphasis. Use Markdown with line breaks in each body for paragraphs and lists.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence."
     },
     "LinkCard": {
       "signature": "LinkCard(title: string, url: string)",
@@ -2669,7 +2669,7 @@
           "rows"
         ],
         "additionalProperties": false,
-        "description": "Sortable read-only detail rows; supply cells in column order.\ntitle — Short heading that identifies what is measured.\ncolumns — Column headings in reading order.\nrows — One array per observation, with exactly one cell per column."
+        "description": "Sortable read-only detail rows; supply cells in column order.\ntitle — Short heading that identifies what is measured.\ncolumns — Column headings in reading order. Headings and text cells accept inline Markdown.\nrows — One array per observation, with exactly one cell per column."
       },
       "Sparkline": {
         "type": "object",
@@ -4323,7 +4323,7 @@
           "items"
         ],
         "additionalProperties": false,
-        "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information. Bodies support Markdown.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence."
+        "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information. Labels support inline emphasis. Use Markdown with line breaks in each body for paragraphs and lists.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence."
       },
       "LinkCard": {
         "type": "object",

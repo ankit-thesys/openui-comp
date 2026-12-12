@@ -29,6 +29,7 @@ import { cn } from "../../lib/utils";
 export type ArcPickerOption = {
   value: string;
   label: string;
+  displayLabel?: import("react").ReactNode;
   disabled?: boolean;
 };
 
@@ -168,7 +169,7 @@ function ArcOption({
         data-slot="arc-picker-label"
         className="block overflow-hidden text-ellipsis"
       >
-        {option.label}
+        {option.displayLabel ?? option.label}
       </span>
     </motion.button>
   );

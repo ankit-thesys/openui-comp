@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useContext, useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { SelectionContext } from "../../shared/selection";
 import { ApprovalCard } from "../../vendor/components/agents/approval-card";
 import { ReviewQuestionsSchema } from "./schema";
@@ -20,12 +21,15 @@ export const ReviewQuestions = defineComponent({
     return (
       <>
         <ApprovalCard
-          title={p.title}
+          title={<InlineMarkdownRenderer content={p.title} links={false} />}
           status={submitted ? "answered" : "pending"}
           questions={p.questions.map((q, i) => ({
             id: String(i),
-            title: q.question,
-            options: q.options.map((v) => ({ value: v, label: v })),
+            title: <InlineMarkdownRenderer content={q.question} links={false} />,
+            options: q.options.map((v) => ({
+              value: v,
+              label: <InlineMarkdownRenderer content={v} links={false} />,
+            })),
             multiple: q.multiple,
             allowCustom: q.allowCustom,
           }))}
@@ -49,7 +53,11 @@ export const ReviewQuestions = defineComponent({
             setSubmitted(true);
           }}
         />
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p role="alert">
+            <InlineMarkdownRenderer content={error} links={false} />
+          </p>
+        )}
       </>
     );
   },

@@ -17,7 +17,7 @@ export interface SwitchProps {
   /** Dims the switch and stops it from toggling. */
   disabled?: boolean;
   /** Visible text beside the switch, also its accessible name. */
-  label?: string;
+  label?: import("react").ReactNode;
   /** Accessible name when there is no visible `label`. */
   ariaLabel?: string;
   /** Play a rising blip on, a falling one off. Off by default; a `SoundProvider` can mute it app-wide. */

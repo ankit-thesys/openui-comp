@@ -2,6 +2,8 @@
 import { defineComponent } from "@openuidev/react-lang";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Bookshelf, StarRating } from "./blocks";
+import { InlineMarkdownRenderer } from "./components/InlineMarkdownRenderer";
+import { markdownText } from "./components/InlineMarkdownRenderer/markdownText";
 import { MarkDownRenderer } from "./components/MarkDownRenderer";
 import { BookReaderSchema } from "./lib/BookReader/schema";
 import {
@@ -77,11 +79,16 @@ function Reader({
       });
   }, [book.title, book.author, book.source, book.catalogId, page, heading, text, stars]);
   return (
-    <article aria-label={"Read " + book.title} className="space-y-3 border-t border-border pt-4">
+    <article
+      aria-label={"Read " + markdownText(book.title)}
+      className="space-y-3 border-t border-border pt-4"
+    >
       <div>
-        <h3 className="text-lg font-semibold">{book.title}</h3>
+        <h3 className="text-lg font-semibold">
+          <InlineMarkdownRenderer content={book.title} />
+        </h3>
         <p className="text-sm text-muted-foreground">
-          {book.author} ·{" "}
+          <InlineMarkdownRenderer content={book.author} /> ·{" "}
           {book.source === "catalog" ? (
             <a
               className="underline"
@@ -100,7 +107,9 @@ function Reader({
       </div>
       {data ? (
         <>
-          <h4 className="font-medium">{data.heading}</h4>
+          <h4 className="font-medium">
+            <InlineMarkdownRenderer content={data.heading} />
+          </h4>
           <div
             key={keyOf(book) + page}
             tabIndex={0}
@@ -208,7 +217,9 @@ export const ReadingShelf = defineComponent({
     return (
       <Card className="w-full min-w-0">
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
+          <CardTitle>
+            <InlineMarkdownRenderer content={title} />
+          </CardTitle>
           <p className="text-sm text-muted-foreground">
             Select a spine to read · {books.length} {books.length === 1 ? "work" : "works"}
           </p>
@@ -217,8 +228,10 @@ export const ReadingShelf = defineComponent({
           <Bookshelf
             books={books.map((b, i) => ({
               id: keyOf(b),
-              title: b.title,
-              author: b.author,
+              title: markdownText(b.title),
+              author: markdownText(b.author),
+              displayTitle: <InlineMarkdownRenderer content={b.title} links={false} />,
+              displayAuthor: <InlineMarkdownRenderer content={b.author} links={false} />,
               color: cloth[i % cloth.length],
             }))}
             value={selected}

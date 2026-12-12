@@ -31,6 +31,7 @@ import { cn } from "../../lib/utils";
 type MenuItem = {
   /** Text under the icon. Also the item's key and the value sent to `onSelect`. */
   label: string;
+  displayLabel?: import("react").ReactNode;
   /** Icon component drawn above the label. */
   icon: ComponentType<{ className?: string }>;
 };
@@ -288,7 +289,7 @@ export function BloomMenu({
                       >
                         <item.icon className="h-5 w-5" />
                         <span className="text-sm font-medium">
-                          {items === ITEMS ? t(ITEM_MESSAGE[item.label]) : item.label}
+                          {items === ITEMS ? t(ITEM_MESSAGE[item.label]) : item.displayLabel ?? item.label}
                         </span>
                       </motion.span>
                     </button>

@@ -6,6 +6,9 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { library } from "../src";
 import { MessageScroller, PromptInput } from "../src/chat";
+import { InlineMarkdownRenderer } from "../src/components/InlineMarkdownRenderer";
+import { markdownText } from "../src/components/InlineMarkdownRenderer/markdownText";
+import { MarkDownRenderer } from "../src/components/MarkDownRenderer";
 import type { SubmittedForm } from "../src/lib/Form/schema";
 import { Button } from "../src/vendor/components/motion/button";
 import { Card, CardContent } from "../src/vendor/components/motion/card";
@@ -235,7 +238,7 @@ export function ArtifactWorkspace({
               )}
               {saved.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.name || a.id}
+                  {a.name ? markdownText(a.name) : a.id}
                 </option>
               ))}
             </select>
@@ -265,8 +268,11 @@ export function ArtifactWorkspace({
           >
             {entries.map((e, i) => (
               <div key={i}>
-                <p className="font-medium">{e.question}</p>
-                <p className="text-sm text-muted-foreground">{e.result}</p>
+                <MarkDownRenderer className="font-medium" textMarkdown={e.question} />
+                <MarkDownRenderer
+                  className="text-sm text-muted-foreground"
+                  textMarkdown={e.result}
+                />
               </div>
             ))}
             {!entries.length && (
@@ -282,7 +288,7 @@ export function ArtifactWorkspace({
                       if ("title" in option) setTitle(String(option.title));
                     }}
                   >
-                    {option.label}
+                    <InlineMarkdownRenderer content={option.label} links={false} />
                   </Button>
                 ))}
               </div>

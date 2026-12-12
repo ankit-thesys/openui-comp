@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel, empty } from "../../components/Panel";
 import { FunnelChart as Funnel } from "../../vendor/components/charts/funnel-chart";
 import { FunnelChartSchema } from "./schema";
@@ -11,14 +12,15 @@ export const FunnelChart = defineComponent({
     <Panel title={p.title}>
       {p.stages?.length ? (
         <Funnel
-          label={p.title}
+          label={markdownText(p.title)}
           direction="horizontal"
-          unit={p.unit}
+          unit={markdownText(p.unit)}
           stages={p.stages
             .filter((s) => s?.label)
             .map((s) => ({
               ...s,
               id: s.label,
+              label: markdownText(s.label),
             }))}
         />
       ) : (

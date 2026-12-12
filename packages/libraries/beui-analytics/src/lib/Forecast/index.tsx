@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { Card, CardContent, CardHeader, CardTitle } from "../../vendor/components/motion/card";
 import { ForecastSchema } from "./schema";
 export const Forecast = defineComponent({
@@ -10,7 +11,9 @@ export const Forecast = defineComponent({
   component: ({ props: p }) => (
     <Card>
       <CardHeader>
-        <CardTitle>{p.place} forecast</CardTitle>
+        <CardTitle>
+          <InlineMarkdownRenderer content={p.place} /> forecast
+        </CardTitle>
       </CardHeader>
       <CardContent>
         {p.days?.map((d) => (

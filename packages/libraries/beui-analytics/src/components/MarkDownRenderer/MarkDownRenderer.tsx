@@ -128,7 +128,7 @@ export const MarkDownRenderer = memo((props: MarkDownRendererProps) => {
     components: { ...components, ...props.options?.components, blockquote },
   };
 
-  if (!props.textMarkdown) return null;
+  if (typeof props.textMarkdown !== "string" || !props.textMarkdown) return null;
   return (
     <Root
       className={clsx("ba-md", props.inline ? "ba-md-inline" : "ba-md-block", props.className)}

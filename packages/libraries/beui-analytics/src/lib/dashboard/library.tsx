@@ -4,6 +4,7 @@ import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import { createContext, useContext, useEffect, useState } from "react";
 import { z } from "zod/v4";
 import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { withFieldDescriptions } from "../../field-descriptions";
 import { SegmentFilter } from "../../segment-filter";
 import {
@@ -66,13 +67,15 @@ function Filters() {
         onValueChange={(category) => host.onChange({ ...host.value, category })}
       >
         <SelectTrigger>
-          <span className="sr-only">{host.categoryLabel}: </span>
-          <SelectValue />
+          <span className="sr-only">{markdownText(host.categoryLabel)}: </span>
+          <SelectValue
+            renderLabel={(text) => <InlineMarkdownRenderer content={text} links={false} />}
+          />
         </SelectTrigger>
         <SelectContent>
           {host.categories.map((item) => (
             <SelectItem key={item} value={item}>
-              {item}
+              <InlineMarkdownRenderer content={item} links={false} />
             </SelectItem>
           ))}
         </SelectContent>
@@ -115,7 +118,7 @@ const Dashboard = defineComponent({
       .describe("Lead with the answer, then supporting panels or labeled sections."),
   }),
   component: ({ props, renderNode }) => (
-    <section className="ba-board" aria-label={props.title}>
+    <section className="ba-board" aria-label={markdownText(props.title)}>
       <h2>
         <InlineMarkdownRenderer content={props.title} />
       </h2>

@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useContext, useRef } from "react";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { SelectionContext } from "../../shared/selection";
 import { confetti } from "../../vendor/components/motion/confetti";
@@ -26,9 +27,9 @@ export const GameRound = defineComponent({
         {p.game === "plinko" ? (
           <div ref={board}>
             <Plinko
-              slots={p.slots}
+              slots={p.slots?.map(markdownText)}
               onLand={(slot, value) => {
-                record({ slot, value });
+                record({ slot, value: p.slots?.[slot] ?? value });
                 if (p.accent === "confetti" && board.current)
                   void confetti({ origin: board.current, count: 30 });
               }}

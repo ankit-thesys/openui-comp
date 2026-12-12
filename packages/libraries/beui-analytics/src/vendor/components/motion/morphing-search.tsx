@@ -45,6 +45,8 @@ export type MorphingSearchItem = {
 	id: string;
 	/** Main text of the result row, matched by the search. */
 	title: string;
+	displayTitle?: import("react").ReactNode;
+	displayDescription?: import("react").ReactNode;
 	/** Smaller text under the title, also matched by the search. */
 	description?: string;
 	/** Extra words the search matches that are not shown. */
@@ -582,11 +584,11 @@ export function MorphingSearch({
 														) : null}
 														<span className="relative min-w-0">
 															<span className="block truncate text-sm font-medium text-foreground">
-																{item.title}
+																{item.displayTitle ?? item.title}
 															</span>
 															{item.description ? (
 																<span className="block truncate text-xs text-muted-foreground">
-																	{item.description}
+																	{item.displayDescription ?? item.description}
 																</span>
 															) : null}
 														</span>

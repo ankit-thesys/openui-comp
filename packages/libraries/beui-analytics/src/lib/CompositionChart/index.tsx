@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel, empty } from "../../components/Panel";
 import { palette } from "../../shared/chart-colors";
 import { CompositionChart as Composition } from "../../vendor/components/charts/composition-chart";
@@ -15,6 +16,7 @@ export const CompositionChart = defineComponent({
       .map((row, i) => ({
         ...row,
         id: row.name,
+        name: markdownText(row.name),
         color: palette[i % palette.length],
       }));
     return (
@@ -22,10 +24,10 @@ export const CompositionChart = defineComponent({
         {p.periods?.length && series.length ? (
           <Composition
             view="area"
-            label={p.title}
-            periods={p.periods}
+            label={markdownText(p.title)}
+            periods={p.periods.map(markdownText)}
             series={series}
-            formatValue={(value) => value.toLocaleString("en-US") + " " + p.unit}
+            formatValue={(value) => value.toLocaleString("en-US") + " " + markdownText(p.unit)}
           />
         ) : (
           empty

@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel, empty } from "../../components/Panel";
 import { SankeyChart as Sankey } from "../../vendor/components/charts/sankey-chart";
 import { SankeyChartSchema } from "./schema";
@@ -13,7 +14,11 @@ export const SankeyChart = defineComponent({
     return (
       <Panel title={p.title}>
         {links.length ? (
-          <Sankey label={p.title} nodes={ids.map((id) => ({ id, label: id }))} links={links} />
+          <Sankey
+            label={markdownText(p.title)}
+            nodes={ids.map((id) => ({ id, label: markdownText(id) }))}
+            links={links}
+          />
         ) : (
           empty
         )}

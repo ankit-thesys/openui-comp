@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { KnockoutBracket } from "../../vendor/components/motion/knockout-bracket";
 import { TournamentBracketSchema } from "./schema";
@@ -17,11 +18,11 @@ export const TournamentBracket = defineComponent({
         <KnockoutBracket
           initialRound={0}
           rounds={p.rounds.map((r, i) => ({
-            name: r.name,
+            name: markdownText(r.name),
             matches: r.matches.map((m, j) => ({
               id: i + "-" + j,
-              home: { team: { name: m.home }, score: m.homeScore ?? null },
-              away: { team: { name: m.away }, score: m.awayScore ?? null },
+              home: { team: { name: markdownText(m.home) }, score: m.homeScore ?? null },
+              away: { team: { name: markdownText(m.away) }, score: m.awayScore ?? null },
               winner:
                 m.homeScore != null && m.awayScore != null && m.homeScore !== m.awayScore
                   ? m.homeScore > m.awayScore

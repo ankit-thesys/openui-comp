@@ -386,13 +386,14 @@ export function SelectTrigger({ className, children }: SelectTriggerProps) {
 }
 
 export interface SelectValueProps {
+  renderLabel?: (text: string) => ReactNode;
   /** Text shown while nothing is selected. Default: "Select" */
   placeholder?: string;
   /** Classes merged onto the label wrapper. */
   className?: string;
 }
 
-export function SelectValue({ placeholder, className }: SelectValueProps) {
+export function SelectValue({ placeholder, className, renderLabel }: SelectValueProps) {
   const ctx = useSelectContext("SelectValue");
   const label = ctx.labelFor(ctx.value);
   const text = label ?? placeholder ?? "Select";
@@ -420,7 +421,7 @@ export function SelectValue({ placeholder, className }: SelectValueProps) {
             label ? "text-foreground" : "text-muted-foreground",
           )}
         >
-          {text}
+          {renderLabel ? renderLabel(text) : text}
         </motion.span>
       </AnimatePresence>
     </span>

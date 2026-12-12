@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { Panel } from "../../components/Panel";
 import { Button } from "../../vendor/components/motion/button";
 import { MuteToggle } from "../../vendor/components/motion/mute-toggle";
@@ -28,7 +29,7 @@ export const SoundPalette = defineComponent({
               variant="outline"
               onClick={() => sounds[cue.sound].play()}
             >
-              {cue.label}
+              <InlineMarkdownRenderer content={cue.label} links={false} />
             </Button>
           ))}
         </div>

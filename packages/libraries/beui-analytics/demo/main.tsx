@@ -16,6 +16,7 @@ import {
   StreamingResponse,
   type AgentActivityItem,
 } from "../src/chat";
+import { InlineMarkdownRenderer } from "../src/components/InlineMarkdownRenderer";
 import { MarkDownRenderer } from "../src/components/MarkDownRenderer";
 import type { SubmittedForm } from "../src/lib/Form/schema";
 import "../src/styles.css";
@@ -332,7 +333,7 @@ function App() {
                       : packet.name === "search_web" || packet.name === "search_images"
                         ? "Thesys search"
                         : "Signup query result",
-                detail: packet.summary,
+                detail: <InlineMarkdownRenderer content={packet.summary} links={false} />,
               });
               if (pendingBoard)
                 activity.push({
@@ -497,7 +498,11 @@ function App() {
                 className="self-start px-4 py-2 text-sm underline"
                 onClick={() => openSaved(target.id)}
               >
-                Active dashboard · {target.title || "Open saved dashboard"}
+                Active dashboard ·{" "}
+                <InlineMarkdownRenderer
+                  content={target.title || "Open saved dashboard"}
+                  links={false}
+                />
               </button>
             )}
             {turns.length === 0 ? (
@@ -559,16 +564,21 @@ function App() {
                       <MessageContent>
                         <MessageBubble>
                           <MessageBubbleContent>
-                            {t.question}
+                            <MarkDownRenderer textMarkdown={t.question} />
                             {t.form && (
                               <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 text-sm">
                                 {Object.entries(t.form.values).map(([key, value]) => (
                                   <div className="contents" key={key}>
                                     <dt>{key}</dt>
                                     <dd>
-                                      {value === null || value === ""
-                                        ? "Unanswered"
-                                        : String(value)}
+                                      {value === null || value === "" ? (
+                                        "Unanswered"
+                                      ) : (
+                                        <InlineMarkdownRenderer
+                                          content={String(value)}
+                                          links={false}
+                                        />
+                                      )}
                                     </dd>
                                   </div>
                                 ))}
@@ -609,7 +619,7 @@ function App() {
                                 title={item.name}
                                 status={item.failed ? "error" : "success"}
                               >
-                                {item.summary}
+                                <MarkDownRenderer textMarkdown={item.summary} />
                               </ToolResult>
                             ))}
                           </details>
@@ -746,7 +756,7 @@ function App() {
                                   target="_blank"
                                   rel="noreferrer"
                                 >
-                                  {r.name}
+                                  <InlineMarkdownRenderer content={r.name} links={false} />
                                 </a>
                               </li>
                             ))}
@@ -819,7 +829,7 @@ function App() {
             <div ref={composer} className="px-4 pb-4 pt-2">
               {choiceNotice && (
                 <p role="status" className="mb-2 text-sm text-muted-foreground">
-                  {choiceNotice}
+                  <InlineMarkdownRenderer content={choiceNotice} links={false} />
                 </p>
               )}
               <PromptInput

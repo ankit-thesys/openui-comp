@@ -1,6 +1,8 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import { Panel } from "../../components/Panel";
 import { MorphingSearch } from "../../vendor/components/motion/morphing-search";
@@ -22,15 +24,19 @@ export const RecordBrowser = defineComponent({
       <Panel title={p.title}>
         <MorphingSearch
           shortcut=""
-          placeholder={"Search " + p.title}
+          placeholder={"Search " + markdownText(p.title)}
           items={p.records.map((r, i) => ({
             id: String(i),
-            title: r.label,
-            description: r.detail,
+            title: markdownText(r.label),
+            description: markdownText(r.detail),
+            displayTitle: <InlineMarkdownRenderer content={r.label} links={false} />,
+            displayDescription: <InlineMarkdownRenderer content={r.detail} links={false} />,
           }))}
           onSelect={(r) => setSelected(Number(r.id))}
         />
-        <h4>{record.label}</h4>
+        <h4>
+          <InlineMarkdownRenderer content={record.label} />
+        </h4>
         <MarkDownRenderer textMarkdown={record.detail} />
         <Pagination
           page={index + 1}

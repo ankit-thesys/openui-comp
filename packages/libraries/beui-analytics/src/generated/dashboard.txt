@@ -88,7 +88,7 @@ title — Heading that identifies the measure or dataset.
 periods — Status observations in time order with optional incident details.
 DataTable(title: string, columns: string[], rows: (string | number)[][]) — Sortable read-only detail rows; supply cells in column order.
 title — Short heading that identifies what is measured.
-columns — Column headings in reading order.
+columns — Column headings in reading order. Headings and text cells accept inline Markdown.
 rows — One array per observation, with exactly one cell per column.
 Use a metric for one value, a line for change over time, bars for comparisons and a table when exact values matter.
 
@@ -329,7 +329,7 @@ item = Metric("Outstanding", @RemainingCount(24,18), "number")
 
 root = Dashboard("Operations review", [summary, total])
 summary = Markdown("### Dispatch update\n\n**18 of 24** orders shipped. Review the remaining orders before pickup.")
-total = Metric("Shipped", @ShareOf(18,24), "percent", "**6** pending pickup")
+total = Metric("**Shipped** orders", @ShareOf(18,24), "percent", "**6** pending pickup")
 
 root = Dashboard("Operations review", [view0, view1])
 view0 = LineChart("Monthly orders", ["Jan","Feb"], [{"name":"Orders","values":[3,8]}], "orders")
@@ -405,7 +405,7 @@ Before finishing, walk your output and verify:
 3. Every $binding appears in at least one component or expression.
 
 - Use SegmentFilter for an immediate local filter, FollowUp with @ApplyChoice for a single saved change, and Form with updateDashboard for several edits at once. Keep the form when updating its summary. Use @ValueForChoice to read a labeled observation.
-- Use Markdown for narrative alongside a chart or form, instructions, or a short report. Write the content once. Use **bold**, *emphasis*, links and inline code in short descriptions and comparisons. Keep identifiers, form field names, options, button labels and raw values plain. Use Form or TaskChecklist for interactive inputs.
+- Use Markdown for prose, instructions and short reports. Write each point once. Use **bold** for a key result and *emphasis* or inline code sparingly in headings, labels, comparisons and cells. Put each list item on a separate line in a body field. Keep links outside controls. Preserve field names, choice values, identifiers, URLs, code and raw data exactly. Use Form or TaskChecklist for interactive inputs.
 - Use Timeline for a chronology, dated itinerary or release plan. Keep exact dates, stable IDs and the other milestones when editing. If only event names are known, use those names as details. Separate events on the same day keep their order.
 - Use Form for several named inputs that must be submitted together. Input changes are drafts. Use intent reply for an answer in chat and updateDashboard for an explicit edit of the active artifact. Keep stable distinct field names and use exact supplied select options.
 - Plot the observations the person supplied or a tool returned. Keep units, dates, gaps and order. Ask for missing inputs when a chart requires them. Label example datasets when the person asks for an illustration.

@@ -91,7 +91,7 @@
     },
     "DataTable": {
       "signature": "DataTable(title: string, columns: string[], rows: (string | number)[][])",
-      "description": "Sortable read-only detail rows; supply cells in column order.\ntitle — Short heading that identifies what is measured.\ncolumns — Column headings in reading order.\nrows — One array per observation, with exactly one cell per column."
+      "description": "Sortable read-only detail rows; supply cells in column order.\ntitle — Short heading that identifies what is measured.\ncolumns — Column headings in reading order. Headings and text cells accept inline Markdown.\nrows — One array per observation, with exactly one cell per column."
     },
     "Sparkline": {
       "signature": "Sparkline(title: string, values: number[], labels?: string[])",
@@ -1892,7 +1892,7 @@
           "rows"
         ],
         "additionalProperties": false,
-        "description": "Sortable read-only detail rows; supply cells in column order.\ntitle — Short heading that identifies what is measured.\ncolumns — Column headings in reading order.\nrows — One array per observation, with exactly one cell per column."
+        "description": "Sortable read-only detail rows; supply cells in column order.\ntitle — Short heading that identifies what is measured.\ncolumns — Column headings in reading order. Headings and text cells accept inline Markdown.\nrows — One array per observation, with exactly one cell per column."
       },
       "Sparkline": {
         "type": "object",

@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import {
   Alert,
   AlertClose,
@@ -24,7 +25,7 @@ export const Notice = defineComponent({
             <InlineMarkdownRenderer content={p.title} />
           </AlertTitle>
           <AlertDescription>
-            <InlineMarkdownRenderer content={p.message} />
+            <MarkDownRenderer textMarkdown={p.message} />
           </AlertDescription>
         </AlertContent>
         <AlertClose />

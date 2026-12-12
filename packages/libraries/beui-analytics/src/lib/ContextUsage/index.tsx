@@ -1,5 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { ContextMeter } from "../../vendor/components/agents/context-meter";
 import { ContextUsageSchema } from "./schema";
@@ -16,12 +18,16 @@ export const ContextUsage = defineComponent({
       <Panel title={p.title}>
         <ContextMeter
           limit={p.limit}
-          segments={p.segments.map((s, i) => ({ ...s, key: String(i) }))}
+          segments={p.segments.map((s, i) => ({
+            ...s,
+            label: markdownText(s.label),
+            key: String(i),
+          }))}
         />
         <ul>
           {p.segments.map((s, i) => (
             <li key={i}>
-              {s.label}: {s.tokens} tokens
+              <InlineMarkdownRenderer content={s.label} />: {s.tokens} tokens
             </li>
           ))}
         </ul>

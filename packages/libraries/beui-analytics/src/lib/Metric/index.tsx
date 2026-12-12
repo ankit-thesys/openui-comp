@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel, empty } from "../../components/Panel";
 import { Sparkline } from "../../vendor/components/charts/sparkline";
 import { AnimatedBadge } from "../../vendor/components/motion/animated-badge";
@@ -36,7 +37,9 @@ export const Metric = defineComponent({
               <InlineMarkdownRenderer content={p.comparison} />
             </p>
           )}
-          {!!p.trend?.length && <Sparkline data={p.trend} label={p.title + " trend"} height={40} />}
+          {!!p.trend?.length && (
+            <Sparkline data={p.trend} label={markdownText(p.title) + " trend"} height={40} />
+          )}
         </>
       )}
     </Panel>

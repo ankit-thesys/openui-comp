@@ -2,6 +2,8 @@
 import { defineComponent } from "@openuidev/react-lang";
 import { FileText } from "lucide-react";
 import { useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import { Panel } from "../../components/Panel";
 import { ExpandableTabs } from "../../vendor/components/motion/expandable-tabs";
@@ -21,7 +23,8 @@ export const TabbedNotes = defineComponent({
     const p = parsed.data;
     const items = p.items.map((item, i) => ({
       id: String(i),
-      label: item.label,
+      label: markdownText(item.label),
+      displayLabel: <InlineMarkdownRenderer content={item.label} links={false} />,
       content: <MarkDownRenderer textMarkdown={item.body} />,
       icon: <FileText />,
     }));
@@ -29,14 +32,14 @@ export const TabbedNotes = defineComponent({
       return (
         <Panel title={p.title}>
           <PreviewRail
-            label={p.title}
+            label={markdownText(p.title)}
             orientation="horizontal"
             items={items}
             activeId={active}
             onActiveChange={setActive}
           />
-          <h4>{p.items[Number(active)]?.label}</h4>
-          <MarkDownRenderer textMarkdown={p.items[Number(active)]?.body ?? ""} />
+          <h4>{items[Number(active)]?.displayLabel}</h4>
+          {items[Number(active)]?.content}
         </Panel>
       );
     if (p.style === "compact")
@@ -55,15 +58,15 @@ export const TabbedNotes = defineComponent({
       <Panel title={p.title}>
         <Tabs defaultValue="0">
           <TabsList>
-            {p.items.map((s, i) => (
+            {items.map((s, i) => (
               <TabsTrigger key={i} value={String(i)}>
-                {s.label}
+                {s.displayLabel}
               </TabsTrigger>
             ))}
           </TabsList>
-          {p.items.map((s, i) => (
+          {items.map((s, i) => (
             <TabsContent key={i} value={String(i)}>
-              <MarkDownRenderer textMarkdown={s.body} />
+              {s.content}
             </TabsContent>
           ))}
         </Tabs>

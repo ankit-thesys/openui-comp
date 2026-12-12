@@ -13,7 +13,7 @@ export interface ApprovalCardOption {
   /** Value stored in the answer's `selected` list when picked. */
   value: string;
   /** Text shown next to the radio or checkbox. */
-  label: string;
+  label: ReactNode;
   /** Plain supporting text rendered under the label. */
   description?: string;
   /** Stops the option from being picked. */

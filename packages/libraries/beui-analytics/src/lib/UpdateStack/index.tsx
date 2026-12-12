@@ -18,9 +18,9 @@ export const UpdateStack = defineComponent({
         <NotificationStack
           items={p.updates.map((u, i) => ({
             id: String(i),
-            title: u.title,
+            title: <InlineMarkdownRenderer content={u.title} links={false} />,
             description: u.detail && <InlineMarkdownRenderer content={u.detail} links={false} />,
-            trailing: u.time,
+            trailing: u.time && <InlineMarkdownRenderer content={u.time} links={false} />,
           }))}
         />
       </Panel>

@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 
 import { useTriggerAction } from "@openuidev/react-lang";
 import { ExpandingArrowButton } from "../../vendor/components/motion/expanding-arrow-button";
@@ -14,7 +15,7 @@ export const FollowUp = defineComponent({
 
     return (
       <ExpandingArrowButton onClick={() => trigger(props.label, undefined, props.action)}>
-        {props.label}
+        <InlineMarkdownRenderer content={props.label} links={false} />
       </ExpandingArrowButton>
     );
   },

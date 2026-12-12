@@ -7,7 +7,14 @@ const name = z
   .regex(/^[a-zA-Z][a-zA-Z0-9_]*$/)
   .refine((v) => !Object.hasOwn(Object.prototype, v) && v !== "prototype")
   .describe("Unique stable field key, such as city or guestCount.");
-const label = z.string().trim().min(1).max(160).describe("Visible field label.");
+const label = z
+  .string()
+  .trim()
+  .min(1)
+  .max(160)
+  .describe(
+    "Visible field label. Use short inline Markdown for emphasis and keep the field name plain.",
+  );
 const base = {
   name,
   label,

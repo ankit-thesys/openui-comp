@@ -29,6 +29,7 @@ export type CommandItem = {
   id: string;
   /** Name shown in the row and matched by search. */
   label: string;
+  displayLabel?: import("react").ReactNode;
   /** Heading the command is listed under; also searched. Default: "Results" */
   group?: string;
   /** Shortcut text shown as a key at the row end, such as "⌘K". */
@@ -537,7 +538,7 @@ export function CommandPalette({
                                 <span className="relative z-10 size-4 shrink-0" />
                               ) : null}
                               <span className="relative z-10 flex-1 truncate">
-                                {it.label}
+                                {it.displayLabel ?? it.label}
                               </span>
                               {it.badge ? (
                                 <span className="relative z-10 shrink-0">

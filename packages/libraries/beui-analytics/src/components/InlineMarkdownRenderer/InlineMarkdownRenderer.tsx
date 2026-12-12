@@ -6,9 +6,10 @@ import { memo, useContext } from "react";
 import type { Options } from "react-markdown";
 import { MarkDownRenderer } from "../MarkDownRenderer";
 import { InlineTypographyContext } from "./InlineTypography";
+import { hasMarkdown } from "./markdownText";
 
 const options: Options = {
-  allowedElements: ["a", "strong", "em", "del", "code", "br"],
+  allowedElements: ["a", "img", "strong", "em", "del", "code", "br"],
   unwrapDisallowed: true,
 };
 const noLinks: Options = {
@@ -46,10 +47,9 @@ export const InlineMarkdownRenderer = memo(
     // A card supplies the typography the caller leaves out.
     const cardTypography = useContext(InlineTypographyContext);
     const typography = ownTypography ?? cardTypography;
-    if (!content) return null;
+    if (typeof content !== "string" || !content) return null;
     // Plain labels, IDs and numbers should not start a Markdown list or heading.
-    if (!/[*_~`\[<>\n]|https?:\/\//.test(content))
-      return <span className={className}>{content}</span>;
+    if (!hasMarkdown(content)) return <span className={className}>{content}</span>;
     return (
       <MarkDownRenderer
         inline

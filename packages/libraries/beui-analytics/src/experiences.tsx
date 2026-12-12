@@ -9,6 +9,9 @@ import {
   FlightSeatMap,
   StarRating,
 } from "./blocks";
+import { InlineMarkdownRenderer } from "./components/InlineMarkdownRenderer";
+import { markdownText } from "./components/InlineMarkdownRenderer/markdownText";
+import { MarkDownRenderer } from "./components/MarkDownRenderer";
 import {
   cabin,
   flights,
@@ -43,7 +46,7 @@ export function ExperienceBlock({
     [stars, setStars] = useState(0);
   const action = (a: Choice, label: string, message = label) => (
     <Button size="sm" disabled={!onChoice} onClick={() => onChoice?.(a, message)}>
-      {label}
+      <InlineMarkdownRenderer content={label} links={false} />
     </Button>
   );
   function content() {
@@ -87,7 +90,8 @@ export function ExperienceBlock({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-medium">
-                  {route.from} → {route.to}
+                  <InlineMarkdownRenderer content={route.from} links={false} /> →{" "}
+                  <InlineMarkdownRenderer content={route.to} links={false} />
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {flight.id} · {s.date} · {flight.departure}–{flight.arrival} · Demo
@@ -150,9 +154,9 @@ export function ExperienceBlock({
           <ApprovalCard
             title="Keep this itinerary?"
             description={
-              f.from +
+              markdownText(f.from) +
               " → " +
-              f.to +
+              markdownText(f.to) +
               " · " +
               s.date +
               " · " +
@@ -192,7 +196,8 @@ export function ExperienceBlock({
               card={
                 <span className="flex h-full flex-col justify-between bg-primary p-5 text-primary-foreground">
                   <strong>
-                    {f.from} → {f.to}
+                    <InlineMarkdownRenderer content={f.from} links={false} /> →{" "}
+                    <InlineMarkdownRenderer content={f.to} links={false} />
                   </strong>
                   <span>
                     {f.id} · {s.date} · {f.departure}
@@ -202,7 +207,9 @@ export function ExperienceBlock({
               }
             />
             <p>
-              {f.from} → {f.to} · {s.date} · {f.departure} · Seat {s.seat} · {currency(f.total)}
+              <InlineMarkdownRenderer content={f.from} links={false} /> →{" "}
+              <InlineMarkdownRenderer content={f.to} links={false} /> · {s.date} · {f.departure} ·
+              Seat {s.seat} · {currency(f.total)}
             </p>
             <div className="flex flex-wrap gap-2">
               {action({ kind: "change_seat" }, "Change seat")}
@@ -232,8 +239,13 @@ export function ExperienceBlock({
         const i = issues.find((i) => i.id === s.issue)!;
         return (
           <>
-            <p className="text-sm text-muted-foreground">{i.author}</p>
-            <p className="max-w-prose font-serif text-lg leading-relaxed">{i.intro}</p>
+            <p className="text-sm text-muted-foreground">
+              <InlineMarkdownRenderer content={i.author} links={false} />
+            </p>
+            <MarkDownRenderer
+              textMarkdown={i.intro}
+              className="max-w-prose text-lg leading-relaxed"
+            />
             <StarRating value={stars} onValueChange={setStars} />
             {stars > 0 &&
               action(
@@ -308,7 +320,9 @@ export function ExperienceBlock({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle>
+          <InlineMarkdownRenderer content={title} links={false} />
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <fieldset disabled={!onChoice} className="min-w-0 space-y-4">

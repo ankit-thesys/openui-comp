@@ -8,7 +8,7 @@ export const TabbedNotesSchema = z.object({
     .min(1)
     .max(12)
     .describe(
-      "Ordered, named panels containing the person’s actual information. Bodies support Markdown.",
+      "Ordered, named panels containing the person’s actual information. Labels support inline emphasis. Use Markdown with line breaks in each body for paragraphs and lists.",
     ),
   style: z
     .enum(["tabs", "reorder", "compact", "rail"])

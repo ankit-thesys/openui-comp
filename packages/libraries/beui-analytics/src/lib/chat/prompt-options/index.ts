@@ -34,7 +34,7 @@ export const promptOptions = {
     'root = Conversation([item])\nitem = PathLinks("Document path", [{"label":"Docs","url":"https://example.org/docs"},{"label":"Getting started"}])',
     'root = Conversation([item])\nitem = NextStepsMenu("Investigate", [{"label":"Costs","question":"What drove costs?"},{"label":"Timing","question":"Which stage took longest?"}], "menu")',
     'root = Conversation([item])\nitem = AmountControl("Guest count", 1, 8, 3, 1, "guests", "stepper")',
-    'root = Conversation([item])\nitem = TabbedNotes("Field notes", [{"label":"North","body":"Wet trail"},{"label":"South","body":"Dry trail"}], "rail")',
+    'root = Conversation([item])\nitem = TabbedNotes("Field notes", [{"label":"**North**","body":"- **Wet trail** after rain\\n- Wear waterproof boots"},{"label":"South","body":"*Dry* trail"}], "rail")',
     'root = Conversation([team])\nteam = TeamRoster("Crew", [{name:"Mira",role:"Pilot"}])',
     'root = Conversation([status])\nstatus = StatusSummary("Route", [{label:"North route",status:"warning",detail:"Roadwork"}])',
     'root = Conversation([files])\nfiles = FileBrowser("Notes", [{name:"Plans",files:[{name:"agenda.txt",text:"Meet at noon."}]}])',

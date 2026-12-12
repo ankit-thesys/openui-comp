@@ -1,6 +1,8 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useContext } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import { Panel } from "../../components/Panel";
 import { SelectionContext } from "../../shared/selection";
 import { SwipeDeck } from "../../vendor/components/motion/swipe-deck";
@@ -22,8 +24,10 @@ export const ShortlistDeck = defineComponent({
           onValueChange={(decisions) => emit?.(p.title, JSON.stringify(decisions))}
           renderCard={(c) => (
             <div className="p-6">
-              <strong>{c.label}</strong>
-              <p>{c.detail}</p>
+              <strong>
+                <InlineMarkdownRenderer content={c.label} links={false} />
+              </strong>
+              <MarkDownRenderer textMarkdown={c.detail} />
             </div>
           )}
         />

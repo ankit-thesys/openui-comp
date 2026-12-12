@@ -1,6 +1,8 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useContext, useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { SelectionContext } from "../../shared/selection";
 import {
@@ -31,11 +33,11 @@ export const AmountControl = defineComponent({
     return (
       <Panel title={p.title}>
         <output>
-          {value} {p.unit}
+          {value} <InlineMarkdownRenderer content={p.unit} links={false} />
         </output>
         {p.style === "stepper" ? (
           <AdaptiveStepper
-            aria-label={p.title}
+            aria-label={markdownText(p.title)}
             min={p.min}
             max={p.max}
             step={p.step}
@@ -48,7 +50,7 @@ export const AmountControl = defineComponent({
           </AdaptiveStepper>
         ) : (
           <RangeSlider
-            aria-label={p.title}
+            aria-label={markdownText(p.title)}
             min={p.min}
             max={p.max}
             value={value}

@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useContext, useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { SelectionContext } from "../../shared/selection";
 import { Switch } from "../../vendor/components/motion/switch";
 import { PreferenceToggleSchema } from "./schema";
@@ -18,7 +19,7 @@ export const PreferenceToggle = defineComponent({
     const p = result.data;
     return (
       <Switch
-        label={p.title}
+        label={<InlineMarkdownRenderer content={p.title} links={false} />}
         checked={override ?? p.enabled}
         onCheckedChange={(v) => {
           setOverride(v);

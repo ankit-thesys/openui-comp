@@ -1,5 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import {
   Breadcrumb,
@@ -20,17 +22,23 @@ export const PathLinks = defineComponent({
     const p = parsed.data;
     return (
       <Panel title={p.title}>
-        <Breadcrumb aria-label={p.title}>
+        <Breadcrumb aria-label={markdownText(p.title)}>
           <BreadcrumbList>
             {p.path.map((item, i) => (
               <BreadcrumbItem key={i}>
                 {i > 0 && <BreadcrumbSeparator />}
                 {i === p.path.length - 1 ? (
-                  <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                  <BreadcrumbPage>
+                    <InlineMarkdownRenderer content={item.label} links={false} />
+                  </BreadcrumbPage>
                 ) : item.url ? (
-                  <BreadcrumbLink href={item.url}>{item.label}</BreadcrumbLink>
+                  <BreadcrumbLink href={item.url}>
+                    <InlineMarkdownRenderer content={item.label} links={false} />
+                  </BreadcrumbLink>
                 ) : (
-                  <span>{item.label}</span>
+                  <span>
+                    <InlineMarkdownRenderer content={item.label} links={false} />
+                  </span>
                 )}
               </BreadcrumbItem>
             ))}

@@ -4,7 +4,7 @@ A React component library for OpenUI and a working demo with an analytics dashbo
 
 ## Markdown and inline text
 
-Both kits accept `Markdown(text)` for prose alongside interactive blocks. Short fields such as metric comparisons and timeline captions accept inline emphasis, links and code. Keep form values, identifiers and labels plain. Use `DataTable` for sorting and `TaskChecklist` for interactive tasks.
+Both kits accept `Markdown(text)` for prose alongside interactive blocks. Headings, descriptions, table cells, form labels and choices support inline emphasis and code. Use links in prose. Interactive labels keep the link text without nesting clickable links inside controls. Chart ticks, search text and accessible names use plain text. Identifiers, submitted values, copied content, file contents and code retain their original strings. Use `DataTable` for sorting and `TaskChecklist` for interactive tasks.
 
 Import `MarkDownRenderer` (prop `textMarkdown`) or `InlineMarkdownRenderer` (prop `content`) from either kit and load `@openuidev/beui-analytics/styles.css`. These local ports of React Components use beUI typography and code blocks. Markdown images display their alt text. Use a media block for images.
 

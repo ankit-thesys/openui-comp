@@ -18,7 +18,7 @@ import {
 } from "../../lib/touch";
 import { cn } from "../../lib/utils";
 
-export type WheelPickerOption = string | { label: string; value: string };
+export type WheelPickerOption = string | { label: string; value: string; displayLabel?: import("react").ReactNode };
 
 export interface WheelPickerProps {
   /** Rows on the wheel, as strings or label and value pairs. */
@@ -65,6 +65,10 @@ const clamp = (v: number, lo: number, hi: number) =>
 function optionValue(option: WheelPickerOption) {
   return typeof option === "string" ? option : option.value;
 }
+function displayLabel(option: WheelPickerOption) {
+  return typeof option === "string" ? option : option.displayLabel ?? option.label;
+}
+
 function optionLabel(option: WheelPickerOption) {
   return typeof option === "string" ? option : option.label;
 }
@@ -536,7 +540,7 @@ export function WheelPicker({
                   )}
                   style={{ height: itemHeight }}
                 >
-                  {optionLabel(option)}
+                  {displayLabel(option)}
                 </button>
               </li>
             );
@@ -594,7 +598,7 @@ export function WheelPicker({
               transform: `rotateX(${-itemAngle * i}deg) translateZ(${radius}px)`,
             }}
           >
-            {optionLabel(option)}
+            {displayLabel(option)}
           </li>
         ))}
       </ul>
@@ -622,7 +626,7 @@ export function WheelPicker({
                 transform: `rotateX(${-itemAngle * i}deg) translateZ(${radius}px)`,
               }}
             >
-              {optionLabel(option)}
+              {displayLabel(option)}
             </li>
           ))}
         </ul>

@@ -41,7 +41,7 @@ export interface BottomSheetProps {
   /** Index into `snapPoints` the sheet opens at. Default: 0 */
   defaultSnap?: number;
   /** Heading at the top of the sheet, also its accessible name. */
-  title?: string;
+  title?: import("react").ReactNode;
   /** Text under the title, also its accessible description. */
   description?: string;
   children?: ReactNode;

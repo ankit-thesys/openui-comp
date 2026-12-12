@@ -1,5 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { AvatarGroup } from "../../vendor/components/motion/avatar-group";
 import { TeamRosterSchema } from "./schema";
@@ -15,15 +17,24 @@ export const TeamRoster = defineComponent({
     return (
       <Panel title={p.title}>
         <AvatarGroup
-          label={p.title}
+          label={markdownText(p.title)}
           max={6}
-          members={p.members.map((m, i) => ({ id: String(i), name: m.name, src: m.photo }))}
+          members={p.members.map((m, i) => ({
+            id: String(i),
+            name: markdownText(m.name),
+            src: m.photo,
+          }))}
         />
         <ul>
           {p.members.map((m, i) => (
             <li key={i}>
-              {m.name}
-              {m.role && " — " + m.role}
+              <InlineMarkdownRenderer content={m.name} />
+              {m.role && (
+                <>
+                  {" "}
+                  — <InlineMarkdownRenderer content={m.role} />
+                </>
+              )}
             </li>
           ))}
         </ul>

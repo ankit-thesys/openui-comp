@@ -1,6 +1,8 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useContext } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { SelectionContext } from "../../shared/selection";
 import { PollVote } from "../../vendor/components/motion/poll-vote";
@@ -19,7 +21,12 @@ export const QuickPoll = defineComponent({
     return (
       <Panel title={p.title}>
         <PollVote
-          options={p.choices.map((c, i) => ({ ...c, id: String(i) }))}
+          options={p.choices.map((c, i) => ({
+            ...c,
+            label: markdownText(c.label),
+            displayLabel: <InlineMarkdownRenderer content={c.label} links={false} />,
+            id: String(i),
+          }))}
           onValueChange={(id) => emit?.(p.title, id == null ? "" : p.choices[Number(id)].label)}
         />
       </Panel>

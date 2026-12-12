@@ -1,5 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Card, CardContent, CardHeader, CardTitle } from "../../vendor/components/motion/card";
 import { DestinationSchema } from "./schema";
 export const Destination = defineComponent({
@@ -24,15 +26,19 @@ export const Destination = defineComponent({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{p.name}</CardTitle>
-          <p>{p.region}</p>
+          <CardTitle>
+            <InlineMarkdownRenderer content={p.name} />
+          </CardTitle>
+          <p>
+            <InlineMarkdownRenderer content={p.region} />
+          </p>
         </CardHeader>
         <CardContent>
           <iframe
             className="w-full rounded-lg border border-border"
             height="210"
             loading="lazy"
-            title={"Map of " + p.name}
+            title={"Map of " + markdownText(p.name)}
             src={"https://www.openstreetmap.org/export/embed.html?" + search}
           />
           <a

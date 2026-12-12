@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useContext, useState } from "react";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { SelectionContext } from "../../shared/selection";
 import {
@@ -28,7 +29,12 @@ function Editor({ p, change }: { p: ColorChoiceProps; change: (hex: string) => v
         <ColorSelector value={hex} onValueChange={select}>
           <ColorSelectorList>
             {p.swatches.map((s) => (
-              <ColorSelectorItem key={s.hex} value={s.hex} color={s.hex} label={s.label} />
+              <ColorSelectorItem
+                key={s.hex}
+                value={s.hex}
+                color={s.hex}
+                label={markdownText(s.label)}
+              />
             ))}
           </ColorSelectorList>
         </ColorSelector>

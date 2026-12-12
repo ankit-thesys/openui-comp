@@ -1,6 +1,8 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useContext } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { SelectionContext } from "../../shared/selection";
 import { SortableList } from "../../vendor/components/motion/sortable-list";
@@ -19,8 +21,8 @@ export const RankedList = defineComponent({
       <Panel title={p.title}>
         <SortableList
           defaultItems={p.items}
-          getItemLabel={(i) => i.label}
-          renderItem={(i) => i.label}
+          getItemLabel={(i) => markdownText(i.label)}
+          renderItem={(i) => <InlineMarkdownRenderer content={i.label} links={false} />}
           onItemsChange={(items) => emit?.(p.title, JSON.stringify(items.map((i) => i.label)))}
         />
       </Panel>

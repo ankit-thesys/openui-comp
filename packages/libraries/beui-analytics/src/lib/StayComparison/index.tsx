@@ -11,12 +11,16 @@ export const StayComparison = defineComponent({
   component: ({ props: p }) => (
     <Card>
       <CardHeader>
-        <CardTitle>Where to stay in {p.city}</CardTitle>
+        <CardTitle>
+          Where to stay in <InlineMarkdownRenderer content={p.city} />
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {p.options?.map((option, i) => (
           <div key={i} className="border-t border-border pt-3">
-            <h4 className="font-semibold">{option.name}</h4>
+            <h4 className="font-semibold">
+              <InlineMarkdownRenderer content={option.name} />
+            </h4>
             <p>
               <InlineMarkdownRenderer content={option.bestFor} />
             </p>

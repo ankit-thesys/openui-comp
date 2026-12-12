@@ -139,14 +139,17 @@ try {
   // Check semantic markup inside the actual tab panel, including after switching.
   const tools = [
     {
-      label: "Research",
+      label: "**Research**",
       body: [
         "- **Web search** – find current facts, with cited sources",
         "- **Image search** – find source-attributed images in a gallery",
         "- **Books** – search and read free Project Gutenberg books",
       ].join("\n"),
     },
-    { label: "Plan & travel", body: "1. **Choose** a date\n2. Pick a seat on `BI207`" },
+    {
+      label: "[Plan & travel](https://example.org)",
+      body: "1. **Choose** a date\n2. Pick a seat on `BI207`",
+    },
   ];
   for (const style of ["tabs", "rail", "reorder", "compact"]) {
     const tabs = await show("My tools", {
@@ -162,6 +165,8 @@ try {
     if (style === "compact") await pick("Research");
     const list = tabs.locator("ul:visible").filter({ hasText: "Web search" });
     await list.waitFor();
+    await tabs.locator("strong:visible").getByText("Research", { exact: true }).first().waitFor();
+    assert.equal(await tabs.locator("a").count(), 0);
     assert.deepEqual(
       await list.locator("li strong").allTextContents(),
       ["Web search", "Image search", "Books"],
@@ -246,9 +251,26 @@ try {
   const chunks = [];
   for await (const chunk of stream) chunks.push(chunk);
   assert.equal(Buffer.concat(chunks).toString(), "Use the East entrance.");
+  const rich = await show("Check **dispatch**", {
+    chatProgram:
+      'root = Conversation([tasks,poll])\ntasks = TaskChecklist("**Today**",[{id:"task_1",label:"Check **platform** [sign](https://example.org)",done:false}])\npoll = QuickPoll("Pick a route",[{label:"**Express**",votes:0},{label:"*Local*",votes:0}])',
+    program:
+      'root = Dashboard("**Dispatch**", [table])\ntable = DataTable("**Connections**",["**Station**","Time"],[["*Kyoto*","08:00"]])',
+  });
+  await page.locator(".ba-md-block strong").getByText("dispatch", { exact: true }).waitFor();
+  await rich.locator("strong").getByText("platform", { exact: true }).waitFor();
+  await rich.locator("strong").getByText("Express", { exact: true }).waitFor();
+  assert.equal(await rich.locator("a").count(), 0);
+  const check = rich.getByRole("checkbox", { name: "Check platform sign" });
+  await check.click();
+  assert.equal(await check.isChecked(), true);
+  const dispatch = page.getByRole("region", { name: "Dispatch", exact: true });
+  await dispatch.locator("strong").getByText("Station").waitFor();
+  await dispatch.locator("em").getByText("Kyoto").waitFor();
+  assert.doesNotMatch(await dispatch.innerText(), /\*\*/);
   const next = await show("Draft and calculate", {
     chatProgram:
-      'root = Conversation([b,m])\nb = FollowUp("Inspect", @DraftQuestion("Which pier?"))\nm = Metric("Remaining", @RemainingCount(23,7), "number")',
+      'root = Conversation([b,m])\nb = FollowUp("**Inspect**", @DraftQuestion("Which pier?"))\nm = Metric("Remaining", @RemainingCount(23,7), "number")',
   });
   await next.getByText("16", { exact: true }).waitFor();
   await next.getByRole("button", { name: "Inspect" }).click();
@@ -258,10 +280,16 @@ try {
       "Plan my trip",
       {
         chatProgram:
-          'root = Conversation([q])\nq = ReviewQuestions("Trip preferences", [{question:"Which city?",options:["Kyoto","Sendai"],multiple:false,allowCustom:false}])',
+          'root = Conversation([q])\nq = ReviewQuestions("Trip preferences", [{question:"Which **city**?",options:["Kyoto","**Sendai**"],multiple:false,allowCustom:false}])',
       },
       new URL("?page=" + workspace, url),
     );
+    await questions
+      .getByRole("heading", { name: "Which city?" })
+      .getByRole("strong")
+      .filter({ hasText: "city" })
+      .first()
+      .waitFor();
     await questions.getByRole("radio", { name: "Sendai" }).click();
     output = {
       chatProgram:
@@ -272,14 +300,22 @@ try {
     const payload = (await submitted).postDataJSON();
     assert.equal(payload.workspace, workspace);
     assert.equal(payload.applySelection, false);
-    assert.deepEqual(JSON.parse(payload.selections[0].value)[0].selected, ["Sendai"]);
+    assert.deepEqual(JSON.parse(payload.selections[0].value)[0].selected, ["**Sendai**"]);
     await page.getByText("Sendai itinerary", { exact: true }).waitFor();
   }
   const formRegion = await show("Collect independent trip and quote details", {
     chatProgram:
-      'root = Conversation([trip,quote])\ntrip = Form("Trip details", [{name:"city",label:"City",type:"text",required:true},{name:"amount",label:"Extra nights",type:"number"},{name:"notify",label:"Notify me",type:"checkbox"}], "Send trip", "reply")\nquote = Form("Quote", [{name:"city",label:"City",type:"text",initial:"Other city"}], "Send quote", "reply")',
+      'root = Conversation([trip,quote])\ntrip = Form("**Trip** details", [{name:"city",label:"**City**",type:"text",required:true},{name:"amount",label:"Extra nights",type:"number"},{name:"notify",label:"*Notify* me",type:"checkbox"},{name:"route",type:"select",label:"**Route**",options:["**Fast**","Local"],initial:"**Fast**"}], "Send **trip**", "reply")\nquote = Form("Quote", [{name:"city",label:"City",type:"text",initial:"Other city"}], "Send quote", "reply")',
   });
   const trip = formRegion.getByRole("form", { name: "Trip details" });
+  await trip.locator("label strong").getByText("City").waitFor();
+  await trip
+    .getByRole("button", { name: /Route.*Fast/ })
+    .locator("strong")
+    .filter({ hasText: "Fast" })
+    .waitFor();
+  await trip.locator("em").getByText("Notify").waitFor();
+  assert.doesNotMatch(await trip.innerText(), /\*\*/);
   const sentForms = [];
   const collect = (r) => {
     if (r.url().endsWith("/api/chat")) sentForms.push(r.postDataJSON());
@@ -297,9 +333,9 @@ try {
   await page.getByText("Received trip", { exact: true }).waitFor();
   assert.equal(sentForms.length, 1);
   assert.deepEqual(sentForms[0].form, {
-    title: "Trip details",
+    title: "**Trip** details",
     intent: "reply",
-    values: { city: "Obihiro", amount: null, notify: false },
+    values: { city: "Obihiro", amount: null, notify: false, route: "**Fast**" },
   });
   page.off("request", collect);
   const feedback = await show("Comment", {

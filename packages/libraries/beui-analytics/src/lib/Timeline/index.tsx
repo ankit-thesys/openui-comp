@@ -2,6 +2,7 @@
 import { defineComponent, useTriggerAction } from "@openuidev/react-lang";
 import { createContext, useContext, useState } from "react";
 import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import { Button } from "../../vendor/components/motion/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../vendor/components/motion/card";
@@ -45,7 +46,7 @@ export const Timeline = defineComponent({
           </CardTitle>
         </CardHeader>
         <MotionTimeline
-          aria-label={title}
+          aria-label={markdownText(title)}
           value={focused.id}
           itemWidth={200}
           height={340}
@@ -58,6 +59,7 @@ export const Timeline = defineComponent({
           }}
           events={ordered.map((e, index) => ({
             ...e,
+            title: <InlineMarkdownRenderer content={e.title} links={false} />,
             media: (
               <p className="flex h-full items-center overflow-hidden p-3 text-sm text-foreground">
                 {sameAsTitle(e) ? (
@@ -75,7 +77,11 @@ export const Timeline = defineComponent({
                 )}
               </p>
             ),
-            meta: e.label ?? index + 1 + " of " + ordered.length,
+            meta: e.label ? (
+              <InlineMarkdownRenderer content={e.label} links={false} />
+            ) : (
+              index + 1 + " of " + ordered.length
+            ),
           }))}
         />
         <CardContent aria-live="polite">
@@ -97,7 +103,7 @@ export const Timeline = defineComponent({
             <DateRangePicker
               key={focused.id + focused.date}
               mode="single"
-              label={"Move " + focused.title}
+              label={"Move " + markdownText(focused.title)}
               value={{ from: focused.date, to: focused.date }}
               onValueChange={(range) => {
                 if (range && range.from !== focused.date) {

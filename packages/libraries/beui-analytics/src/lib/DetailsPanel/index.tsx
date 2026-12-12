@@ -1,6 +1,8 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import { BottomSheet } from "../../vendor/components/motion/bottom-sheet";
 import { Button } from "../../vendor/components/motion/button";
@@ -24,14 +26,15 @@ export const DetailsPanel = defineComponent({
     const result = DetailsPanelSchema.safeParse(props);
     if (!result.success) return null;
     const p = result.data;
+    const heading = <InlineMarkdownRenderer content={p.title} links={false} />;
     const trigger = (
       <Button variant="outline" onClick={() => setOpen(true)}>
-        {p.title}
+        {heading}
       </Button>
     );
     const content = (
       <div className="space-y-2 p-4">
-        <h3>{p.title}</h3>
+        <h3>{heading}</h3>
         <MarkDownRenderer textMarkdown={p.text} />
         <Button onClick={() => setOpen(false)}>Close</Button>
       </div>
@@ -40,7 +43,7 @@ export const DetailsPanel = defineComponent({
       return (
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger>
-            <Button variant="outline">{p.title}</Button>
+            <Button variant="outline">{heading}</Button>
           </PopoverTrigger>
           <PopoverContent>{content}</PopoverContent>
         </Popover>
@@ -49,27 +52,29 @@ export const DetailsPanel = defineComponent({
       return (
         <CenterMorphModal open={open} onOpenChange={setOpen}>
           <CenterMorphModalTrigger>
-            <Button>{p.title}</Button>
+            <Button>{heading}</Button>
           </CenterMorphModalTrigger>
-          <CenterMorphModalContent ariaLabel={p.title}>{content}</CenterMorphModalContent>
+          <CenterMorphModalContent ariaLabel={markdownText(p.title)}>
+            {content}
+          </CenterMorphModalContent>
         </CenterMorphModal>
       );
     return (
       <div>
         {trigger}
         {p.style === "drawer" ? (
-          <Drawer ariaLabel={p.title} open={open} onOpenChange={setOpen}>
+          <Drawer ariaLabel={markdownText(p.title)} open={open} onOpenChange={setOpen}>
             {content}
           </Drawer>
         ) : p.style === "sheet" ? (
-          <BottomSheet title={p.title} open={open} onOpenChange={setOpen}>
+          <BottomSheet title={heading} open={open} onOpenChange={setOpen}>
             {content}
           </BottomSheet>
         ) : (
           <MorphingModal
             viewId={open ? "details" : null}
             onClose={() => setOpen(false)}
-            ariaLabel={p.title}
+            ariaLabel={markdownText(p.title)}
           >
             {content}
           </MorphingModal>

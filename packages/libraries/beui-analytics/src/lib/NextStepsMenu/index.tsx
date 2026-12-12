@@ -2,6 +2,8 @@
 import { defineComponent, useTriggerAction } from "@openuidev/react-lang";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { BloomMenu } from "../../vendor/components/motion/bloom-menu";
 import { Button } from "../../vendor/components/motion/button";
@@ -29,7 +31,8 @@ export const NextStepsMenu = defineComponent({
     const p = parsed.data;
     const items = p.options.map((o, i) => ({
       id: String(i),
-      label: o.label,
+      label: <InlineMarkdownRenderer content={o.label} links={false} />,
+      text: markdownText(o.label),
       icon: <ArrowRight />,
       onClick: () => trigger(o.question),
     }));
@@ -41,7 +44,7 @@ export const NextStepsMenu = defineComponent({
               <ExpandableChip
                 key={item.id}
                 label={item.label}
-                actionLabel={"Draft " + item.label}
+                actionLabel={"Draft " + item.text}
                 actionIcon={<ArrowRight />}
                 onAction={item.onClick}
               />
@@ -49,12 +52,20 @@ export const NextStepsMenu = defineComponent({
           </div>
         ) : p.style === "palette" ? (
           <>
-            <Button onClick={() => setOpen(true)}>{p.title}</Button>
+            <Button onClick={() => setOpen(true)}>
+              <InlineMarkdownRenderer content={p.title} links={false} />
+            </Button>
             <CommandPalette
               open={open}
               onOpenChange={setOpen}
               shortcut=""
-              items={items.map((item) => ({ ...item, icon: ArrowRight, onSelect: item.onClick }))}
+              items={items.map((item) => ({
+                ...item,
+                label: item.text,
+                displayLabel: item.label,
+                icon: ArrowRight,
+                onSelect: item.onClick,
+              }))}
             />
           </>
         ) : p.style === "bar" ? (
@@ -63,7 +74,11 @@ export const NextStepsMenu = defineComponent({
           <OverflowActions primaryActions={items.slice(0, 1)} overflowActions={items.slice(1)} />
         ) : p.style === "grid" ? (
           <BloomMenu
-            items={p.options.map((o) => ({ label: o.label, icon: ArrowRight }))}
+            items={p.options.map((o) => ({
+              label: o.label,
+              displayLabel: <InlineMarkdownRenderer content={o.label} links={false} />,
+              icon: ArrowRight,
+            }))}
             onSelect={(label) => {
               const option = p.options.find((o) => o.label === label);
               if (option) trigger(option.question);
@@ -72,7 +87,9 @@ export const NextStepsMenu = defineComponent({
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger>
-              <Button variant="outline">{p.title}</Button>
+              <Button variant="outline">
+                <InlineMarkdownRenderer content={p.title} links={false} />
+              </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               {items.map((o) => (

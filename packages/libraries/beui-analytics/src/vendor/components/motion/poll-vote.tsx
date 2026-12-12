@@ -22,6 +22,7 @@ export type PollOption = {
   id: string;
   /** Text shown on the choice's row. */
   label: string;
+  displayLabel?: import("react").ReactNode;
   /** Votes before the viewer's; their vote adds 1 to the share. */
   votes: number;
 };
@@ -189,7 +190,7 @@ export function PollVote({
             />
             <span className="flex min-w-0 items-center gap-2.5">
               <Mark on={mine} reduce={reduce} />
-              <span className="truncate">{option.label}</span>
+              <span className="truncate">{option.displayLabel ?? option.label}</span>
             </span>
             {/* The share slides in from the right as it starts counting. */}
             <motion.span

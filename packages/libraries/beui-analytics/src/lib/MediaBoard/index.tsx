@@ -1,6 +1,8 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { AspectRatio, AspectRatioImage } from "../../vendor/components/motion/aspect-ratio";
 import { InfiniteMasonry } from "../../vendor/components/motion/infinite-masonry";
@@ -29,7 +31,7 @@ export const MediaBoard = defineComponent({
                 <AspectRatio ratio={img.width / img.height}>
                   <AspectRatioImage
                     src={img.src}
-                    alt={img.caption}
+                    alt={markdownText(img.caption)}
                     width={img.width}
                     height={img.height}
                   />
@@ -37,10 +39,10 @@ export const MediaBoard = defineComponent({
                 <figcaption>
                   {img.page ? (
                     <a href={img.page} target="_blank" rel="noreferrer">
-                      {img.caption}
+                      <InlineMarkdownRenderer content={img.caption} links={false} />
                     </a>
                   ) : (
-                    img.caption
+                    <InlineMarkdownRenderer content={img.caption} />
                   )}
                 </figcaption>
               </figure>

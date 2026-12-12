@@ -41,6 +41,8 @@ export type BookshelfBook = {
   id: string;
   /** Title printed on the spine and typeset cover, and the book's accessible name. */
   title: string;
+  displayTitle?: import("react").ReactNode;
+  displayAuthor?: import("react").ReactNode;
   /** Author printed on the spine and cover and added to the accessible name. */
   author?: string;
   /** Cloth color of the spine and cover. Any CSS color. */
@@ -713,11 +715,11 @@ function Spine({
       <span className="pointer-events-none absolute inset-x-0 bottom-2 h-px bg-current opacity-30" />
       {book.author ? (
         <span className="relative max-h-[30%] min-h-0 overflow-hidden text-ellipsis whitespace-nowrap font-sans text-[11px] uppercase tracking-[0.14em] opacity-75 [writing-mode:vertical-rl]">
-          {book.author}
+          {book.displayAuthor ?? book.author}
         </span>
       ) : null}
       <span className="relative mt-3 min-h-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap font-serif text-sm leading-none [writing-mode:vertical-rl]">
-        {book.title}
+        {book.displayTitle ?? book.title}
       </span>
       <Shade opacity={shade} />
     </motion.span>
@@ -776,11 +778,11 @@ function Cover({
       ) : (
         <>
           <span className="relative line-clamp-4 font-serif text-xl leading-tight">
-            {book.title}
+            {book.displayTitle ?? book.title}
           </span>
           {book.author ? (
             <span className="relative font-sans text-[11px] uppercase tracking-[0.14em] opacity-75">
-              {book.author}
+              {book.displayAuthor ?? book.author}
             </span>
           ) : null}
         </>

@@ -42,7 +42,7 @@ export interface InputProps extends Omit<
   "value" | "defaultValue" | "onChange"
 > {
   /** Text shown above the field and tied to it as its label. */
-  label?: string;
+  label?: ReactNode;
   /** The field text, for controlled use. */
   value?: string;
   /** The initial field text when uncontrolled. */

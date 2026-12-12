@@ -31,6 +31,7 @@ export type ExpandableTabsItem = {
   id: string;
   /** String label - shown inside the active tab and used as the button's accessible name. */
   label: string;
+  displayLabel?: import("react").ReactNode;
   /** Icon shown in the tab button, open or closed. */
   icon: ReactNode;
   /** Panel shown above the bar when this tab is active. */
@@ -430,7 +431,7 @@ export function ExpandableTabs({
                     classNames?.label,
                   )}
                 >
-                  {item.label}
+                  {item.displayLabel ?? item.label}
                 </motion.span>
               </motion.button>
             );
@@ -450,7 +451,7 @@ export function ExpandableTabs({
             key={item.id}
             ref={setLabelMeasureRef(item.id)}
           >
-            {item.label}
+            {item.displayLabel ?? item.label}
           </span>
         ))}
       </div>

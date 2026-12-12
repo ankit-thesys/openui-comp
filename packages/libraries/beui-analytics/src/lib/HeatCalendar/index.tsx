@@ -1,4 +1,5 @@
 "use client";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { definePlot } from "../../shared/define-plot";
 import { HeatCalendar as Plot } from "../../vendor/components/charts/heat-calendar";
 import { mondayOf } from "../../vendor/components/charts/heat-calendar/utils";
@@ -16,8 +17,14 @@ function Calendar({ title, days, unit }: HeatCalendarProps) {
     values[Math.floor(offset / 7)][offset % 7] = day.count / max;
   }
   return (
-    <div aria-label={title} className="overflow-x-auto">
-      <Plot weeks={weekCount} endDate={end} maxCount={max} unit={unit} values={values} />
+    <div aria-label={markdownText(title)} className="overflow-x-auto">
+      <Plot
+        weeks={weekCount}
+        endDate={end}
+        maxCount={max}
+        unit={markdownText(unit)}
+        values={values}
+      />
     </div>
   );
 }

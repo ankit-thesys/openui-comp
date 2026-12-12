@@ -70,7 +70,7 @@ export type TimelineEvent = {
   /** ISO date string or Date. Read in UTC. */
   date: string | Date;
   /** Card heading under the date, cut to 1 line. */
-  title: string;
+  title: ReactNode;
   /** Visual shown inside the card. Keep it non-interactive: the card itself
    * is the button. */
   media?: ReactNode;

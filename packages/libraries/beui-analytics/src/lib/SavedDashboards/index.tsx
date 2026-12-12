@@ -1,5 +1,6 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { Panel } from "../../components/Panel";
 import { SavedDashboardsSchema } from "./schema";
 export const SavedDashboards = defineComponent({
@@ -20,7 +21,7 @@ export const SavedDashboards = defineComponent({
                   className="underline"
                   href={"?page=Dashboard&artifact=" + encodeURIComponent(d.id)}
                 >
-                  {d.name}
+                  <InlineMarkdownRenderer content={d.name} links={false} />
                 </a>
               </li>
             ))}

@@ -1,6 +1,8 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useContext } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { SelectionContext } from "../../shared/selection";
 import { ArcPicker } from "../../vendor/components/motion/arc-picker";
@@ -48,14 +50,14 @@ export const ChoicePicker = defineComponent({
       p.style === "search" ? (
         <Combobox onValueChange={change}>
           <ComboboxTrigger>
-            <ComboboxInput aria-label={p.title} />
+            <ComboboxInput aria-label={markdownText(p.title)} />
           </ComboboxTrigger>
           <ComboboxContent>
-            <ComboboxList ariaLabel={p.title}>
+            <ComboboxList ariaLabel={markdownText(p.title)}>
               <ComboboxEmpty>No matches</ComboboxEmpty>
               {options.map((v) => (
-                <ComboboxItem key={v} value={v}>
-                  {v}
+                <ComboboxItem key={v} value={v} textValue={markdownText(v)}>
+                  <InlineMarkdownRenderer content={v} links={false} />
                 </ComboboxItem>
               ))}
             </ComboboxList>
@@ -64,14 +66,16 @@ export const ChoicePicker = defineComponent({
       ) : p.style === "multiple" ? (
         <MultiSelect onValueChange={(vs) => change(JSON.stringify(vs))}>
           <MultiSelectTrigger>
-            <MultiSelectValue placeholder={p.title} />
-            <MultiSelectInput aria-label={p.title} />
+            <MultiSelectValue placeholder={markdownText(p.title)}>
+              {(value) => <InlineMarkdownRenderer content={value} links={false} />}
+            </MultiSelectValue>
+            <MultiSelectInput aria-label={markdownText(p.title)} />
           </MultiSelectTrigger>
           <MultiSelectContent>
-            <MultiSelectList ariaLabel={p.title}>
+            <MultiSelectList ariaLabel={markdownText(p.title)}>
               {options.map((v) => (
-                <MultiSelectItem key={v} value={v}>
-                  {v}
+                <MultiSelectItem key={v} value={v} textValue={markdownText(v)}>
+                  <InlineMarkdownRenderer content={v} links={false} />
                 </MultiSelectItem>
               ))}
               <MultiSelectEmpty>No matches</MultiSelectEmpty>
@@ -81,22 +85,43 @@ export const ChoicePicker = defineComponent({
       ) : p.style === "list" ? (
         <RadioGroup onValueChange={change}>
           {options.map((v) => (
-            <RadioGroupItem key={v} value={v} label={v} />
+            <RadioGroupItem
+              key={v}
+              value={v}
+              label={<InlineMarkdownRenderer content={v} links={false} />}
+            />
           ))}
         </RadioGroup>
       ) : p.style === "wheel" ? (
-        <WheelPicker options={options} onValueChange={change} />
+        <WheelPicker
+          options={options.map((v) => ({
+            value: v,
+            label: markdownText(v),
+            displayLabel: <InlineMarkdownRenderer content={v} links={false} />,
+          }))}
+          onValueChange={change}
+        />
       ) : p.style === "arc" ? (
-        <ArcPicker options={options.map((v) => ({ value: v, label: v }))} onValueChange={change} />
+        <ArcPicker
+          options={options.map((v) => ({
+            value: v,
+            label: markdownText(v),
+            displayLabel: <InlineMarkdownRenderer content={v} links={false} />,
+          }))}
+          onValueChange={change}
+        />
       ) : (
         <Select onValueChange={change}>
           <SelectTrigger>
-            <SelectValue placeholder={p.title} />
+            <SelectValue
+              renderLabel={(text) => <InlineMarkdownRenderer content={text} links={false} />}
+              placeholder={p.title}
+            />
           </SelectTrigger>
           <SelectContent>
             {options.map((v) => (
               <SelectItem key={v} value={v}>
-                {v}
+                <InlineMarkdownRenderer content={v} links={false} />
               </SelectItem>
             ))}
           </SelectContent>

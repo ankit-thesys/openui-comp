@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { createContext, useContext, useState } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
 import { Panel } from "../../components/Panel";
 import { Checkbox } from "../../vendor/components/motion/checkbox";
 import { TaskChecklistSchema, type TaskChecklistProps } from "./schema";
@@ -25,7 +26,7 @@ function Checklist({ title, items }: TaskChecklistProps) {
       {tasks.map((task) => (
         <Checkbox
           key={task.id}
-          label={task.label}
+          label={<InlineMarkdownRenderer content={task.label} links={false} />}
           checked={task.done}
           onCheckedChange={(done) => {
             setChanges((prev) => ({ ...prev, [task.id]: done }));

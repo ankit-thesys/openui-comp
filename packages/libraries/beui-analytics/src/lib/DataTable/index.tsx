@@ -16,7 +16,7 @@ export const DataTable = defineComponent({
           data={p.rows}
           columns={(p.columns ?? []).map((header, i) => ({
             key: String(i),
-            header,
+            header: <InlineMarkdownRenderer content={header} links={false} />,
             sortable: true,
             cell: (row) => {
               const value = row[i];

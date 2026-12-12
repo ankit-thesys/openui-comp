@@ -41,6 +41,7 @@ export type MorphingTabsItem = {
   id: string;
   /** Text shown in the tab and used in its close button's name. */
   label: string;
+  displayLabel?: import("react").ReactNode;
   /** Icon shown before the label. */
   icon?: ReactNode;
   /** Panel content shown while this tab is active. */
@@ -906,7 +907,7 @@ export function MorphingTabs({
                         classNames?.label,
                       )}
                     >
-                      {item.label}
+                      {item.displayLabel ?? item.label}
                     </span>
                   </button>
 

@@ -12,6 +12,7 @@ import {
 } from "@openuidev/react-lang";
 import { useId, useState } from "react";
 import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Button } from "../../vendor/components/motion/button";
 import { Checkbox } from "../../vendor/components/motion/checkbox";
 import { DateRangePickerDropdown } from "../../vendor/components/motion/date-range-picker";
@@ -44,8 +45,10 @@ function Field({ field }: { field: FormProps["fields"][number] }) {
     set(formName, field.type, field.name, next, false);
   if (field.type === "date")
     return (
-      <div role="group" aria-label={field.label} className="grid gap-1 text-sm">
-        <span>{field.label}</span>
+      <div role="group" aria-label={markdownText(field.label)} className="grid gap-1 text-sm">
+        <span>
+          <InlineMarkdownRenderer content={field.label} links={false} />
+        </span>
         <DateRangePickerDropdown
           mode="single"
           placeholder="Choose date"
@@ -58,7 +61,7 @@ function Field({ field }: { field: FormProps["fields"][number] }) {
   if (field.type === "checkbox")
     return (
       <Checkbox
-        label={field.label}
+        label={<InlineMarkdownRenderer content={field.label} links={false} />}
         checked={current === true}
         onCheckedChange={(v) => change(v === true)}
       />
@@ -66,16 +69,23 @@ function Field({ field }: { field: FormProps["fields"][number] }) {
   if (field.type === "select")
     return (
       <div className="grid gap-1 text-sm">
-        <span>{field.label}</span>
+        <span>
+          <InlineMarkdownRenderer content={field.label} links={false} />
+        </span>
         <Select value={String(current ?? "")} onValueChange={change}>
           <SelectTrigger>
-            <span className="sr-only">{field.label}: </span>
-            <SelectValue placeholder="Choose…" />
+            <span className="sr-only">
+              <InlineMarkdownRenderer content={field.label} links={false} />:{" "}
+            </span>
+            <SelectValue
+              renderLabel={(text) => <InlineMarkdownRenderer content={text} links={false} />}
+              placeholder="Choose…"
+            />
           </SelectTrigger>
           <SelectContent>
             {field.options.map((o) => (
               <SelectItem key={o} value={o}>
-                {o}
+                <InlineMarkdownRenderer content={o} links={false} />
               </SelectItem>
             ))}
           </SelectContent>
@@ -84,7 +94,7 @@ function Field({ field }: { field: FormProps["fields"][number] }) {
     );
   return (
     <Input
-      label={field.label}
+      label={<InlineMarkdownRenderer content={field.label} links={false} />}
       type={field.type}
       step={field.type === "number" ? "any" : undefined}
       maxLength={field.type === "text" ? 2000 : undefined}
@@ -113,7 +123,7 @@ export const Form = defineComponent({
     return (
       <FormNameContext.Provider value={formName}>
         <form
-          aria-label={title}
+          aria-label={markdownText(title)}
           className="ba-panel grid gap-3"
           onSubmit={(event) => {
             event.preventDefault();
@@ -141,9 +151,13 @@ export const Form = defineComponent({
           {fields.map((field) => (
             <Field key={field.name} field={field} />
           ))}
-          {error && <p role="alert">{error}</p>}
+          {error && (
+            <p role="alert">
+              <InlineMarkdownRenderer content={error} links={false} />
+            </p>
+          )}
           <Button type="submit" disabled={streaming}>
-            {submitLabel}
+            <InlineMarkdownRenderer content={submitLabel} links={false} />
           </Button>
         </form>
       </FormNameContext.Provider>

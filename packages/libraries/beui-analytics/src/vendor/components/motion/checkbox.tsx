@@ -27,7 +27,7 @@ export interface CheckboxProps {
   /** Shows a dash for a partly selected group. Announced as mixed. */
   indeterminate?: boolean;
   /** Visible text beside the box, also its accessible name. */
-  label?: string;
+  label?: import("react").ReactNode;
   /** Supporting text under the label, announced as the description rather than the name. */
   description?: string;
   /** Classes merged onto the root label element. */

@@ -1,6 +1,7 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useState } from "react";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { DownloadButton } from "../../vendor/components/motion/download-button";
 import { FileTree, FileTreeFile, FileTreeFolder } from "../../vendor/components/motion/file-tree";
@@ -20,7 +21,7 @@ export const FileBrowser = defineComponent({
     return (
       <Panel title={p.title}>
         <FileTree
-          ariaLabel={p.title}
+          ariaLabel={markdownText(p.title)}
           defaultExpandedIds={["folder0"]}
           value={selected}
           onValueChange={(id) => {

@@ -1,6 +1,8 @@
 "use client";
 import { defineComponent } from "@openuidev/react-lang";
 import { useContext } from "react";
+import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer";
+import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { SelectionContext } from "../../shared/selection";
 import { BookmarkButton } from "../../vendor/components/motion/bookmark-button";
@@ -33,7 +35,7 @@ export const FeedbackActions = defineComponent({
                 return (
                   <div key={key} className="relative min-h-24 w-full">
                     <FeedbackWidget
-                      title={"Feedback on " + p.title}
+                      title={"Feedback on " + markdownText(p.title)}
                       labels={{
                         sentDescription: "Your comment is available in this conversation.",
                       }}
@@ -49,7 +51,7 @@ export const FeedbackActions = defineComponent({
                 return (
                   <BookmarkButton
                     key={key}
-                    name={p.title}
+                    name={markdownText(p.title)}
                     showLabel
                     onSavedChange={(v) => emit?.(key, String(v ?? ""))}
                   />
@@ -58,7 +60,7 @@ export const FeedbackActions = defineComponent({
                 return (
                   <PinButton
                     key={key}
-                    name={p.title}
+                    name={markdownText(p.title)}
                     showLabel
                     onPinnedChange={(v) => emit?.(key, String(v ?? ""))}
                   />
@@ -67,7 +69,7 @@ export const FeedbackActions = defineComponent({
                 return (
                   <FollowButton
                     key={key}
-                    name={p.title}
+                    name={markdownText(p.title)}
                     onFollowingChange={(v) => emit?.(key, String(v ?? ""))}
                   />
                 );
@@ -88,7 +90,7 @@ export const FeedbackActions = defineComponent({
               case "check":
                 return (
                   <TaskCheck key={key} onCheckedChange={(v) => emit?.(key, String(v ?? ""))}>
-                    {p.title}
+                    <InlineMarkdownRenderer content={p.title} links={false} />
                   </TaskCheck>
                 );
             }
