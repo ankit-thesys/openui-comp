@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import type { ToolName } from "./agent-events";
 import { bookSearch, searchBooks } from "./reading-api";
-import { searchInput, searchThesys, webSearchInput } from "./thesys-search";
+import { imageSearchInput, searchThesys, webSearchInput } from "./thesys-search";
 import { budgetInput, clockInput, localTime, lookupTrip, tripBudget, tripLookup } from "./travel";
 
 const lookupNames = [
@@ -35,16 +35,24 @@ export async function readTool(
       case "search_web":
       case "search_images": {
         const web = name === "search_web";
-        const args = (web ? webSearchInput : searchInput).parse(input);
+        const args = (web ? webSearchInput : imageSearchInput).parse(input);
+        const query =
+          "alternateQuery" in args && args.alternateQuery
+            ? args.query + " / " + args.alternateQuery
+            : args.query;
         const results = await searchThesys(web ? "web" : "images", args, signal);
         return {
           summary:
             results.length +
             (web ? " web results" : " images") +
             " for “" +
-            args.query.slice(0, 120) +
+            query.slice(0, 120) +
             "”",
-          data: { query: args.query, results },
+          data: {
+            query,
+            results,
+            ...(!web && results.length ? { openuiReference: "searchPhotos" } : {}),
+          },
         };
       }
       case "search_books": {

@@ -29,7 +29,7 @@ const registryTasks: Partial<Record<TaskName, string>> = {
     "voice-orb voice-note context-meter message-bubble message message-scroller prompt-input tool-result streaming-response tool-approval agent-activity loading-states ai-sidebar chat-app send-button resend-button message-status",
   "Games and guided activities": "knockout-bracket prediction-market card-dealer",
   "Visual effects":
-    "aspect-ratio avatar-group tilt-card marquee shared-layout-bg text-animation action-swap wave-reveal scroll-animation shader-background cylinder-carousel loader text-morph confetti click-burst dynamic-island",
+    "aspect-ratio avatar-group tilt-card marquee shared-layout-bg text-animation action-swap wave-reveal scroll-animation shader-background loader text-morph confetti click-burst dynamic-island",
   Sound: "mute-toggle",
 };
 const registryGroup = new Map(

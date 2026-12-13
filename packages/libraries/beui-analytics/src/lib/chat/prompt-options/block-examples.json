@@ -306,8 +306,24 @@
         "alt": "Window study",
         "src": "https://example.org/window.jpg",
         "page": "https://example.org/studio"
+      },
+      {
+        "alt": "Garden study",
+        "src": "https://example.org/garden.jpg",
+        "page": "https://example.org/garden"
+      },
+      {
+        "alt": "Portrait study",
+        "src": "https://example.org/portrait.jpg",
+        "page": "https://example.org/portrait"
+      },
+      {
+        "alt": "Light study",
+        "src": "https://example.org/light.jpg",
+        "page": "https://example.org/light"
       }
-    ]
+    ],
+    "carousel"
   ],
   "ImageComparison": [
     "Restoration",

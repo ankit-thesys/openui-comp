@@ -206,6 +206,58 @@ try {
     console.log("Verified My tools Markdown in", style);
   }
   assert.deepEqual(errors, []);
+  await page.route("https://example.org/*.jpg", (route) =>
+    route.request().url().endsWith("/broken.jpg")
+      ? route.abort()
+      : route.fulfill({
+          contentType: "image/svg+xml",
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="75"><rect width="100" height="75" fill="navy"/></svg>',
+        }),
+  );
+  const [title, photos] = examples.ImageGallery;
+  const tour = await show("Browse images", {
+    chatProgram:
+      "root = Conversation([tour])\ntour = ImageGallery(" +
+      JSON.stringify(title) +
+      ", " +
+      JSON.stringify([
+        { ...photos[0], src: "https://example.org/broken.jpg", thumbnail: photos[0].src },
+        ...photos.slice(1),
+      ]) +
+      ")",
+  });
+  const stage = tour.getByRole("application", { name: title });
+  await stage.locator('img[src="' + photos[0].src + '"]').waitFor();
+  const source = tour.getByRole("link");
+  assert.equal(await source.getAttribute("href"), photos[0].page);
+  await stage.press("ArrowLeft");
+  await tour.getByText("4 / 4").waitFor();
+  assert.equal(await source.getAttribute("href"), photos[3].page);
+  await tour.getByRole("button", { name: "Next photo" }).click();
+  await tour.getByText("1 / 4").waitFor();
+  await stage.getByRole("button").click();
+  await page.getByRole("dialog").waitFor();
+  await page.getByRole("button", { name: "Next image" }).click();
+  assert.equal(
+    await page.getByRole("dialog").getByRole("link").getAttribute("href"),
+    photos[1].page,
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  await tour.getByRole("button", { name: "Show photo grid" }).click();
+  assert.deepEqual(
+    await tour.locator("figure a").evaluateAll((links) => links.map((a) => a.href)),
+    photos.map((p) => p.page),
+  );
+  await tour.getByRole("button", { name: "Show carousel" }).click();
+  await stage.scrollIntoViewIfNeeded();
+  const bounds = await stage.boundingBox();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 6, bounds.y + bounds.height / 2, { steps: 8 });
+  await page.mouse.up();
+  assert.equal(await page.getByRole("dialog").count(), 0);
+  console.log("Verified fallback thumbnail, carousel wrap, grid credits, lightbox and drag.");
   for (const [name, args] of Object.entries(examples)) {
     const program =
       "root = Conversation([item])\nitem = " +

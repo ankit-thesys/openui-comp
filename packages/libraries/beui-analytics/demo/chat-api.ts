@@ -46,10 +46,10 @@ import {
   scope,
   suppliedDashboards,
 } from "./dashboard";
-import { displayProblems, evaluateReply } from "./evaluate-chat";
+import { bindSearchPhotos, displayProblems, evaluateReply } from "./evaluate-chat";
 import { isLookup, readNames, readTool } from "./read-tools";
 import { bookSearch, readingProblems } from "./reading-api";
-import { searchInput, webSearchInput } from "./thesys-search";
+import { imageSearchInput, webSearchInput } from "./thesys-search";
 import { budgetInput, clockInput, tripLookup } from "./travel";
 const replySchemas = { ...dataSchemas, ...chatSchemas };
 const chatPrompt = readFileSync(new URL("../src/generated/chat.txt", import.meta.url), "utf8");
@@ -123,8 +123,8 @@ const availableTools: Anthropic.Tool[] = [
   {
     name: "search_images",
     description:
-      "Find images through Thesys. Results include alt, src and page. Preserve each exact source page in the final gallery.",
-    input_schema: z.toJSONSchema(searchInput) as Anthropic.Tool.InputSchema,
+      "Search Thesys for photos. For a tour, omit count. For two views like day and night include alternateQuery in this single call. The unquoted OpenUI reference searchPhotos holds all returned images with credits for ImageGallery.",
+    input_schema: z.toJSONSchema(imageSearchInput) as Anthropic.Tool.InputSchema,
   },
   {
     name: "search_books",
@@ -384,6 +384,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           ? "none"
           : undefined;
     const reads = new Set<ToolName>();
+    let imageResults: unknown;
     const listedDashboards = new Map<string, string>();
     while (true) {
       let name: ToolName, id: string, argsInput: unknown;
@@ -547,6 +548,7 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           views: [],
         });
         evidenceForReply = result.data;
+        if (name === "search_images" && !result.failed) imageResults = result.data;
       } else if (name === "render_timeline") {
         const timeline = timelineSchema.parse(argsInput);
         timeline.events.sort((a, b) => a.date.localeCompare(b.date));
@@ -600,18 +602,14 @@ export async function chatApi(req: IncomingMessage, res: ServerResponse) {
           artifact: dashboardReference(artifactResponse),
         };
       } else if (name === "compose_reply") {
-        const {
-          program: chatProgram,
-          caption,
-          saveAfterDisplay,
-        } = z
+        const { program, caption, saveAfterDisplay } = z
           .object({
             program: z.string().max(24000),
             caption: z.string().optional(),
             saveAfterDisplay: z.boolean().optional(),
           })
           .parse(argsInput);
-        const parsedReply = replyParser.parse(chatProgram);
+        const { chatProgram, parsedReply } = bindSearchPhotos(replyParser, program, imageResults);
         const problems = parsedReply.meta.errors.map((e) => e.message);
         const evaluated = evaluateReply(parsedReply);
         problems.push(...evaluated.errors.map((e) => e.message));

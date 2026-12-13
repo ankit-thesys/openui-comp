@@ -13,8 +13,10 @@ import {
   Children,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type Ref,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
   type WheelEvent as ReactWheelEvent,
@@ -74,8 +76,14 @@ export interface CylinderCarouselProps {
   defaultIndex?: number;
   /** Called with the zero-based index when a new item reaches the center. */
   onIndexChange?: (index: number) => void;
+  /** Accessible name for the focusable stage. */
+  label?: string;
+  /** Leave vertical wheel gestures to the page when embedded in a feed. */
+  horizontalWheelOnly?: boolean;
+  /** Optional external controls for a carousel embedded in a gallery. */
+  controlsRef?: Ref<{ rollBy: (steps: number) => void }>;
   /** Stage height in px. Defaults to `itemSize`. */
-  height?: number;
+  height?: number | "auto";
   /** Override any built-in string. */
   labels?: Partial<CylinderCarouselMessages>;
   /** Classes merged onto the root element. */
@@ -201,6 +209,9 @@ export function CylinderCarousel({
   autoRotate = false,
   autoRotateSpeed = 0.4,
   defaultIndex = 0,
+  controlsRef,
+  label,
+  horizontalWheelOnly = false,
   onIndexChange,
   height,
   labels,
@@ -321,12 +332,15 @@ export function CylinderCarousel({
     prevT: 0,
   });
 
+  const dragged = useRef(false);
   const onPointerDown = useCallback(
     (e: ReactPointerEvent) => {
       e.preventDefault();
       stopGlide();
       draggingRef.current = true;
-      capturePointer(e.currentTarget, e.pointerId);
+      // Keep taps on nested viewer buttons, suppress their clicks after a drag.
+      dragged.current = false;
+      capturePointer(e.target as Element, e.pointerId);
       const now = performance.now();
       drag.current = {
         startX: e.clientX,
@@ -344,6 +358,7 @@ export function CylinderCarousel({
     (e: ReactPointerEvent) => {
       if (!draggingRef.current) return;
       const d = drag.current;
+      if (Math.abs(e.clientX - d.startX) > 5) dragged.current = true;
       scroll.set(d.startScroll - ((e.clientX - d.startX) * dragSpeed) / gap);
       d.prevX = d.lastX;
       d.prevT = d.lastT;
@@ -357,7 +372,7 @@ export function CylinderCarousel({
     (e: ReactPointerEvent) => {
       if (!draggingRef.current) return;
       draggingRef.current = false;
-      releasePointer(e.currentTarget, e.pointerId);
+      releasePointer(e.target as Element, e.pointerId);
       const d = drag.current;
       const dt = d.lastT - d.prevT;
       const vpx = dt > 0 ? (d.lastX - d.prevX) / dt : 0; // px per ms
@@ -373,9 +388,12 @@ export function CylinderCarousel({
     [scroll, glideTo],
   );
 
+  useImperativeHandle(controlsRef, () => ({ rollBy }), [rollBy]);
+
   const wheelSettleRef = useRef<number | undefined>(undefined);
   const onWheel = useCallback(
     (e: ReactWheelEvent) => {
+      if (horizontalWheelOnly && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       stopGlide();
       const delta =
         Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -386,7 +404,7 @@ export function CylinderCarousel({
         140,
       );
     },
-    [scroll, gap, settle, stopGlide],
+    [scroll, gap, settle, stopGlide, horizontalWheelOnly],
   );
 
   useEffect(
@@ -419,6 +437,7 @@ export function CylinderCarousel({
       <div
         ref={stageRef}
         role="application"
+        aria-label={label}
         aria-roledescription={t("roleDescription")}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable custom carousel widget
         tabIndex={0}
@@ -430,6 +449,9 @@ export function CylinderCarousel({
             e.preventDefault();
             rollBy(-1);
           }
+        }}
+        onClickCapture={(event) => {
+          if (event.detail && dragged.current) event.stopPropagation();
         }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

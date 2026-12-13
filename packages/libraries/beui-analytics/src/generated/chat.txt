@@ -228,10 +228,14 @@ SourceList(title: string, sources: {label: string, url: string}[]) — Open the 
 title — Short visible heading for this block.
 sources — Verified page titles and their exact source URLs.
 sources[].url — HTTP or HTTPS URL from the user or a returned source.
-ImageGallery(title: string, images: {alt: string, src: string, page?: string, width?: number, height?: number}[]) — Browse and enlarge images from the user or image search, with links back to the source pages.
+ImageGallery(title: string, images: {alt: string, src: string, page?: string, thumbnail?: string, width?: number, height?: number}[], layout?: "carousel" | "grid") — Browse a photo tour in a swipeable carousel or compare pictures in a grid. Includes zoom and a linked source for each photo.
 title — Short visible heading for this block.
 images — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.
+images[].alt — A concise description of this photo, also used as its caption.
 images[].src — HTTP or HTTPS URL from the user or a returned source.
+images[].page — Original page credit for this image.
+images[].thumbnail — Optional fallback from the same image result.
+layout — Carousel for a photo tour with swipe, arrows and zoom. Grid for comparing images side by side. Defaults to carousel for three or more photos.
 ImageComparison(title: string, before: string, after: string, beforeLabel: string, afterLabel: string) — Drag the divider to compare two supplied images of the same scene.
 title — Short visible heading for this block.
 before — Original image URL.
@@ -435,6 +439,13 @@ item = TournamentBracket("Club cup", [{"name":"Final","matches":[{"home":"Amber"
 root = Conversation([item])
 item = ContextUsage("Run budget", 8000, [{"label":"Messages","tokens":1580}])
 
+root = Conversation([tour, next])
+tour = ImageGallery("Harbor walk", [{alt:"Pier at sunrise",src:"https://example.org/pier.jpg",page:"https://example.org/pier"},{alt:"Fishing boats",src:"https://example.org/boats.jpg",page:"https://example.org/boats"},{alt:"Lighthouse",src:"https://example.org/light.jpg",page:"https://example.org/light"}], "carousel")
+next = FollowUp("Explore the lighthouse", @DraftQuestion("Show me photos of the lighthouse"))
+
+root = Conversation([pair])
+pair = ImageGallery("Compare rooms", [{alt:"Courtyard room",src:"https://example.org/court.jpg"},{alt:"Sea view",src:"https://example.org/sea.jpg"}], "grid")
+
 root = Conversation([item])
 item = MediaBoard("Field photos", [{"caption":"Coastline","src":"https://example.org/coast.jpg","width":640,"height":400}])
 
@@ -568,7 +579,8 @@ Before finishing, walk your output and verify:
 - For a guided interview use ReviewQuestions. For simultaneous fields such as city, nights and budget use Form with reply. A single ChoicePicker supplies context for a later turn. A submitted form or interview already contains answers. Continue the task from them. Use list_dashboards for links to saved artifacts.
 - For an editable weekly schedule use WeeklyHours with the given local time ranges. ShortlistDeck supports accept/pass and undo, and RankedList supports reordering priorities. ChoicePicker and QuickPoll take the actual alternatives. Use FeedbackActions for local feedback on one item. The host includes the reader’s selections in follow-up messages.
 - Use FileChanges for an actual diff, CopyText for verbatim clipboard content, ColorChoice for a palette, Glossary for definitions, and Notice for a factual alert. TaskProgress displays known statuses; TaskChecklist lets the person change them.
-- Use SourceList for verified citations and ImageGallery for actual images and source pages. Use ImageComparison for a supplied before/after pair. Search returns data. Include the useful results once in the final reply and preserve the exact source URLs. Use QuickPoll for a new vote with zero initial votes, TabbedNotes for distinct topics, SoundPalette for requested sounds, CodeSnippet for readable code, and LinkCard for a scannable URL.
+- For a photo tour or a request for pictures, show the distinct relevant photos together in one ImageGallery with carousel layout. For a side-by-side selection use grid. For a masonry mood board use MediaBoard with known dimensions. For a supplied before/after pair use ImageComparison. Preserve source pages with each image. Use SourceList for web citations, without repeating photo credits.
+- Use QuickPoll for a new vote with zero initial votes, TabbedNotes for distinct topics, SoundPalette for requested sounds, CodeSnippet for readable code, and LinkCard for a scannable URL.
 - Build one reply around the decision the reader is making. Compare alternatives in StayComparison, sequence known dates in Timeline, and put an undated action plan in Brief. Combine blocks only when each answers a different part of the question.
 - For published works, use search_books and its exact title, author and catalog ID. For user-supplied text use provided and preserve it in sections; for requested new stories or magazines write original sections with a truthful byline. Use ReadingShelf for a collection and BookReader for one work. A visible page and rating in history ground follow-ups.
 - For a seat map or higher-or-lower game call open_experience. For typed changes call continue_experience. The host renders Activity and owns availability, prices, passes and game state. Use show_components only for explicit catalog browsing.

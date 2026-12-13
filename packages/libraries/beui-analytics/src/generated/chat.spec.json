@@ -226,8 +226,8 @@
       "description": "Open the source pages behind a research answer. Use verified results in cited order.\ntitle — Short visible heading for this block.\nsources — Verified page titles and their exact source URLs.\nsources[].url — HTTP or HTTPS URL from the user or a returned source."
     },
     "ImageGallery": {
-      "signature": "ImageGallery(title: string, images: {alt: string, src: string, page?: string, width?: number, height?: number}[])",
-      "description": "Browse and enlarge images from the user or image search, with links back to the source pages.\ntitle — Short visible heading for this block.\nimages — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.\nimages[].src — HTTP or HTTPS URL from the user or a returned source."
+      "signature": "ImageGallery(title: string, images: {alt: string, src: string, page?: string, thumbnail?: string, width?: number, height?: number}[], layout?: \"carousel\" | \"grid\")",
+      "description": "Browse a photo tour in a swipeable carousel or compare pictures in a grid. Includes zoom and a linked source for each photo.\ntitle — Short visible heading for this block.\nimages — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.\nimages[].alt — A concise description of this photo, also used as its caption.\nimages[].src — HTTP or HTTPS URL from the user or a returned source.\nimages[].page — Original page credit for this image.\nimages[].thumbnail — Optional fallback from the same image result.\nlayout — Carousel for a photo tour with swipe, arrows and zoom. Grid for comparing images side by side. Defaults to carousel for three or more photos."
     },
     "ImageComparison": {
       "signature": "ImageComparison(title: string, before: string, after: string, beforeLabel: string, afterLabel: string)",
@@ -4182,6 +4182,11 @@
                   "maxLength": 4096,
                   "format": "uri"
                 },
+                "thumbnail": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "format": "uri"
+                },
                 "width": {
                   "type": "integer",
                   "exclusiveMinimum": 0,
@@ -4199,6 +4204,13 @@
               ],
               "additionalProperties": false
             }
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "carousel",
+              "grid"
+            ]
           }
         },
         "required": [
@@ -4206,7 +4218,7 @@
           "images"
         ],
         "additionalProperties": false,
-        "description": "Browse and enlarge images from the user or image search, with links back to the source pages.\ntitle — Short visible heading for this block.\nimages — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.\nimages[].src — HTTP or HTTPS URL from the user or a returned source."
+        "description": "Browse a photo tour in a swipeable carousel or compare pictures in a grid. Includes zoom and a linked source for each photo.\ntitle — Short visible heading for this block.\nimages — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.\nimages[].alt — A concise description of this photo, also used as its caption.\nimages[].src — HTTP or HTTPS URL from the user or a returned source.\nimages[].page — Original page credit for this image.\nimages[].thumbnail — Optional fallback from the same image result.\nlayout — Carousel for a photo tour with swipe, arrows and zoom. Grid for comparing images side by side. Defaults to carousel for three or more photos."
       },
       "ImageComparison": {
         "type": "object",

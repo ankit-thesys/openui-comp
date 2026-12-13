@@ -4,7 +4,7 @@ import type { View } from "./data";
 const starters = [
   [
     "Explore with photos",
-    "Find the official visitor page for Victoria Memorial in Kolkata. Show a short introduction with the source and a gallery of three credited photos.",
+    "Take me on a photo tour of Howrah Bridge in Kolkata. Show me different views and let me choose another nearby stop to explore.",
   ],
   ["Research with sources", "Find the official visitor page for the Rijksmuseum and show sources."],
   [

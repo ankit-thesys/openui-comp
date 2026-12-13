@@ -2,7 +2,7 @@
 
 The installed web registry contains 205 entries and the app adds one Approval Card variant. Each row records the published registry slug, its preview, and the OpenUI blocks that use it. App controls receive state from the host. Gallery previews use example data. A dash means that kit has no model-facing block for the entry.
 
-Of the 206 rows, 155 are used by schema-backed chat blocks, 0 have dashboard-only mappings, 10 are controls used by the app and 41 are available only with their preview data.
+Of the 206 rows, 156 are used by schema-backed chat blocks, 0 have dashboard-only mappings, 10 are controls used by the app and 40 are available only with their preview data.
 
 | # | Component | Registry slug | Category | Task group | Chat schema | Dashboard schema | Integration |
 |---:|---|---|---|---|---|---|---|
@@ -65,7 +65,7 @@ Of the 206 rows, 155 are used by schema-backed chat blocks, 0 have dashboard-onl
 | 57 | [Wheel Picker](../../demo/./components/previews/motion/wheel-picker.preview.tsx) | wheel-picker | motion | Choices and filters | ChoicePicker | — | Chat block |
 | 58 | [Table](../../demo/./components/previews/motion/table.preview.tsx) | table | motion | Trends and comparisons | DataTable | DataTable | Chat block |
 | 59 | [Shader Background](../../demo/./components/previews/motion/shader-background.preview.tsx) | shader-background | motion | Visual effects | — | — | Gallery preview |
-| 60 | [Cylinder Carousel](../../demo/./components/previews/motion/cylinder-carousel.preview.tsx) | cylinder-carousel | motion | Visual effects | — | — | Gallery preview |
+| 60 | [Cylinder Carousel](../../demo/./components/previews/motion/cylinder-carousel.preview.tsx) | cylinder-carousel | motion | Sources and media | ImageGallery | — | Chat block |
 | 61 | [Loader](../../demo/./components/previews/motion/loader.preview.tsx) | loader | motion | Visual effects | — | — | Gallery preview |
 | 62 | [Line Chart](../../demo/./components/previews/charts/line-chart.preview.tsx) | line-chart | charts | Trends and comparisons | LineChart | LineChart | Chat block |
 | 63 | [Bar Chart](../../demo/./components/previews/charts/bar-chart.preview.tsx) | bar-chart | charts | Trends and comparisons | BarChart | BarChart | Chat block |
@@ -252,7 +252,7 @@ Of the 206 rows, 155 are used by schema-backed chat blocks, 0 have dashboard-onl
 | Glossary | Chat | [lib/Glossary/schema.ts](../../src/lib/Glossary/schema.ts) | `Glossary(title: string, terms: {term: string, definition: string, hint?: string}[])` |
 | HeatCalendar | Chat, Dashboard | [lib/HeatCalendar/schema.ts](../../src/lib/HeatCalendar/schema.ts) | `HeatCalendar(title: string, unit: string, days: {date: string, count: number}[])` |
 | ImageComparison | Chat | [lib/ImageComparison/schema.ts](../../src/lib/ImageComparison/schema.ts) | `ImageComparison(title: string, before: string, after: string, beforeLabel: string, afterLabel: string)` |
-| ImageGallery | Chat | [lib/ImageGallery/schema.ts](../../src/lib/ImageGallery/schema.ts) | `ImageGallery(title: string, images: {alt: string, src: string, page?: string, width?: number, height?: number}[])` |
+| ImageGallery | Chat | [lib/ImageGallery/schema.ts](../../src/lib/ImageGallery/schema.ts) | `ImageGallery(title: string, images: {alt: string, src: string, page?: string, thumbnail?: string, width?: number, height?: number}[], layout?: "carousel" \| "grid")` |
 | LineChart | Chat, Dashboard | [lib/LineChart/schema.ts](../../src/lib/LineChart/schema.ts) | `LineChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string)` |
 | LinkCard | Chat | [lib/LinkCard/schema.ts](../../src/lib/LinkCard/schema.ts) | `LinkCard(title: string, url: string)` |
 | LiquidityHeatmap | Chat, Dashboard | [lib/LiquidityHeatmap/schema.ts](../../src/lib/LiquidityHeatmap/schema.ts) | `LiquidityHeatmap(title: string, unit: string, snapshots: {label: string, levels: {price: number, size: number}[], price?: number}[])` |

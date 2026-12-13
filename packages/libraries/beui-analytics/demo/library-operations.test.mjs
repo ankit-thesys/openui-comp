@@ -8,7 +8,7 @@ const server = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
 });
 after(() => server.close());
-const { evaluateReply } = await server.ssrLoadModule("/demo/evaluate-chat.ts");
+const { bindSearchPhotos, evaluateReply } = await server.ssrLoadModule("/demo/evaluate-chat.ts");
 const { evaluatedFollowUpSchema } = await server.ssrLoadModule("/src/lib/FollowUp/schema.ts");
 function props(line) {
   const parsed = createParser(spec.schema, spec.root).parse(
@@ -163,4 +163,31 @@ test("composed results enforce distinct cards and exact saved dashboard records"
   assert.deepEqual(validate("a,b,c,d"), []);
   assert.equal(validate("a,c,a,c").length, 2);
   assert.match(validate("e")[0], /list_dashboards/);
+});
+
+test("only a requested gallery gets the current search results, with exact credits on replay", () => {
+  const parser = createParser(spec.schema, spec.root);
+  const query =
+    'root = Conversation([tour])\ntour = ImageGallery("Howrah",searchPhotos,"carousel")';
+  const results = Array.from({ length: 10 }, (_, i) => ({
+    src: "https://example.org/bridge.jpg?w=960&angle=" + i,
+    page: "https://example.org/credit/" + i,
+    alt: 'View "' + i + '" of the river',
+  }));
+  const { chatProgram, parsedReply } = bindSearchPhotos(parser, query, { results });
+  assert.deepEqual(parsedReply.meta.errors, []);
+  const gallery = evaluateReply(parser.parse(chatProgram)).root.props.blocks[0];
+  assert.equal(gallery.props.layout, "carousel");
+  assert.deepEqual(gallery.props.images, results);
+  const text = 'root = Conversation([b])\nb = Markdown("searchPhotos")';
+  assert.equal(bindSearchPhotos(parser, text, { results }).chatProgram, text);
+  for (const evidence of [
+    undefined,
+    { results: [] },
+    { results: [{ src: "file:///bad", alt: "test" }] },
+  ]) {
+    assert.deepEqual(bindSearchPhotos(parser, query, evidence).parsedReply.meta.unresolved, [
+      "searchPhotos",
+    ]);
+  }
 });

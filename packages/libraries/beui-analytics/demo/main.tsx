@@ -507,7 +507,7 @@ function App() {
                     {[
                       [
                         "Kolkata city guide",
-                        "Show Kolkata on a map, check local time and the three-day forecast, then suggest a relaxed walk with two source-credited photos.",
+                        "Show Kolkata on a map, check local time and the three-day forecast, then suggest a relaxed walk and a photo tour of its first stop.",
                       ],
                       [
                         "Split a trip budget",

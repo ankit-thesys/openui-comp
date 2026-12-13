@@ -15,6 +15,17 @@ export const searchInput = z.object({
     .optional()
     .describe("Maximum result count, defaults to five."),
 });
+const photoCount = 10;
+export const imageSearchInput = searchInput.extend({
+  alternateQuery: searchInput.shape.query
+    .optional()
+    .describe(
+      "Second complete query for a requested contrast, such as day and night views of the same landmark. Results are mixed into one set. Omit for a single subject.",
+    ),
+  count: searchInput.shape.count.describe(
+    "Maximum photos. Omit for a full set of 10. Honor a requested quantity or use a smaller count for a brief illustration.",
+  ),
+});
 export const webSearchInput = searchInput.extend({
   domains: z
     .array(
@@ -39,36 +50,65 @@ const page = z.object({ title: z.string(), url: webUrl, text: z.string().nullish
 const image = z.object({
   title: z.string(),
   image_url: webUrl,
+  thumbnail_url: webUrl.nullish().catch(undefined),
   page_url: webUrl,
   width: z.number().int().positive().nullish(),
   height: z.number().int().positive().nullish(),
 });
 export async function searchThesys(
   kind: "web" | "images",
-  args: z.infer<typeof webSearchInput>,
+  args: z.infer<typeof webSearchInput> & { alternateQuery?: string },
   signal: AbortSignal,
 ) {
   const key = process.env.THESYS_API_KEY_DEV;
   if (!key) throw new Error("The Thesys development search key is missing.");
-  const request = {
-    method: "POST",
-    signal,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-    body: JSON.stringify({
-      query: args.query,
-      num_results: args.count ?? 5,
-      ...(kind === "web" ? { include_domains: args.domains, user_location: args.country } : {}),
-    }),
-  };
-  const url = "https://api.dev.thesys.dev/v1/search/" + kind;
-  let response = await fetch(url, request);
-  if (response.status === 500 && !signal.aborted) response = await fetch(url, request);
-  if (!response.ok)
-    throw new Error("Thesys " + kind + " search returned HTTP " + response.status + ".");
-  const { results: candidates } = z
-    .object({ results: z.array(z.unknown()) })
-    .parse(await response.json());
-  const limit = args.count ?? 5;
+  const limit = args.count ?? (kind === "images" ? photoCount : 5);
+  async function fetchCandidates(query: string) {
+    const request = {
+      method: "POST",
+      signal,
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+      body: JSON.stringify({
+        query,
+        num_results: limit,
+        ...(kind === "web" ? { include_domains: args.domains, user_location: args.country } : {}),
+      }),
+    };
+    const url = "https://api.dev.thesys.dev/v1/search/" + kind;
+    let response = await fetch(url, request);
+    if (response.status === 500 && !signal.aborted) response = await fetch(url, request);
+    if (!response.ok)
+      throw new Error("Thesys " + kind + " search returned HTTP " + response.status + ".");
+    const { results: candidates } = z
+      .object({ results: z.array(z.unknown()) })
+      .parse(await response.json());
+    return candidates;
+  }
+  const alternate = args.alternateQuery;
+  let candidates: unknown[];
+  if (
+    kind === "images" &&
+    limit > 1 &&
+    alternate &&
+    alternate.toLowerCase() !== args.query.toLowerCase()
+  ) {
+    const [first, second] = await Promise.allSettled([
+      fetchCandidates(args.query),
+      fetchCandidates(alternate),
+    ]);
+    signal.throwIfAborted();
+    if (first.status === "rejected" && second.status === "rejected") throw first.reason;
+    const a = first.status === "fulfilled" ? first.value : [];
+    const b = second.status === "fulfilled" ? second.value : [];
+    // Alternate ranking positions so both views survive the overall limit.
+    candidates = [];
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      if (i < a.length) candidates.push(a[i]);
+      if (i < b.length) candidates.push(b[i]);
+    }
+  } else {
+    candidates = await fetchCandidates(args.query);
+  }
   if (kind === "web") {
     const pages = candidates
       .map((r) => page.safeParse(r))
@@ -86,21 +126,25 @@ export async function searchThesys(
       .slice(0, limit);
     return pages;
   }
-  const images = candidates
-    .map((r) => image.safeParse(r))
-    .flatMap((r) =>
-      r.success
-        ? [
-            {
-              alt: r.data.title || new URL(r.data.page_url).hostname,
-              src: r.data.image_url,
-              page: r.data.page_url,
-              width: r.data.width ?? undefined,
-              height: r.data.height ?? undefined,
-            },
-          ]
-        : [],
-    )
-    .slice(0, limit);
+  const seen = new Set<string>();
+  const images = [];
+  for (const candidate of candidates) {
+    const parsed = image.safeParse(candidate);
+    if (!parsed.success) continue;
+    const data = parsed.data;
+    const identity = new URL(data.image_url);
+    identity.hash = "";
+    if (seen.has(identity.href)) continue;
+    seen.add(identity.href);
+    images.push({
+      alt: data.title.trim() || new URL(data.page_url).hostname,
+      src: data.image_url,
+      page: data.page_url,
+      thumbnail: data.thumbnail_url ?? undefined,
+      width: data.width ?? undefined,
+      height: data.height ?? undefined,
+    });
+    if (images.length >= limit) break;
+  }
   return images;
 }

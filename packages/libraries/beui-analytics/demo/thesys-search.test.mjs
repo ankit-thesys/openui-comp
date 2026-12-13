@@ -137,3 +137,56 @@ test("travel helpers handle a half-hour offset, unknown currency and overspendin
   assert.equal(over.perNight, 0);
   assert.equal(budgetInput.safeParse({ total: 5000, nights: 0 }).success, false);
 });
+
+test("photo tours request ten distinct credited images by default and honor explicit counts", async (t) => {
+  const requests = [];
+  const photos = Array.from({ length: 12 }, (_, i) => ({
+    image_url: "https://example.org/" + i + ".jpg",
+    title: "Stop " + i,
+    thumbnail_url: "https://example.org/" + i + "-thumb.jpg",
+    page_url: "https://example.org/photo/" + i,
+  }));
+  t.mock.method(globalThis, "fetch", async (_, opts) => {
+    requests.push(JSON.parse(opts.body).num_results);
+    return http([photos[0], { ...photos[0], image_url: photos[0].image_url + "#copy" }, ...photos]);
+  });
+  for (const count of [undefined, 2]) {
+    const result = await searchThesys(
+      "images",
+      { query: "Bridge", count },
+      new AbortController().signal,
+    );
+    assert.equal(result.length, count ?? 10);
+    assert.equal(result[1].page, photos[1].page_url);
+    assert.equal(result[1].thumbnail, photos[1].thumbnail_url);
+    assert.equal(new Set(result.map((p) => p.src)).size, result.length);
+  }
+  assert.deepEqual(requests, [10, 2]);
+});
+
+test("one photo tour interleaves two requested views and deduplicates across sources", async (t) => {
+  const photo = (id) => ({
+    title: id,
+    image_url: "https://example.org/" + id + ".jpg",
+    page_url: "https://example.org/" + id,
+  });
+  const queries = [];
+  t.mock.method(globalThis, "fetch", async (_, opts) => {
+    const { query } = JSON.parse(opts.body);
+    queries.push(query);
+    return http((query === "day" ? ["a", "b", "c"] : ["d", "a", "e"]).map(photo));
+  });
+  const { readTool } = await server.ssrLoadModule("/demo/read-tools.ts");
+  const result = await readTool(
+    "search_images",
+    { query: "day", alternateQuery: "night", count: 4 },
+    new AbortController().signal,
+  );
+  assert.deepEqual(queries, ["day", "night"]);
+  assert.equal(result.data.openuiReference, "searchPhotos");
+  assert.deepEqual(
+    result.data.results.map((p) => p.alt),
+    ["a", "d", "b", "c"],
+  );
+  assert.equal(result.chatProgram, undefined);
+});

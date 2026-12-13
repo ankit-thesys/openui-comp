@@ -72,6 +72,7 @@ const bindings: Record<string, string[]> = {
   bookshelf: ["ReadingShelf"],
   timeline: ["Timeline"],
   "before-after-slider": ["ImageComparison"],
+  "cylinder-carousel": ["ImageGallery"],
   "image-viewer": ["ImageGallery"],
   alert: ["Notice"],
   "arc-picker": ["ChoicePicker"],

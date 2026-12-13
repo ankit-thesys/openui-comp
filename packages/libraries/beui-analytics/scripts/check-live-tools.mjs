@@ -97,12 +97,73 @@ async function research() {
     );
   for (const type of ["SourceList", "ImageGallery"])
     assert.equal(program.split(type + "(").length - 1, 1, type);
-  await blocks.locator("img").first().waitFor({ state: "attached" });
+  const figures = blocks.locator("figure");
+  await figures.first().waitFor();
+  assert.equal(await figures.count(), 2);
+  assert.equal(await figures.getByRole("link").count(), 2);
   assert((await blocks.locator('a[href^="http"]').count()) >= 2);
+}
+async function howrah() {
+  await page.goto(new URL("?page=Chat", base).href);
+  const { results, program } = await ask(
+    "Show me lots of pictures of Howrah Bridge in Kolkata, by day and at night.",
+  );
+  const search = results.find((r) => r.name === "search_images");
+  assert(search && !search.failed);
+  assert.match(search.summary, /night/i);
+  assert.match(search.summary, /day/i);
+  assert.equal(program.split("ImageGallery(").length - 1, 1);
+  const stage = blocks.locator('[aria-roledescription="carousel"]').first();
+  await stage.waitFor();
+  const gallery = blocks
+    .locator(".ba-panel")
+    .filter({ has: page.locator('[aria-roledescription="carousel"]') });
+  const loaded = await stage.locator("img").evaluateAll(async (imgs) => {
+    // Slides outside the viewport are lazy. Force loading in the test only.
+    for (const img of imgs) img.loading = "eager";
+    await Promise.race([
+      Promise.allSettled(imgs.map((i) => i.decode())),
+      new Promise((resolve) => setTimeout(resolve, 12000)),
+    ]);
+    return imgs.filter((i) => i.naturalWidth > 0).length;
+  });
+  console.log("Loaded", loaded, "photos. Bound result set:", program.includes("searchPhotos = ["));
+  assert(loaded >= 4);
+  const credit = gallery.getByRole("link");
+  const original = await credit.getAttribute("href");
+  assert.match(original, /^https?:/);
+  if (process.env.BEUI_SCREENSHOTS)
+    await gallery.screenshot({ path: process.env.BEUI_SCREENSHOTS + "/howrah.png" });
+  await gallery.getByRole("button", { name: "Next photo" }).click();
+  await gallery.getByText(/^2 \//).waitFor();
+  await stage.press("ArrowLeft");
+  await gallery.getByText(/^1 \//).waitFor();
+  assert.equal(await credit.getAttribute("href"), original);
+  await stage.getByRole("button").click();
+  await page.getByRole("dialog").waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  await gallery.getByRole("button", { name: "Show photo grid" }).click();
+  const grid = blocks.locator("figure");
+  await grid.first().waitFor();
+  assert.equal(await grid.count(), await grid.getByRole("link").count());
+  await blocks.getByRole("button", { name: "Show carousel" }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator("html.dark").waitFor();
+  await stage.waitFor();
+  assert(
+    await gallery.evaluate(
+      (el) => el.scrollWidth <= el.clientWidth + 1 && el.clientWidth <= window.innerWidth,
+    ),
+  );
+  if (process.env.BEUI_SCREENSHOTS)
+    await gallery.screenshot({ path: process.env.BEUI_SCREENSHOTS + "/mobile.png" });
+  console.log("Verified carousel, source links, lightbox, grid and mobile layout.");
 }
 try {
   const chosen = process.argv.slice(2);
-  for (const test of [kolkata, research])
+  for (const test of [kolkata, research, howrah])
     if (!chosen.length || chosen.includes(test.name)) await test();
   assert.deepEqual(errors, []);
 } finally {

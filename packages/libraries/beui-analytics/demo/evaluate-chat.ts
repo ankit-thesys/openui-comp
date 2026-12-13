@@ -1,10 +1,12 @@
 import {
   createLibrary,
+  type createParser,
   defineComponent,
   evaluateRoot,
   type OpenUIError,
   type ParseResult,
 } from "@openuidev/lang-core";
+import { z } from "zod/v4";
 import { chatSchemas } from "../src/lib/chat/schemas";
 import { actions, functions } from "../src/lib/operations";
 import { dataSchemas } from "../src/lib/schemas";
@@ -21,6 +23,22 @@ const schema = library.toJSONSchema();
 const runtimeFunctions = Object.fromEntries(
   functions.map((f) => [f.name, { ...schema.functions![f.name], fn: f.fn }]),
 );
+// Resolve only references chosen by the agent, scoped to this turn. Keep the
+// published program self-contained so replay never needs a second lookup.
+const photoResults = z.object({ results: chatSchemas.ImageGallery.shape.images });
+export function bindSearchPhotos(
+  parser: ReturnType<typeof createParser>,
+  program: string,
+  evidence: unknown,
+) {
+  const parsed = parser.parse(program);
+  const photos = photoResults.safeParse(evidence);
+  if (!photos.success || !parsed.meta.unresolved.includes("searchPhotos"))
+    return { chatProgram: program, parsedReply: parsed };
+  const chatProgram = program + "\nsearchPhotos = " + JSON.stringify(photos.data.results);
+  return { chatProgram, parsedReply: parser.parse(chatProgram) };
+}
+
 export function evaluateReply(result: ParseResult) {
   const errors: OpenUIError[] = [];
   const root = evaluateRoot(result, {
