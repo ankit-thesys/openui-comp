@@ -659,6 +659,11 @@
         "title": "Pilot open",
         "detail": "Invitations sent.",
         "time": "Today"
+      },
+      {
+        "title": "Review finished",
+        "detail": "Release approved.",
+        "time": "Yesterday"
       }
     ]
   ],
@@ -670,6 +675,14 @@
   "PreferenceToggle": [
     "Quiet hours",
     false
+  ],
+  "CostPlanner": [
+    "Museum visit",
+    "INR",
+    [
+      { "label": "Adult entry", "unitPrice": 150, "quantity": 2 },
+      { "label": "Audio guide", "unitPrice": 60, "quantity": 0, "limit": 2 }
+    ]
   ],
   "AmountControl": [
     "Guest count",
@@ -717,6 +730,11 @@
         "label": "Dispatch",
         "status": "warning",
         "detail": "Two deliveries delayed"
+      },
+      {
+        "label": "Returns",
+        "status": "success",
+        "detail": "On schedule"
       }
     ]
   ],

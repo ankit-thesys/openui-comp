@@ -20,8 +20,10 @@ import { InlineMarkdownRenderer } from "../src/components/InlineMarkdownRenderer
 import { MarkDownRenderer } from "../src/components/MarkDownRenderer";
 import type { SubmittedForm } from "../src/lib/Form/schema";
 import "../src/styles.css";
+import { ThinkingShimmer } from "../src/vendor/components/agents/loading-states";
 import { ToolResult } from "../src/vendor/components/agents/tool-result";
 import { AnimatedSidebarTrigger } from "../src/vendor/components/motion/animated-sidebar";
+import { BackToTop } from "../src/vendor/components/motion/back-to-top";
 import { Button } from "../src/vendor/components/motion/button";
 import { ThemeToggle } from "../src/vendor/components/motion/theme-toggle";
 import { toolLabels, type AgentEvent, type Board, type ToolName } from "./agent-events";
@@ -35,6 +37,7 @@ import {
 import { ArtifactWorkspace } from "./ArtifactWorkspace";
 import { loadBoard, saveBoard } from "./board";
 import { type View } from "./data";
+import { chapters, guide, photoTour, photoWalk } from "./examples";
 import { readForm } from "./form-submission";
 import { Gallery } from "./Gallery";
 import { Nav, type Page } from "./Nav";
@@ -130,6 +133,7 @@ function App() {
       if (target) url.searchParams.set("artifact", target.id);
       else url.searchParams.delete("artifact");
     }
+    url.searchParams.delete("example");
     url.searchParams.set("page", page);
     history.replaceState(null, "", url);
   }, [page, target]);
@@ -144,7 +148,10 @@ function App() {
     });
   }
   const [model, setModel] = useState("");
-  const [draft, setDraft] = useState("");
+  const chatViewport = useRef<HTMLElement>(null);
+  const [draft, setDraft] = useState(() =>
+    new URLSearchParams(location.search).get("example") === "carousel" ? photoTour : "",
+  );
   const [choiceNotice, setChoiceNotice] = useState("");
   const [board, setBoard] = useState(loadBoard);
   const filters = board.filters;
@@ -505,6 +512,10 @@ function App() {
                 {page === "Travel" ? (
                   <div className="flex flex-wrap gap-2">
                     {[
+                      ["Try photo carousel", photoTour],
+                      ["Explore the ghats", photoWalk],
+                      ["Three-day guide", guide],
+                      ["Field trip chapters", chapters],
                       [
                         "Kolkata city guide",
                         "Show Kolkata on a map, check local time and the three-day forecast, then suggest a relaxed walk and a photo tour of its first stop.",
@@ -543,260 +554,280 @@ function App() {
                 )}
               </div>
             ) : (
-              <MessageScroller
-                className="min-h-0 flex-1"
-                contentClassName="space-y-7 px-4 py-6"
-                busy={busy}
-              >
-                {turns.map((t) => (
-                  <div key={t.id} className="space-y-4">
-                    <Message from="user">
-                      <MessageContent>
-                        <MessageBubble>
-                          <MessageBubbleContent>
-                            <MarkDownRenderer textMarkdown={t.question} />
-                            {t.form && (
-                              <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 text-sm">
-                                {Object.entries(t.form.values).map(([key, value]) => (
-                                  <div className="contents" key={key}>
-                                    <dt>{key}</dt>
-                                    <dd>
-                                      {value === null || value === "" ? (
-                                        "Unanswered"
-                                      ) : (
-                                        <InlineMarkdownRenderer
-                                          content={String(value)}
-                                          links={false}
-                                        />
-                                      )}
-                                    </dd>
-                                  </div>
-                                ))}
-                              </dl>
-                            )}
-                          </MessageBubbleContent>
-                        </MessageBubble>
-                      </MessageContent>
-                    </Message>
-                    <Message from="assistant">
-                      <MessageContent className="answer-content">
-                        <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                          <Bot size={14} />
-                          Claude
-                        </p>
-                        <AgentActivity
-                          items={t.activity}
-                          status={t.status === "running" ? "working" : "complete"}
-                          activeLabel={t.phase}
-                          summary={
-                            t.status === "error"
-                              ? "Run failed"
-                              : t.status === "stopped"
-                                ? "Run stopped"
-                                : t.board
-                                  ? "Dashboard updated · View activity"
-                                  : "View agent activity"
-                          }
-                          collapseOnComplete
-                        />
-                        {t.toolResults?.length ? (
-                          <details>
-                            <summary>Tool results</summary>
-                            {t.toolResults.map((item) => (
-                              <ToolResult
-                                key={item.id}
-                                tool={item.name}
-                                title={toolLabels[item.name]}
-                                status={item.failed ? "error" : "success"}
-                              >
-                                <MarkDownRenderer textMarkdown={item.summary} />
-                              </ToolResult>
-                            ))}
-                          </details>
-                        ) : null}
-                        {(t.insight || t.error || t.status === "stopped") && (
-                          <StreamingResponse
-                            showActions={false}
-                            contentClassName="text-[0.9375rem]"
-                            status={
-                              t.status === "running"
-                                ? "streaming"
-                                : t.status === "error"
-                                  ? "error"
-                                  : "complete"
-                            }
-                          >
-                            {t.error ||
-                              (t.insight ? (
-                                <MarkDownRenderer textMarkdown={t.insight} listLeadIn="spaced" />
+              <div className="relative flex min-h-0 flex-1 flex-col">
+                <MessageScroller
+                  viewportRef={chatViewport}
+                  className="min-h-0 flex-1"
+                  contentClassName="space-y-7 px-4 py-6"
+                  busy={busy}
+                >
+                  {turns.map((t) => (
+                    <div key={t.id} className="space-y-4">
+                      <Message from="user">
+                        <MessageContent>
+                          <MessageBubble>
+                            <MessageBubbleContent>
+                              <MarkDownRenderer textMarkdown={t.question} />
+                              {t.form && (
+                                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 text-sm">
+                                  {Object.entries(t.form.values).map(([key, value]) => (
+                                    <div className="contents" key={key}>
+                                      <dt>{key}</dt>
+                                      <dd>
+                                        {value === null || value === "" ? (
+                                          "Unanswered"
+                                        ) : (
+                                          <InlineMarkdownRenderer
+                                            content={String(value)}
+                                            links={false}
+                                          />
+                                        )}
+                                      </dd>
+                                    </div>
+                                  ))}
+                                </dl>
+                              )}
+                            </MessageBubbleContent>
+                          </MessageBubble>
+                        </MessageContent>
+                      </Message>
+                      <Message from="assistant">
+                        <MessageContent className="answer-content">
+                          <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                            <Bot size={14} />
+                            Claude
+                          </p>
+                          <AgentActivity
+                            items={t.activity}
+                            status={t.status === "running" ? "working" : "complete"}
+                            activeLabel={
+                              t.status === "running" ? (
+                                <ThinkingShimmer>{t.phase}</ThinkingShimmer>
                               ) : (
-                                "Response stopped."
+                                t.phase
+                              )
+                            }
+                            summary={
+                              t.status === "error"
+                                ? "Run failed"
+                                : t.status === "stopped"
+                                  ? "Run stopped"
+                                  : t.board
+                                    ? "Dashboard updated · View activity"
+                                    : "View agent activity"
+                            }
+                            collapseOnComplete
+                          />
+                          {t.toolResults?.length ? (
+                            <details>
+                              <summary>Tool results</summary>
+                              {t.toolResults.map((item) => (
+                                <ToolResult
+                                  key={item.id}
+                                  tool={item.name}
+                                  title={toolLabels[item.name]}
+                                  status={item.failed ? "error" : "success"}
+                                >
+                                  <MarkDownRenderer textMarkdown={item.summary} />
+                                </ToolResult>
                               ))}
-                          </StreamingResponse>
-                        )}
-                        {(t.experience || t.components || t.chatProgram) && (
-                          <SelectionContext.Provider
-                            value={(title, value, intent) => {
-                              if (intent === "submit") {
-                                if (active.current)
-                                  return "The agent is finishing a reply. Submit again when it finishes.";
-                                if (!selectedValue.safeParse({ field: title, value }).success)
-                                  return "These answers are too long to send together. Shorten the written responses and submit again.";
+                            </details>
+                          ) : null}
+                          {(t.insight || t.error || t.status === "stopped") && (
+                            <StreamingResponse
+                              showActions={false}
+                              contentClassName="text-[0.9375rem]"
+                              status={
+                                t.status === "running"
+                                  ? "streaming"
+                                  : t.status === "error"
+                                    ? "error"
+                                    : "complete"
                               }
-                              selections.current[workspace] = rememberChoice(
-                                selections.current[workspace],
-                                { field: title, value },
-                              );
-                              setTurns((prev) =>
-                                prev.map((turn) =>
-                                  turn.id === t.id
-                                    ? {
-                                        ...turn,
-                                        selections: { ...turn.selections, [title]: value },
-                                      }
-                                    : turn,
-                                ),
-                              );
-                              if (intent === "submit")
-                                void ask("Continue with my submitted answers to “" + title + "”.");
-                            }}
-                          >
-                            <ReadingHost
-                              value={{
-                                loadPage: loadBookPage,
-                                onPosition: (position) =>
-                                  update(t.id, { readingPosition: position }),
+                            >
+                              {t.error ||
+                                (t.insight ? (
+                                  <MarkDownRenderer textMarkdown={t.insight} listLeadIn="spaced" />
+                                ) : (
+                                  "Response stopped."
+                                ))}
+                            </StreamingResponse>
+                          )}
+                          {(t.experience || t.components || t.chatProgram) && (
+                            <SelectionContext.Provider
+                              value={(title, value, intent) => {
+                                if (intent === "submit") {
+                                  if (active.current)
+                                    return "The agent is finishing a reply. Submit again when it finishes.";
+                                  if (!selectedValue.safeParse({ field: title, value }).success)
+                                    return "These answers are too long to send together. Shorten the written responses and submit again.";
+                                }
+                                selections.current[workspace] = rememberChoice(
+                                  selections.current[workspace],
+                                  { field: title, value },
+                                );
+                                setTurns((prev) =>
+                                  prev.map((turn) =>
+                                    turn.id === t.id
+                                      ? {
+                                          ...turn,
+                                          selections: { ...turn.selections, [title]: value },
+                                        }
+                                      : turn,
+                                  ),
+                                );
+                                if (intent === "submit")
+                                  void ask(
+                                    "Continue with my submitted answers to “" + title + "”.",
+                                  );
                               }}
                             >
-                              <TimelineSelectionProvider
-                                value={(event) => update(t.id, { selectedMilestone: event })}
+                              <ReadingHost
+                                value={{
+                                  loadPage: loadBookPage,
+                                  onPosition: (position) =>
+                                    update(t.id, { readingPosition: position }),
+                                }}
                               >
-                                <ChecklistHost.Provider
-                                  value={(value) =>
-                                    setTurns((prev) =>
-                                      prev.map((turn) =>
-                                        turn.id === t.id
-                                          ? {
-                                              ...turn,
-                                              checklists: {
-                                                ...turn.checklists,
-                                                [value.title]: value,
-                                              },
-                                            }
-                                          : turn,
-                                      ),
-                                    )
-                                  }
+                                <TimelineSelectionProvider
+                                  value={(event) => update(t.id, { selectedMilestone: event })}
                                 >
-                                  <ConversationHost
-                                    value={{
-                                      onChoice:
-                                        !busy && lastFlow?.id === t.id
-                                          ? (a, q) => ask(q, a)
-                                          : undefined,
-                                      renderExamples: (names) => <ComponentSamples slugs={names} />,
-                                    }}
+                                  <ChecklistHost.Provider
+                                    value={(value) =>
+                                      setTurns((prev) =>
+                                        prev.map((turn) =>
+                                          turn.id === t.id
+                                            ? {
+                                                ...turn,
+                                                checklists: {
+                                                  ...turn.checklists,
+                                                  [value.title]: value,
+                                                },
+                                              }
+                                            : turn,
+                                        ),
+                                      )
+                                    }
                                   >
-                                    {t.chatProgram && (
-                                      <Renderer
-                                        library={conversationLibrary}
-                                        onAction={(event) => {
-                                          const form = readForm(event);
-                                          if (form) submitForm(form);
-                                          else if (event.type === "ApplyChoice")
-                                            applyDashboardChoice(event.params);
-                                          else if (event.type === "DraftQuestion")
-                                            draftAction(event.params.text);
-                                          else if (
-                                            event.type === BuiltinActionType.ContinueConversation &&
-                                            event.humanFriendlyMessage
-                                          )
-                                            draftAction(event.humanFriendlyMessage);
-                                        }}
-                                        response={t.chatProgram}
-                                      />
-                                    )}
-                                    {(t.experience || t.components) && (
-                                      <Renderer
-                                        library={conversationLibrary}
-                                        response={
-                                          "root = Conversation([block])\nblock = " +
-                                          (t.experience
-                                            ? "Activity(" + JSON.stringify(t.experience) + ")"
-                                            : "ComponentExamples(" +
-                                              JSON.stringify(t.components) +
-                                              ")")
-                                        }
-                                      />
-                                    )}
-                                  </ConversationHost>
-                                </ChecklistHost.Provider>
-                              </TimelineSelectionProvider>
-                            </ReadingHost>
-                          </SelectionContext.Provider>
-                        )}
-                        {t.program && <Renderer library={library} response={t.program} />}
-                        {t.status === "complete" && (t.insight || t.markdown) && (
-                          <StreamingResponse
-                            status="complete"
-                            announce={false}
-                            contentClassName="hidden"
-                            copyText={[t.insight, t.markdown].filter(Boolean).join("\n\n")}
-                            sources={
-                              t.usedSignupTool
-                                ? [
-                                    {
-                                      id: "signup",
-                                      title:
-                                        "Sample signup events · " +
-                                        t.filters.range.from +
-                                        " to " +
-                                        t.filters.range.to,
-                                      domain: "Synthetic dataset",
-                                    },
-                                  ]
-                                : undefined
-                            }
-                          >
-                            {null}
-                          </StreamingResponse>
-                        )}
-                        {t.status === "complete" && (t.views.length > 0 || t.artifactResponse) && (
-                          <Button
-                            className="self-start"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openTurn(t)}
-                          >
-                            {t.artifactResponse
-                              ? "View saved dashboard"
-                              : t.board
-                                ? "View updated dashboard"
-                                : "Open as dashboard"}
-                            <ArrowUpRight size={14} />
-                          </Button>
-                        )}
-                        {t.status === "complete" &&
-                          t.views.length > 0 &&
-                          t.id === turns.at(-1)?.id && (
-                            <PromptOptions onAsk={ask} previous={t.views} disabled={busy} />
+                                    <ConversationHost
+                                      value={{
+                                        onChoice:
+                                          !busy && lastFlow?.id === t.id
+                                            ? (a, q) => ask(q, a)
+                                            : undefined,
+                                        renderExamples: (names) => (
+                                          <ComponentSamples slugs={names} />
+                                        ),
+                                      }}
+                                    >
+                                      {t.chatProgram && (
+                                        <Renderer
+                                          library={conversationLibrary}
+                                          onAction={(event) => {
+                                            const form = readForm(event);
+                                            if (form) submitForm(form);
+                                            else if (event.type === "ApplyChoice")
+                                              applyDashboardChoice(event.params);
+                                            else if (event.type === "DraftQuestion")
+                                              draftAction(event.params.text);
+                                            else if (
+                                              event.type ===
+                                                BuiltinActionType.ContinueConversation &&
+                                              event.humanFriendlyMessage
+                                            )
+                                              draftAction(event.humanFriendlyMessage);
+                                          }}
+                                          response={t.chatProgram}
+                                        />
+                                      )}
+                                      {(t.experience || t.components) && (
+                                        <Renderer
+                                          library={conversationLibrary}
+                                          response={
+                                            "root = Conversation([block])\nblock = " +
+                                            (t.experience
+                                              ? "Activity(" + JSON.stringify(t.experience) + ")"
+                                              : "ComponentExamples(" +
+                                                JSON.stringify(t.components) +
+                                                ")")
+                                          }
+                                        />
+                                      )}
+                                    </ConversationHost>
+                                  </ChecklistHost.Provider>
+                                </TimelineSelectionProvider>
+                              </ReadingHost>
+                            </SelectionContext.Provider>
                           )}
-                        {(t.status === "error" || t.status === "stopped") && (
-                          <Button
-                            className="self-start"
-                            size="sm"
-                            onClick={() =>
-                              ask(t.question, t.choice, undefined, t.submittedTo, t.form)
-                            }
-                          >
-                            Retry
-                          </Button>
-                        )}
-                      </MessageContent>
-                    </Message>
-                  </div>
-                ))}
-              </MessageScroller>
+                          {t.program && <Renderer library={library} response={t.program} />}
+                          {t.status === "complete" && (t.insight || t.markdown) && (
+                            <StreamingResponse
+                              status="complete"
+                              announce={false}
+                              contentClassName="hidden"
+                              copyText={[t.insight, t.markdown].filter(Boolean).join("\n\n")}
+                              sources={
+                                t.usedSignupTool
+                                  ? [
+                                      {
+                                        id: "signup",
+                                        title:
+                                          "Sample signup events · " +
+                                          t.filters.range.from +
+                                          " to " +
+                                          t.filters.range.to,
+                                        domain: "Synthetic dataset",
+                                      },
+                                    ]
+                                  : undefined
+                              }
+                            >
+                              {null}
+                            </StreamingResponse>
+                          )}
+                          {t.status === "complete" &&
+                            (t.views.length > 0 || t.artifactResponse) && (
+                              <Button
+                                className="self-start"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => openTurn(t)}
+                              >
+                                {t.artifactResponse
+                                  ? "View saved dashboard"
+                                  : t.board
+                                    ? "View updated dashboard"
+                                    : "Open as dashboard"}
+                                <ArrowUpRight size={14} />
+                              </Button>
+                            )}
+                          {t.status === "complete" &&
+                            t.views.length > 0 &&
+                            t.id === turns.at(-1)?.id && (
+                              <PromptOptions onAsk={ask} previous={t.views} disabled={busy} />
+                            )}
+                          {(t.status === "error" || t.status === "stopped") && (
+                            <Button
+                              className="self-start"
+                              size="sm"
+                              onClick={() =>
+                                ask(t.question, t.choice, undefined, t.submittedTo, t.form)
+                              }
+                            >
+                              Retry
+                            </Button>
+                          )}
+                        </MessageContent>
+                      </Message>
+                    </div>
+                  ))}
+                </MessageScroller>
+                <BackToTop
+                  target={chatViewport}
+                  threshold={500}
+                  className="absolute bottom-4 right-4 z-10"
+                />
+              </div>
             )}
             <div ref={composer} className="px-4 pb-4 pt-2">
               {choiceNotice && (

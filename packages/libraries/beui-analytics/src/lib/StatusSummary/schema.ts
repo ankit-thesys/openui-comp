@@ -14,5 +14,11 @@ export const StatusSummarySchema = z.object({
     .min(1)
     .max(50)
     .describe("Each label and its factual status, with optional supporting text."),
+  style: z
+    .enum(["list", "ticker"])
+    .optional()
+    .describe(
+      "Use ticker for a compact scrolling strip of several short statuses. Readers can switch to the full list for details.",
+    ),
 });
 export type StatusSummaryProps = z.infer<typeof StatusSummarySchema>;

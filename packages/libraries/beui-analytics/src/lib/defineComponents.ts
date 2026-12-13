@@ -3,6 +3,7 @@ import { BumpChart } from "./BumpChart";
 import { CandlestickChart } from "./CandlestickChart";
 import { CompositionChart } from "./CompositionChart";
 import { ContextUsage } from "./ContextUsage";
+import { CostPlanner } from "./CostPlanner";
 import { DataTable } from "./DataTable";
 import { DetailList } from "./DetailList";
 import { DonutChart } from "./DonutChart";
@@ -38,6 +39,7 @@ export const dataBlocks = [
   Form,
   FollowUp,
   PathLinks,
+  CostPlanner,
   ContextUsage,
   MediaBoard,
   FileBrowser,

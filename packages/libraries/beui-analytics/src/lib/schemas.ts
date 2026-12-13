@@ -3,6 +3,7 @@ import { BumpChartSchema } from "./BumpChart/schema";
 import { CandlestickChartSchema } from "./CandlestickChart/schema";
 import { CompositionChartSchema } from "./CompositionChart/schema";
 import { ContextUsageSchema } from "./ContextUsage/schema";
+import { CostPlannerSchema } from "./CostPlanner/schema";
 import { DataTableSchema } from "./DataTable/schema";
 import { DetailListSchema } from "./DetailList/schema";
 import { DonutChartSchema } from "./DonutChart/schema";
@@ -37,6 +38,7 @@ export const dataSchemas = {
   Form: FormSchema,
   FollowUp: FollowUpSchema,
   PathLinks: PathLinksSchema,
+  CostPlanner: CostPlannerSchema,
   ContextUsage: ContextUsageSchema,
   MediaBoard: MediaBoardSchema,
   FileBrowser: FileBrowserSchema,

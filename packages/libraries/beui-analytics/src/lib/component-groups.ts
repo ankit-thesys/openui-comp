@@ -56,6 +56,7 @@ export const taskGroups = [
       "ShortlistDeck",
       "PreferenceToggle",
       "AmountControl",
+      "CostPlanner",
       "ColorChoice",
       "FilterBar",
       "SegmentFilter",

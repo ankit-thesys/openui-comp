@@ -17,19 +17,19 @@ const questionCard = {
 // task differs from the reusable block that hosts them (for example a flight seat).
 const registryTasks: Partial<Record<TaskName, string>> = {
   "Workspace and navigation":
-    "dropdown-menu pagination breadcrumb button expanding-arrow-button tabs bounce-sidebar animated-sidebar preview-rail dock context-menu theme-toggle back-to-top command-palette morphing-search expandable-action-bar overflow-actions expandable-tabs morphing-tabs bloom-menu not-found",
+    "dropdown-menu pagination breadcrumb button expanding-arrow-button tabs animated-sidebar preview-rail theme-toggle back-to-top command-palette morphing-search expandable-action-bar overflow-actions expandable-tabs morphing-tabs bloom-menu not-found",
   "Choices and filters":
-    "input expandable-control add-to-cart lock-toggle password-reveal otp-input signup-form swap wallet-card",
+    "input expandable-control password-reveal otp-input signup-form swap wallet-card",
   "Travel and schedules": "flight-seat-map date-range-picker",
   "Reading and documents": "file-tree card-folder file-upload download-button",
   "Tasks and feedback":
-    "adaptive-stepper animated-badge animated-toast-stack delete-button refresh-button notification-bell status-icon feedback-widget pull-to-refresh swipeable-list",
+    "adaptive-stepper animated-badge refresh-button status-icon feedback-widget pull-to-refresh",
   "Sources and media": "share-button image-generation infinite-masonry",
   "Agent messages":
     "voice-orb voice-note context-meter message-bubble message message-scroller prompt-input tool-result streaming-response tool-approval agent-activity loading-states ai-sidebar chat-app send-button resend-button message-status",
   "Games and guided activities": "knockout-bracket prediction-market card-dealer",
   "Visual effects":
-    "aspect-ratio avatar-group tilt-card marquee shared-layout-bg text-animation action-swap wave-reveal scroll-animation shader-background loader text-morph confetti click-burst dynamic-island",
+    "aspect-ratio avatar-group tilt-card text-animation wave-reveal scroll-animation shader-background loader confetti dynamic-island",
   Sound: "mute-toggle",
 };
 const registryGroup = new Map(

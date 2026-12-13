@@ -3,14 +3,41 @@ import dashboard from "../src/generated/dashboard.spec.json";
 import examples from "../src/lib/chat/prompt-options/block-examples.json";
 import entries from "./dictionary.json";
 const exampleArgs: Record<string, unknown[]> = examples;
-export const blockExample = (name: string) =>
-  exampleArgs[name]
-    ? name + "(" + exampleArgs[name].map((a) => JSON.stringify(a)).join(", ") + ")"
-    : undefined;
+// The component dictionary should demonstrate the specific control it names.
+const layoutBySlug: Record<string, string> = {
+  "swipeable-list": "swipe",
+  "bounce-sidebar": "sidebar",
+  dock: "dock",
+  "notification-bell": "inbox",
+  "animated-toast-stack": "inbox",
+  "shared-layout-bg": "rows",
+  "action-swap": "ticker",
+  marquee: "ticker",
+};
+export function blockExample(name: string, slug?: string) {
+  const args = exampleArgs[name];
+  if (!args) return undefined;
+  const layout = slug && layoutBySlug[slug];
+  const values = layout ? [args[0], args[1], layout] : args;
+  return name + "(" + values.map((a) => JSON.stringify(a)).join(", ") + ")";
+}
 
 // An entry names the OpenUI block that actually renders this registry item.
 // Host-only controls and gallery previews have no independent model contract.
 const bindings: Record<string, string[]> = {
+  "add-to-cart": ["CostPlanner"],
+  "delete-button": ["CostPlanner"],
+  "lock-toggle": ["CostPlanner"],
+  "text-morph": ["CostPlanner"],
+  "swipeable-list": ["TaskChecklist"],
+  "click-burst": ["TaskChecklist"],
+  "notification-bell": ["UpdateStack"],
+  "animated-toast-stack": ["UpdateStack"],
+  "bounce-sidebar": ["TabbedNotes"],
+  dock: ["TabbedNotes"],
+  "shared-layout-bg": ["NextStepsMenu"],
+  marquee: ["StatusSummary"],
+  "action-swap": ["StatusSummary"],
   confetti: ["GameRound"],
   "feedback-widget": ["FeedbackActions"],
   "expandable-control": ["NextStepsMenu"],
@@ -72,6 +99,7 @@ const bindings: Record<string, string[]> = {
   bookshelf: ["ReadingShelf"],
   timeline: ["Timeline"],
   "before-after-slider": ["ImageComparison"],
+  "context-menu": ["ImageGallery"],
   "cylinder-carousel": ["ImageGallery"],
   "image-viewer": ["ImageGallery"],
   alert: ["Notice"],
@@ -103,6 +131,10 @@ const bindings: Record<string, string[]> = {
   "swipe-deck": ["ShortlistDeck"],
 };
 const host: Record<string, string> = {
+  "loading-states": "Agent phases in Chat and Travel",
+  "back-to-top": "Return to the start of a long conversation",
+  loader: "Dashboard loading, generation and fetch activity",
+  "refresh-button": "Reload saved dashboards from Thesys Cloud",
   "tool-result": "Actual tool call results in the conversation",
   "agent-activity": "Agent tool and run events",
   "chat-app": "Workspace chat shell",
@@ -135,7 +167,7 @@ export function coverageOf(slug: string, category: string) {
     dashboard: dashboardNames,
     host: host[slug],
     signatures: chatNames.map((n) => chatSpec[n].signature),
-    examples: chatNames.map(blockExample),
+    examples: chatNames.map((name) => blockExample(name, slug)),
     status: chatNames.length
       ? "Chat block"
       : dashboardNames.length

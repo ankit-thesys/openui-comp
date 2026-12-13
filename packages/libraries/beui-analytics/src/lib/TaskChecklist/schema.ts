@@ -9,6 +9,12 @@ export const TaskChecklistSchema = z
       .describe(
         "Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.",
       ),
+    style: z
+      .enum(["list", "swipe"])
+      .optional()
+      .describe(
+        "Use swipe for a mobile packing list or errands with reversible complete and reopen actions. Default list.",
+      ),
   })
   .refine(
     (p) => new Set(p.items.map((t) => t.id)).size === p.items.length,

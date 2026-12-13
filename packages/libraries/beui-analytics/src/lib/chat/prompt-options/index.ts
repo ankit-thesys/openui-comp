@@ -9,6 +9,7 @@ export const promptOptions = {
     "For an editable weekly schedule use WeeklyHours with the given local time ranges. ShortlistDeck supports accept/pass and undo, and RankedList supports reordering priorities. ChoicePicker and QuickPoll take the actual alternatives. Use FeedbackActions for local feedback on one item. The host includes the reader’s selections in follow-up messages.",
     "Use FileChanges for an actual diff, CopyText for verbatim clipboard content, ColorChoice for a palette, Glossary for definitions, and Notice for a factual alert. TaskProgress displays known statuses; TaskChecklist lets the person change them.",
     "For a photo tour or a request for pictures, show the distinct relevant photos together in one ImageGallery with carousel layout. For a side-by-side selection use grid. For a masonry mood board use MediaBoard with known dimensions. For a supplied before/after pair use ImageComparison. Preserve source pages with each image. Use SourceList for web citations, without repeating photo credits.",
+    "For a dismissible inbox of known messages use UpdateStack inbox. Use TabbedNotes sidebar for named chapters or dock for numbered stops. For a list of suggested next questions use NextStepsMenu rows. Choosing a row drafts its question.",
     "Use QuickPoll for a new vote with zero initial votes, TabbedNotes for distinct topics, SoundPalette for requested sounds, CodeSnippet for readable code, and LinkCard for a scannable URL.",
     "Build one reply around the decision the reader is making. Compare alternatives in StayComparison, sequence known dates in Timeline, and put an undated action plan in Brief. Combine blocks only when each answers a different part of the question.",
     "For published works, use search_books and its exact title, author and catalog ID. For user-supplied text use provided and preserve it in sections; for requested new stories or magazines write original sections with a truthful byline. Use ReadingShelf for a collection and BookReader for one work. A visible page and rating in history ground follow-ups.",
@@ -18,6 +19,9 @@ export const promptOptions = {
     "When a timeline needs dates, ask for the missing ones together in a reply Form with date fields. DateWindow adjusts a range the reader already supplied.",
   ],
   examples: [
+    'root = Conversation([messages])\nmessages = UpdateStack("Transit alerts", [{title:"Platform changed",detail:"Use **Gate 5**",time:"09:15"},{title:"Delay",detail:"12 minutes",time:"09:00"}], "inbox")',
+    'root = Conversation([guide,more])\nguide = TabbedNotes("Walk", [{label:"River",body:"Start at **Pier 2**."},{label:"Market",body:"Stop for lunch."}], "sidebar")\nmore = NextStepsMenu("See photos", [{label:"River",question:"Show a photo carousel of the river."},{label:"Market",question:"Show a gallery of the market."}], "rows")',
+    'root = Conversation([days])\ndays = TabbedNotes("Kyoto", [{label:"Day 1",body:"Visit the river."},{label:"Day 2",body:"Explore the gardens."}], "dock")',
     'root = Conversation([dates])\ndates = Form("Travel dates", [{type:"date",name:"arrival",label:"Arrival",required:true},{type:"date",name:"departure",label:"Departure",required:true}], "Build my itinerary", "reply")',
     'root = Conversation([orders, details, region])\norders = BarChart("Orders by region", ["West","East"], [{name:"Orders",values:[8,0]}], "orders")\ndetails = DataTable("Order totals", ["Region","Orders"], [["West",8],["East",0]])\nregion = ChoicePicker("Explore a region", ["West","East"], "list")',
 

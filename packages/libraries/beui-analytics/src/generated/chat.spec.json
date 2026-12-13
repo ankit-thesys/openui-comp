@@ -2,7 +2,7 @@
   "root": "Conversation",
   "components": {
     "Conversation": {
-      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Markdown | Timeline | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | ReadingShelf | BookReader)[])",
+      "signature": "Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Markdown | Timeline | Form | FollowUp | PathLinks | CostPlanner | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | ReadingShelf | BookReader)[])",
       "description": "Ordered interactive blocks for a single conversational turn.\nblocks — Blocks needed for this reply, in reading order."
     },
     "Markdown": {
@@ -25,6 +25,10 @@
       "signature": "PathLinks(title: string, path: {label: string, url?: string}[])",
       "description": "Show a known hierarchy as breadcrumbs, with links to provided parent locations.\ntitle — Short visible heading for this block.\npath — Hierarchy in parent-to-child order. Only supply real URLs. The final segment is the current location.\npath[].label — Short visible heading for this block."
     },
+    "CostPlanner": {
+      "signature": "CostPlanner(title: string, currency: string, items: {label: string, unitPrice: number, quantity: number, limit?: number}[])",
+      "description": "Estimate a cost from known unit prices. Let the reader adjust quantities, lock items, clear unlocked quantities and draft a follow-up. No checkout, booking or payment.\ntitle — Short visible heading for this block.\ncurrency — Currency code or unit supplied by the user. Use the same unit for all rows.\nitems — One line per priced item. The component computes totals and allows quantity changes locally.\nitems[].label — Unique item name. Keep the supplied order and wording.\nitems[].unitPrice — Price of one unit, with at most two decimal places. Never use a line total here.\nitems[].quantity — Initial quantity. Use zero for an unselected extra.\nitems[].limit — Optional maximum number available for this item."
+    },
     "ContextUsage": {
       "signature": "ContextUsage(title: string, limit: number, segments: {label: string, tokens: number}[])",
       "description": "Display an actual model context budget and token usage breakdown. Use measured counts supplied by the person or a tool.\ntitle — Short visible heading for this block.\nlimit — Actual token limit for this model or request.\nsegments — Measured token counts by source. Only show figures supplied by the user or telemetry.\nsegments[].label — Short visible heading for this block."
@@ -46,8 +50,8 @@
       "description": "Browse and search supplied records, jump to a matching record and page through the details. Use for a directory, list of venues or issue index.\ntitle — Short visible heading for this block.\nrecords — Actual records with a short title and the detail to display when selected.\nrecords[].label — Short visible heading for this block."
     },
     "StatusSummary": {
-      "signature": "StatusSummary(title: string, items: {label: string, status: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"loading\", detail?: string}[])",
-      "description": "Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.\ntitle — Short visible heading for this block.\nitems — Each label and its factual status, with optional supporting text.\nitems[].label — Short visible heading for this block."
+      "signature": "StatusSummary(title: string, items: {label: string, status: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"loading\", detail?: string}[], style?: \"list\" | \"ticker\")",
+      "description": "Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.\ntitle — Short visible heading for this block.\nitems — Each label and its factual status, with optional supporting text.\nitems[].label — Short visible heading for this block.\nstyle — Use ticker for a compact scrolling strip of several short statuses. Readers can switch to the full list for details."
     },
     "TeamRoster": {
       "signature": "TeamRoster(title: string, members: {name: string, role?: string, photo?: string}[])",
@@ -134,12 +138,12 @@
       "description": "Let the reader open individual explanations or incident notes.\ntitle — Heading that identifies the measure or dataset.\nitems — Expandable headings and their full Markdown explanations, for example incident notes, FAQs or travel details."
     },
     "TaskChecklist": {
-      "signature": "TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[])",
-      "description": "Track concrete tasks, tick off completed work, and use the current selection in a follow-up.\ntitle — Heading that identifies the measure or dataset.\nitems — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits."
+      "signature": "TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[], style?: \"list\" | \"swipe\")",
+      "description": "Track concrete tasks, tick off completed work, and use the current selection in a follow-up.\ntitle — Heading that identifies the measure or dataset.\nitems — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.\nstyle — Use swipe for a mobile packing list or errands with reversible complete and reopen actions. Default list."
     },
     "NextStepsMenu": {
-      "signature": "NextStepsMenu(title: string, options: {label: string, question: string}[], style?: \"menu\" | \"bar\" | \"overflow\" | \"grid\" | \"palette\" | \"chips\")",
-      "description": "Offer multiple next steps. Choosing an option drafts its follow-up question in chat for review.\ntitle — Short visible heading for this block.\noptions — Short labels paired with actual editable follow-up questions.\noptions[].label — Short visible heading for this block.\nstyle — Use menu for a dropdown, including compact menus. Use bar for frequent choices, overflow for a primary choice, or grid for a launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline."
+      "signature": "NextStepsMenu(title: string, options: {label: string, question: string}[], style?: \"menu\" | \"bar\" | \"overflow\" | \"grid\" | \"palette\" | \"chips\" | \"rows\")",
+      "description": "Offer multiple next steps. Choosing an option drafts its follow-up question in chat for review.\ntitle — Short visible heading for this block.\noptions — Short labels paired with actual editable follow-up questions.\noptions[].label — Short visible heading for this block.\nstyle — Use rows for a visible list of long follow-up questions or tour stops. Use menu for a dropdown, including compact menus. Use bar for frequent choices, overflow for a primary choice, or grid for a launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline."
     },
     "SavedDashboards": {
       "signature": "SavedDashboards(dashboards: {id: string, name: string}[])",
@@ -166,8 +170,8 @@
       "description": "Open longer supporting material on demand. Choose a drawer, sheet, dialog, or popover for the reading context.\ntitle — Short visible heading for this block.\ntext — Actual details to open.\nstyle — Preferred disclosure surface."
     },
     "UpdateStack": {
-      "signature": "UpdateStack(title: string, updates: {title: string, detail: string, time?: string}[])",
-      "description": "Browse a stack of actual updates, newest first.\ntitle — Short visible heading for this block.\nupdates — Supplied updates with optional time labels."
+      "signature": "UpdateStack(title: string, updates: {title: string, detail: string, time?: string}[], style?: \"stack\" | \"inbox\")",
+      "description": "Browse a stack of actual updates, newest first.\ntitle — Short visible heading for this block.\nupdates — Supplied updates with optional time labels.\nstyle — Use inbox to triage supplied alerts locally, mark them read, dismiss or restore. Use stack for passive chronological reading."
     },
     "DocumentFolder": {
       "signature": "DocumentFolder(title: string, description: string, documents: {title: string, text: string}[])",
@@ -227,7 +231,7 @@
     },
     "ImageGallery": {
       "signature": "ImageGallery(title: string, images: {alt: string, src: string, page?: string, thumbnail?: string, width?: number, height?: number}[], layout?: \"carousel\" | \"grid\")",
-      "description": "Browse a photo tour in a swipeable carousel or compare pictures in a grid. Includes zoom and a linked source for each photo.\ntitle — Short visible heading for this block.\nimages — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.\nimages[].alt — A concise description of this photo, also used as its caption.\nimages[].src — HTTP or HTTPS URL from the user or a returned source.\nimages[].page — Original page credit for this image.\nimages[].thumbnail — Optional fallback from the same image result.\nlayout — Carousel for a photo tour with swipe, arrows and zoom. Grid for comparing images side by side. Defaults to carousel for three or more photos."
+      "description": "Browse a photo tour in a swipeable carousel or compare pictures in a grid. Includes zoom, per-photo source links and a context menu. Use carousel for at least two images.\ntitle — Short visible heading for this block.\nimages — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.\nimages[].alt — A concise description of this photo, also used as its caption.\nimages[].src — HTTP or HTTPS URL from the user or a returned source.\nimages[].page — Original page credit for this image.\nimages[].thumbnail — Optional fallback from the same image result.\nlayout — Choose carousel for a requested slideshow of at least two photos with swipe, arrows and zoom. Grid for comparing images side by side. Defaults to carousel for three or more photos."
     },
     "ImageComparison": {
       "signature": "ImageComparison(title: string, before: string, after: string, beforeLabel: string, afterLabel: string)",
@@ -238,8 +242,8 @@
       "description": "Display copyable source code, configuration or terminal commands.\ntitle — Short visible heading for this block.\ncode — Exact readable code with original line breaks.\nlanguage — Highlighting language. Use text for other languages."
     },
     "TabbedNotes": {
-      "signature": "TabbedNotes(title: string, items: {label: string, body: string}[], style?: \"tabs\" | \"reorder\" | \"compact\" | \"rail\")",
-      "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information. Labels support inline emphasis. Use Markdown with line breaks in each body for paragraphs and lists.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence."
+      "signature": "TabbedNotes(title: string, items: {label: string, body: string}[], style?: \"tabs\" | \"reorder\" | \"compact\" | \"rail\" | \"sidebar\" | \"dock\")",
+      "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information. Labels support inline emphasis. Use Markdown with line breaks in each body for paragraphs and lists.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence. Use sidebar for named chapters and dock for a numbered day-by-day guide."
     },
     "LinkCard": {
       "signature": "LinkCard(title: string, url: string)",
@@ -355,6 +359,7 @@
         "ShortlistDeck",
         "PreferenceToggle",
         "AmountControl",
+        "CostPlanner",
         "ColorChoice"
       ],
       "notes": [
@@ -500,6 +505,9 @@
       },
       "PathLinks": {
         "$ref": "#/$defs/PathLinks"
+      },
+      "CostPlanner": {
+        "$ref": "#/$defs/CostPlanner"
       },
       "ContextUsage": {
         "$ref": "#/$defs/ContextUsage"
@@ -704,6 +712,7 @@
       "Form",
       "FollowUp",
       "PathLinks",
+      "CostPlanner",
       "ContextUsage",
       "MediaBoard",
       "FileBrowser",
@@ -811,6 +820,9 @@
                 },
                 {
                   "$ref": "#/$defs/PathLinks"
+                },
+                {
+                  "$ref": "#/$defs/CostPlanner"
                 },
                 {
                   "$ref": "#/$defs/ContextUsage"
@@ -1900,6 +1912,65 @@
         "additionalProperties": false,
         "description": "Show a known hierarchy as breadcrumbs, with links to provided parent locations.\ntitle — Short visible heading for this block.\npath — Hierarchy in parent-to-child order. Only supply real URLs. The final segment is the current location.\npath[].label — Short visible heading for this block."
       },
+      "CostPlanner": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "unitPrice": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100000000,
+                  "multipleOf": 0.01
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999
+                },
+                "limit": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 999
+                }
+              },
+              "required": [
+                "label",
+                "unitPrice",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "currency",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Estimate a cost from known unit prices. Let the reader adjust quantities, lock items, clear unlocked quantities and draft a follow-up. No checkout, booking or payment.\ntitle — Short visible heading for this block.\ncurrency — Currency code or unit supplied by the user. Use the same unit for all rows.\nitems — One line per priced item. The component computes totals and allows quantity changes locally.\nitems[].label — Unique item name. Keep the supplied order and wording.\nitems[].unitPrice — Price of one unit, with at most two decimal places. Never use a line total here.\nitems[].quantity — Initial quantity. Use zero for an unselected extra.\nitems[].limit — Optional maximum number available for this item."
+      },
       "ContextUsage": {
         "type": "object",
         "properties": {
@@ -2224,6 +2295,13 @@
               ],
               "additionalProperties": false
             }
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "list",
+              "ticker"
+            ]
           }
         },
         "required": [
@@ -2231,7 +2309,7 @@
           "items"
         ],
         "additionalProperties": false,
-        "description": "Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.\ntitle — Short visible heading for this block.\nitems — Each label and its factual status, with optional supporting text.\nitems[].label — Short visible heading for this block."
+        "description": "Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.\ntitle — Short visible heading for this block.\nitems — Each label and its factual status, with optional supporting text.\nitems[].label — Short visible heading for this block.\nstyle — Use ticker for a compact scrolling strip of several short statuses. Readers can switch to the full list for details."
       },
       "TeamRoster": {
         "type": "object",
@@ -3272,6 +3350,13 @@
               ],
               "additionalProperties": false
             }
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "list",
+              "swipe"
+            ]
           }
         },
         "required": [
@@ -3279,7 +3364,7 @@
           "items"
         ],
         "additionalProperties": false,
-        "description": "Track concrete tasks, tick off completed work, and use the current selection in a follow-up.\ntitle — Heading that identifies the measure or dataset.\nitems — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits."
+        "description": "Track concrete tasks, tick off completed work, and use the current selection in a follow-up.\ntitle — Heading that identifies the measure or dataset.\nitems — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.\nstyle — Use swipe for a mobile packing list or errands with reversible complete and reopen actions. Default list."
       },
       "NextStepsMenu": {
         "type": "object",
@@ -3322,7 +3407,8 @@
               "overflow",
               "grid",
               "palette",
-              "chips"
+              "chips",
+              "rows"
             ]
           }
         },
@@ -3331,7 +3417,7 @@
           "options"
         ],
         "additionalProperties": false,
-        "description": "Offer multiple next steps. Choosing an option drafts its follow-up question in chat for review.\ntitle — Short visible heading for this block.\noptions — Short labels paired with actual editable follow-up questions.\noptions[].label — Short visible heading for this block.\nstyle — Use menu for a dropdown, including compact menus. Use bar for frequent choices, overflow for a primary choice, or grid for a launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline."
+        "description": "Offer multiple next steps. Choosing an option drafts its follow-up question in chat for review.\ntitle — Short visible heading for this block.\noptions — Short labels paired with actual editable follow-up questions.\noptions[].label — Short visible heading for this block.\nstyle — Use rows for a visible list of long follow-up questions or tour stops. Use menu for a dropdown, including compact menus. Use bar for frequent choices, overflow for a primary choice, or grid for a launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline."
       },
       "SavedDashboards": {
         "type": "object",
@@ -3559,6 +3645,13 @@
               ],
               "additionalProperties": false
             }
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "stack",
+              "inbox"
+            ]
           }
         },
         "required": [
@@ -3566,7 +3659,7 @@
           "updates"
         ],
         "additionalProperties": false,
-        "description": "Browse a stack of actual updates, newest first.\ntitle — Short visible heading for this block.\nupdates — Supplied updates with optional time labels."
+        "description": "Browse a stack of actual updates, newest first.\ntitle — Short visible heading for this block.\nupdates — Supplied updates with optional time labels.\nstyle — Use inbox to triage supplied alerts locally, mark them read, dismiss or restore. Use stack for passive chronological reading."
       },
       "DocumentFolder": {
         "type": "object",
@@ -4218,7 +4311,7 @@
           "images"
         ],
         "additionalProperties": false,
-        "description": "Browse a photo tour in a swipeable carousel or compare pictures in a grid. Includes zoom and a linked source for each photo.\ntitle — Short visible heading for this block.\nimages — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.\nimages[].alt — A concise description of this photo, also used as its caption.\nimages[].src — HTTP or HTTPS URL from the user or a returned source.\nimages[].page — Original page credit for this image.\nimages[].thumbnail — Optional fallback from the same image result.\nlayout — Carousel for a photo tour with swipe, arrows and zoom. Grid for comparing images side by side. Defaults to carousel for three or more photos."
+        "description": "Browse a photo tour in a swipeable carousel or compare pictures in a grid. Includes zoom, per-photo source links and a context menu. Use carousel for at least two images.\ntitle — Short visible heading for this block.\nimages — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.\nimages[].alt — A concise description of this photo, also used as its caption.\nimages[].src — HTTP or HTTPS URL from the user or a returned source.\nimages[].page — Original page credit for this image.\nimages[].thumbnail — Optional fallback from the same image result.\nlayout — Choose carousel for a requested slideshow of at least two photos with swipe, arrows and zoom. Grid for comparing images side by side. Defaults to carousel for three or more photos."
       },
       "ImageComparison": {
         "type": "object",
@@ -4326,7 +4419,9 @@
               "tabs",
               "reorder",
               "compact",
-              "rail"
+              "rail",
+              "sidebar",
+              "dock"
             ]
           }
         },
@@ -4335,7 +4430,7 @@
           "items"
         ],
         "additionalProperties": false,
-        "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information. Labels support inline emphasis. Use Markdown with line breaks in each body for paragraphs and lists.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence."
+        "description": "Compare named options or topics in tabs with a different body for each option.\ntitle — Short visible heading for this block.\nitems — Ordered, named panels containing the person’s actual information. Labels support inline emphasis. Use Markdown with line breaks in each body for paragraphs and lists.\nstyle — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence. Use sidebar for named chapters and dock for a numbered day-by-day guide."
       },
       "LinkCard": {
         "type": "object",

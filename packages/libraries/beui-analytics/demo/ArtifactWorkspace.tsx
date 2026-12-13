@@ -13,8 +13,16 @@ import type { SubmittedForm } from "../src/lib/Form/schema";
 import { Button } from "../src/vendor/components/motion/button";
 import { Card, CardContent } from "../src/vendor/components/motion/card";
 import { Input } from "../src/vendor/components/motion/input";
+import { Loader } from "../src/vendor/components/motion/loader";
+import { RefreshButton } from "../src/vendor/components/motion/refresh-button";
 import { readForm } from "./form-submission";
 const starters = [
+  {
+    label: "Plan event costs",
+    title: "Event costs",
+    prompt:
+      "Build a cost planner for 12 lunches at USD 8.50 each and two taxis at USD 20 each. Let me adjust quantities and use the estimate to revise this dashboard.",
+  },
   {
     label: "Plan a trip timeline",
     title: "Japan itinerary",
@@ -77,10 +85,15 @@ function Status({ onStatus }: { onStatus: (id: string | undefined, busy: boolean
             </Button>
           )}
         </>
-      ) : isStreaming ? (
-        "Generating dashboard…"
-      ) : isFetching ? (
-        "Loading data…"
+      ) : isPending || isStreaming || isFetching ? (
+        <span className="inline-flex items-center gap-2">
+          <Loader size={16} label="Dashboard activity" />
+          {isStreaming
+            ? "Generating dashboard…"
+            : isFetching
+              ? "Loading data…"
+              : "Preparing dashboard…"}
+        </span>
       ) : id ? (
         "Saved in Thesys Cloud"
       ) : (
@@ -125,13 +138,22 @@ export function ArtifactWorkspace({
     [generating, setGenerating] = useState(false);
   const active = useRef<AbortController | null>(null);
   const lastSaved = useRef("");
-  const refresh = useCallback(
-    () =>
-      api("saved")
-        .then(setSaved)
-        .catch((e) => setError(e.message)),
-    [],
-  );
+  const [listError, setListError] = useState("");
+  const requestNumber = useRef(0);
+  const refresh = useCallback(async (manual = false) => {
+    const request = ++requestNumber.current;
+    try {
+      const rows = await api("saved");
+      if (request === requestNumber.current) {
+        setSaved(rows);
+        setListError("");
+      }
+    } catch (e) {
+      if (request === requestNumber.current)
+        setListError(e instanceof Error ? e.message : "Unable to load saved dashboards.");
+      if (manual) throw e;
+    }
+  }, []);
   useEffect(() => {
     void refresh();
     return () => active.current?.abort();
@@ -224,10 +246,10 @@ export function ArtifactWorkspace({
       <div className="artifact-studio">
         <section className="flex min-h-0 flex-col gap-3 p-4" aria-label="Dashboard conversation">
           <h1 className="text-xl font-semibold">Dashboard studio</h1>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <select
               aria-label="Saved dashboards"
-              className="min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm"
+              className="min-h-9 min-w-32 flex-1 rounded-md border border-border bg-background px-2 text-sm"
               value={id ?? ""}
               disabled={sending || generating}
               onChange={(e) => open(e.target.value || undefined)}
@@ -242,6 +264,12 @@ export function ArtifactWorkspace({
                 </option>
               ))}
             </select>
+            <RefreshButton
+              aria-label="Refresh saved dashboards"
+              title="Refresh saved dashboards"
+              disabled={sending || generating}
+              onRefresh={() => refresh(true)}
+            />
             <Button
               size="sm"
               variant="outline"
@@ -251,6 +279,11 @@ export function ArtifactWorkspace({
               New
             </Button>
           </div>
+          {listError && (
+            <p role="alert" className="text-sm text-destructive">
+              {listError}
+            </p>
+          )}
           {id && (
             <Button
               size="sm"

@@ -1,6 +1,7 @@
 import fixtures from "../lib/chat/prompt-options/block-examples.json";
 // Both libraries use the same signatures. Only the root changes.
 export const dataRules = [
+  "Use CostPlanner for an adjustable estimate with supplied unit prices and currency. Ask for any missing price. Preserve zero quantities for optional items. Use StatusSummary ticker for a compact status strip, and TaskChecklist swipe for a mobile packing list.",
   "Use Markdown for prose, instructions and short reports. Write each point once. Use **bold** for a key result and *emphasis* or inline code sparingly in headings, labels, comparisons and cells. Put each list item on a separate line in a body field. Keep links outside controls. Preserve field names, choice values, identifiers, URLs, code and raw data exactly. Use Form or TaskChecklist for interactive inputs.",
   "Use Timeline for a chronology, dated itinerary or release plan. Keep exact dates, stable IDs and the other milestones when editing. If only event names are known, use those names as details. Separate events on the same day keep their order.",
 
@@ -38,6 +39,9 @@ export function dataExamples(root: "Conversation" | "Dashboard") {
     bundle("FunnelChart", "SankeyChart"),
     bundle("CompositionChart", "BarChart", "DataTable"),
     bundle("StatusBar"),
+    bundle("CostPlanner"),
+    group("departures, packing") +
+      '\ndepartures = StatusSummary("Transit", [{label:"Ferry",status:"warning",detail:"15 minute delay"},{label:"Tram",status:"success",detail:"On schedule"}], "ticker")\npacking = TaskChecklist("Packing", [{id:"pass",label:"Pack the **rail pass**",done:false},{id:"charger",label:"Charge phone",done:true}], "swipe")',
     bundle("CandlestickChart", "VolumeProfile"),
     bundle("PriceTargetFan", "ReturnsCalendar", "LiquidityHeatmap"),
     group("item") +

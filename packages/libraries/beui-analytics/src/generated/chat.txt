@@ -22,11 +22,11 @@ PathLinks(title: string, path: {label: string, url?: string}[]) — Show a known
 title — Short visible heading for this block.
 path — Hierarchy in parent-to-child order. Only supply real URLs. The final segment is the current location.
 path[].label — Short visible heading for this block.
-NextStepsMenu(title: string, options: {label: string, question: string}[], style?: "menu" | "bar" | "overflow" | "grid" | "palette" | "chips") — Offer multiple next steps. Choosing an option drafts its follow-up question in chat for review.
+NextStepsMenu(title: string, options: {label: string, question: string}[], style?: "menu" | "bar" | "overflow" | "grid" | "palette" | "chips" | "rows") — Offer multiple next steps. Choosing an option drafts its follow-up question in chat for review.
 title — Short visible heading for this block.
 options — Short labels paired with actual editable follow-up questions.
 options[].label — Short visible heading for this block.
-style — Use menu for a dropdown, including compact menus. Use bar for frequent choices, overflow for a primary choice, or grid for a launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline.
+style — Use rows for a visible list of long follow-up questions or tour stops. Use menu for a dropdown, including compact menus. Use bar for frequent choices, overflow for a primary choice, or grid for a launcher. Use palette for searchable follow-up prompts or chips to reveal the action inline.
 FollowUp(label: string, action?: @DraftQuestion | @ApplyChoice) — Offer an editable next question or a labeled action that applies one supplied choice to the active dashboard.
 label — Short visible heading for this block.
 action — Use @DraftQuestion(text) to fill the composer or @ApplyChoice(field,value) to start an agent turn updating the active dashboard on click.
@@ -34,7 +34,7 @@ RecordBrowser(title: string, records: {label: string, detail: string}[]) — Bro
 title — Short visible heading for this block.
 records — Actual records with a short title and the detail to display when selected.
 records[].label — Short visible heading for this block.
-Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Markdown | Timeline | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | ReadingShelf | BookReader)[]) — Ordered interactive blocks for a single conversational turn.
+Conversation(blocks: (Activity | ComponentExamples | Destination | Forecast | StayComparison | Brief | Markdown | Timeline | Form | FollowUp | PathLinks | CostPlanner | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | NextStepsMenu | SavedDashboards | GameRound | DateWindow | AmountControl | PreferenceToggle | DetailsPanel | UpdateStack | DocumentFolder | ReviewQuestions | Glossary | ColorChoice | CopyText | FileChanges | RankedList | FeedbackActions | Notice | TaskProgress | ShortlistDeck | WeeklyHours | ChoicePicker | SourceList | ImageGallery | ImageComparison | CodeSnippet | TabbedNotes | LinkCard | SoundPalette | QuickPoll | ReadingShelf | BookReader)[]) — Ordered interactive blocks for a single conversational turn.
 blocks — Blocks needed for this reply, in reading order.
 ComponentExamples(names: string[]) — Show installed beUI previews by registry slug.
 names — Exact installed beUI slugs from the component dictionary.
@@ -174,6 +174,14 @@ initial — Starting value within the bounds.
 step — Increment between values.
 unit — Unit displayed alongside the chosen value.
 style — Use stepper for discrete quantities such as guest counts.
+CostPlanner(title: string, currency: string, items: {label: string, unitPrice: number, quantity: number, limit?: number}[]) — Estimate a cost from known unit prices. Let the reader adjust quantities, lock items, clear unlocked quantities and draft a follow-up. No checkout, booking or payment.
+title — Short visible heading for this block.
+currency — Currency code or unit supplied by the user. Use the same unit for all rows.
+items — One line per priced item. The component computes totals and allows quantity changes locally.
+items[].label — Unique item name. Keep the supplied order and wording.
+items[].unitPrice — Price of one unit, with at most two decimal places. Never use a line total here.
+items[].quantity — Initial quantity. Use zero for an unselected extra.
+items[].limit — Optional maximum number available for this item.
 ColorChoice(title: string, initial: string, swatches: {label: string, hex: string}[]) — Choose one of the supplied named colors or fine-tune a supplied starting color.
 title — Short visible heading for this block.
 initial — Starting six-digit hex from the brief.
@@ -228,14 +236,14 @@ SourceList(title: string, sources: {label: string, url: string}[]) — Open the 
 title — Short visible heading for this block.
 sources — Verified page titles and their exact source URLs.
 sources[].url — HTTP or HTTPS URL from the user or a returned source.
-ImageGallery(title: string, images: {alt: string, src: string, page?: string, thumbnail?: string, width?: number, height?: number}[], layout?: "carousel" | "grid") — Browse a photo tour in a swipeable carousel or compare pictures in a grid. Includes zoom and a linked source for each photo.
+ImageGallery(title: string, images: {alt: string, src: string, page?: string, thumbnail?: string, width?: number, height?: number}[], layout?: "carousel" | "grid") — Browse a photo tour in a swipeable carousel or compare pictures in a grid. Includes zoom, per-photo source links and a context menu. Use carousel for at least two images.
 title — Short visible heading for this block.
 images — Direct image URLs and descriptive alt text. Preserve page URLs and dimensions when returned by search.
 images[].alt — A concise description of this photo, also used as its caption.
 images[].src — HTTP or HTTPS URL from the user or a returned source.
 images[].page — Original page credit for this image.
 images[].thumbnail — Optional fallback from the same image result.
-layout — Carousel for a photo tour with swipe, arrows and zoom. Grid for comparing images side by side. Defaults to carousel for three or more photos.
+layout — Choose carousel for a requested slideshow of at least two photos with swipe, arrows and zoom. Grid for comparing images side by side. Defaults to carousel for three or more photos.
 ImageComparison(title: string, before: string, after: string, beforeLabel: string, afterLabel: string) — Drag the divider to compare two supplied images of the same scene.
 title — Short visible heading for this block.
 before — Original image URL.
@@ -288,10 +296,10 @@ DetailsPanel(title: string, text: string, style: "drawer" | "sheet" | "dialog" |
 title — Short visible heading for this block.
 text — Actual details to open.
 style — Preferred disclosure surface.
-TabbedNotes(title: string, items: {label: string, body: string}[], style?: "tabs" | "reorder" | "compact" | "rail") — Compare named options or topics in tabs with a different body for each option.
+TabbedNotes(title: string, items: {label: string, body: string}[], style?: "tabs" | "reorder" | "compact" | "rail" | "sidebar" | "dock") — Compare named options or topics in tabs with a different body for each option.
 title — Short visible heading for this block.
 items — Ordered, named panels containing the person’s actual information. Labels support inline emphasis. Use Markdown with line breaks in each body for paragraphs and lists.
-style — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence.
+style — Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence. Use sidebar for named chapters and dock for a numbered day-by-day guide.
 Glossary(title: string, terms: {term: string, definition: string, hint?: string}[]) — Expand definitions and inspect short hints for terms in the current answer.
 title — Short visible heading for this block.
 terms — Actual terms with their definitions and optional short context hints.
@@ -308,13 +316,15 @@ text — Verbatim clipboard contents. Preserve whitespace and punctuation.
 Present supporting material in reading order. Use labeled details when the reader may want to inspect individual items.
 
 ### Tasks and feedback
-StatusSummary(title: string, items: {label: string, status: "neutral" | "info" | "success" | "warning" | "danger" | "loading", detail?: string}[]) — Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.
+StatusSummary(title: string, items: {label: string, status: "neutral" | "info" | "success" | "warning" | "danger" | "loading", detail?: string}[], style?: "list" | "ticker") — Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.
 title — Short visible heading for this block.
 items — Each label and its factual status, with optional supporting text.
 items[].label — Short visible heading for this block.
-TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[]) — Track concrete tasks, tick off completed work, and use the current selection in a follow-up.
+style — Use ticker for a compact scrolling strip of several short statuses. Readers can switch to the full list for details.
+TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[], style?: "list" | "swipe") — Track concrete tasks, tick off completed work, and use the current selection in a follow-up.
 title — Heading that identifies the measure or dataset.
 items — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.
+style — Use swipe for a mobile packing list or errands with reversible complete and reopen actions. Default list.
 TaskProgress(title: string, tasks: {title: string, status: "pending" | "in-progress" | "completed" | "cancelled"}[]) — Show supplied work and each task’s status. Use TaskChecklist when the reader needs to check off items.
 title — Short visible heading for this block.
 tasks — One named task and its observed status per row.
@@ -329,9 +339,10 @@ Notice(title: string, message: string, tone: "info" | "success" | "warning" | "d
 title — Short visible heading for this block.
 message — Concrete information and any action the reader needs to take.
 tone — Severity supported by the facts.
-UpdateStack(title: string, updates: {title: string, detail: string, time?: string}[]) — Browse a stack of actual updates, newest first.
+UpdateStack(title: string, updates: {title: string, detail: string, time?: string}[], style?: "stack" | "inbox") — Browse a stack of actual updates, newest first.
 title — Short visible heading for this block.
 updates — Supplied updates with optional time labels.
+style — Use inbox to triage supplied alerts locally, mark them read, dismiss or restore. Use stack for passive chronological reading.
 Use a checklist when the reader can mark tasks complete. Preserve the supplied labels and completion state.
 
 ### Games and guided activities
@@ -402,6 +413,16 @@ During streaming, the output is re-parsed on every chunk. Undefined references a
 Always write the root = Conversation(...) statement first so the UI shell appears immediately, even before child data has streamed in.
 
 ## Examples
+
+root = Conversation([messages])
+messages = UpdateStack("Transit alerts", [{title:"Platform changed",detail:"Use **Gate 5**",time:"09:15"},{title:"Delay",detail:"12 minutes",time:"09:00"}], "inbox")
+
+root = Conversation([guide,more])
+guide = TabbedNotes("Walk", [{label:"River",body:"Start at **Pier 2**."},{label:"Market",body:"Stop for lunch."}], "sidebar")
+more = NextStepsMenu("See photos", [{label:"River",question:"Show a photo carousel of the river."},{label:"Market",question:"Show a gallery of the market."}], "rows")
+
+root = Conversation([days])
+days = TabbedNotes("Kyoto", [{label:"Day 1",body:"Visit the river."},{label:"Day 2",body:"Explore the gardens."}], "dock")
 
 root = Conversation([dates])
 dates = Form("Travel dates", [{type:"date",name:"arrival",label:"Arrival",required:true},{type:"date",name:"departure",label:"Departure",required:true}], "Build my itinerary", "reply")
@@ -503,6 +524,13 @@ view2 = DataTable("Walk lengths", ["Walk","km"], [["North",3],["Park",5]])
 root = Conversation([view0])
 view0 = StatusBar("Service availability", [{"label":"Monday","status":"operational"},{"label":"Tuesday","status":"degraded","description":"Search delay"}])
 
+root = Conversation([view0])
+view0 = CostPlanner("Museum visit", "INR", [{"label":"Adult entry","unitPrice":150,"quantity":2},{"label":"Audio guide","unitPrice":60,"quantity":0,"limit":2}])
+
+root = Conversation([departures, packing])
+departures = StatusSummary("Transit", [{label:"Ferry",status:"warning",detail:"15 minute delay"},{label:"Tram",status:"success",detail:"On schedule"}], "ticker")
+packing = TaskChecklist("Packing", [{id:"pass",label:"Pack the **rail pass**",done:false},{id:"charger",label:"Charge phone",done:true}], "swipe")
+
 root = Conversation([view0, view1])
 view0 = CandlestickChart("Daily prices", [{"label":"Monday","open":3,"close":4,"low":2,"high":5,"volume":45}])
 view1 = VolumeProfile("Volume by price", "units", [{"priceLow":90,"priceHigh":95,"volume":40},{"priceLow":95,"priceHigh":100,"volume":60}])
@@ -570,6 +598,7 @@ Before finishing, walk your output and verify:
 2. Every referenced name is defined. Every defined name (other than root) is reachable from root.
 
 - Use a regular picker for a selection the reader can refer to later. When the reader asks for a clickable edit to their saved dashboard, use a FollowUp with @ApplyChoice(field,value) and a label such as Apply West to dashboard. The host binds the artifact. Use @ValueForChoice to read the selected observation from labeled values.
+- Use CostPlanner for an adjustable estimate with supplied unit prices and currency. Ask for any missing price. Preserve zero quantities for optional items. Use StatusSummary ticker for a compact status strip, and TaskChecklist swipe for a mobile packing list.
 - Use Markdown for prose, instructions and short reports. Write each point once. Use **bold** for a key result and *emphasis* or inline code sparingly in headings, labels, comparisons and cells. Put each list item on a separate line in a body field. Keep links outside controls. Preserve field names, choice values, identifiers, URLs, code and raw data exactly. Use Form or TaskChecklist for interactive inputs.
 - Use Timeline for a chronology, dated itinerary or release plan. Keep exact dates, stable IDs and the other milestones when editing. If only event names are known, use those names as details. Separate events on the same day keep their order.
 - Use Form for several named inputs that must be submitted together. Input changes are drafts. Use intent reply for an answer in chat and updateDashboard for an explicit edit of the active artifact. Keep stable distinct field names and use exact supplied select options.
@@ -580,6 +609,7 @@ Before finishing, walk your output and verify:
 - For an editable weekly schedule use WeeklyHours with the given local time ranges. ShortlistDeck supports accept/pass and undo, and RankedList supports reordering priorities. ChoicePicker and QuickPoll take the actual alternatives. Use FeedbackActions for local feedback on one item. The host includes the reader’s selections in follow-up messages.
 - Use FileChanges for an actual diff, CopyText for verbatim clipboard content, ColorChoice for a palette, Glossary for definitions, and Notice for a factual alert. TaskProgress displays known statuses; TaskChecklist lets the person change them.
 - For a photo tour or a request for pictures, show the distinct relevant photos together in one ImageGallery with carousel layout. For a side-by-side selection use grid. For a masonry mood board use MediaBoard with known dimensions. For a supplied before/after pair use ImageComparison. Preserve source pages with each image. Use SourceList for web citations, without repeating photo credits.
+- For a dismissible inbox of known messages use UpdateStack inbox. Use TabbedNotes sidebar for named chapters or dock for numbered stops. For a list of suggested next questions use NextStepsMenu rows. Choosing a row drafts its question.
 - Use QuickPoll for a new vote with zero initial votes, TabbedNotes for distinct topics, SoundPalette for requested sounds, CodeSnippet for readable code, and LinkCard for a scannable URL.
 - Build one reply around the decision the reader is making. Compare alternatives in StayComparison, sequence known dates in Timeline, and put an undated action plan in Brief. Combine blocks only when each answers a different part of the question.
 - For published works, use search_books and its exact title, author and catalog ID. For user-supplied text use provided and preserve it in sections; for requested new stories or magazines write original sections with a truthful byline. Use ReadingShelf for a collection and BookReader for one work. A visible page and rating in history ground follow-ups.

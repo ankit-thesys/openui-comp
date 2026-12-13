@@ -12,6 +12,12 @@ import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer"
 import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { Panel } from "../../components/Panel";
 import { Button } from "../../vendor/components/motion/button";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "../../vendor/components/motion/context-menu";
 import { CylinderCarousel } from "../../vendor/components/motion/cylinder-carousel";
 import {
   ImageViewer,
@@ -47,6 +53,7 @@ function Credit({ photo }: { photo: Photo }) {
 function Gallery({ title, images, layout }: ImageGalleryProps) {
   const controls = useRef<{ rollBy: (steps: number) => void }>(null);
   const [view, setView] = useState(layout ?? (images.length >= 3 ? "carousel" : "grid"));
+  const [open, setOpen] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
   const photos = images.flatMap((photo, i) => {
@@ -63,23 +70,52 @@ function Gallery({ title, images, layout }: ImageGalleryProps) {
       </Panel>
     );
   const active = Math.min(index, photos.length - 1);
-  const canSlide = photos.length >= 3;
+  const canSlide = photos.length >= 2;
   const carousel = canSlide && view === "carousel";
   function thumbnail(photo: (typeof photos)[number], i: number) {
     return (
-      <ImageViewerThumbnail
-        imageId={photo.id}
-        tabIndex={carousel && i !== active ? -1 : 0}
-        aria-hidden={carousel && i !== active ? true : undefined}
-        className="block aspect-[3/2] w-full cursor-zoom-in"
-        imageClassName="h-full object-cover"
-        onErrorCapture={() => setFailed((prev) => new Set(prev).add(photo.src))}
-      />
+      <ContextMenu>
+        <ContextMenuTrigger>
+          <ImageViewerThumbnail
+            imageId={photo.id}
+            tabIndex={carousel && i !== active ? -1 : 0}
+            aria-hidden={carousel && i !== active ? true : undefined}
+            className="block aspect-[3/2] w-full cursor-zoom-in"
+            imageClassName="h-full object-cover"
+            onErrorCapture={() => setFailed((prev) => new Set(prev).add(photo.src))}
+          />
+        </ContextMenuTrigger>
+        <ContextMenuContent ariaLabel="Photo options">
+          <ContextMenuItem onSelect={() => setOpen(photo.id)}>View full size</ContextMenuItem>
+          {canSlide && (
+            <ContextMenuItem
+              onSelect={() => {
+                setIndex(i);
+                setView(carousel ? "grid" : "carousel");
+              }}
+            >
+              {carousel ? "View all photos" : "Start carousel here"}
+            </ContextMenuItem>
+          )}
+          {photo.page && (
+            <ContextMenuItem
+              onSelect={() => window.open(photo.page, "_blank", "noopener,noreferrer")}
+            >
+              Visit source page
+            </ContextMenuItem>
+          )}
+        </ContextMenuContent>
+      </ContextMenu>
     );
   }
   return (
     <Panel title={title}>
+      {layout === "carousel" && !canSlide && (
+        <p className="text-sm text-muted-foreground">Only one photo is available.</p>
+      )}
       <ImageViewer
+        value={open}
+        onValueChange={setOpen}
         label={markdownText(title)}
         images={photos.map((photo) => ({
           ...photo,
@@ -91,28 +127,33 @@ function Gallery({ title, images, layout }: ImageGalleryProps) {
       >
         {carousel ? (
           <>
-            <CylinderCarousel
-              key={photos.map((p) => p.id).join(",")}
-              label={markdownText(title)}
-              horizontalWheelOnly
-              controlsRef={controls}
-              defaultIndex={active}
-              onIndexChange={setIndex}
-              variant="convex"
-              visibleItems={1}
-              itemSize={900}
-              arc={0}
-              minScale={0.86}
-              dragSpeed={1}
-              height="auto"
-              className="aspect-[2.88] touch-pan-y overflow-hidden rounded-2xl"
-            >
-              {photos.map((photo, i) => (
-                <div key={photo.id} className="mx-auto flex h-full w-[79%] items-center">
-                  {thumbnail(photo, i)}
-                </div>
-              ))}
-            </CylinderCarousel>
+            <div className="overflow-hidden rounded-2xl">
+              <CylinderCarousel
+                key={photos.map((p) => p.id).join(",")}
+                label={markdownText(title)}
+                horizontalWheelOnly
+                controlsRef={controls}
+                defaultIndex={active}
+                onIndexChange={setIndex}
+                variant="convex"
+                visibleItems={1}
+                itemSize={1800}
+                arc={0}
+                minScale={0.86}
+                dragSpeed={1}
+                height="auto"
+                className={
+                  "aspect-[2.88] touch-pan-y overflow-hidden rounded-2xl" +
+                  (photos.length === 2 ? " -ml-[45%] w-[190%]" : "")
+                }
+              >
+                {photos.map((photo, i) => (
+                  <div key={photo.id} className="mx-auto flex h-full w-[79%] items-center">
+                    {thumbnail(photo, i)}
+                  </div>
+                ))}
+              </CylinderCarousel>
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0 flex-[1_1_14rem]" aria-live="polite">
                 <Credit photo={photos[active]} />
@@ -186,7 +227,7 @@ function Gallery({ title, images, layout }: ImageGalleryProps) {
 export const ImageGallery = defineComponent({
   name: "ImageGallery",
   description:
-    "Browse a photo tour in a swipeable carousel or compare pictures in a grid. Includes zoom and a linked source for each photo.",
+    "Browse a photo tour in a swipeable carousel or compare pictures in a grid. Includes zoom, per-photo source links and a context menu. Use carousel for at least two images.",
   props: ImageGallerySchema,
   component: ({ props }) => {
     const parsed = ImageGallerySchema.safeParse(props);

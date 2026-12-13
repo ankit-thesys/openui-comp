@@ -1,11 +1,13 @@
 import { Button } from "../src/vendor/components/motion/button";
 import type { View } from "./data";
+import { inbox, packing, photoTour, ticker, visitBudget } from "./examples";
 
 const starters = [
-  [
-    "Explore with photos",
-    "Take me on a photo tour of Howrah Bridge in Kolkata. Show me different views and let me choose another nearby stop to explore.",
-  ],
+  ["Try photo carousel", photoTour],
+  ["Plan a visit budget", visitBudget],
+  ["Swipe through packing", packing],
+  ["Review travel alerts", inbox],
+  ["View status ticker", ticker],
   ["Research with sources", "Find the official visitor page for the Rijksmuseum and show sources."],
   [
     "Plan a trip together",

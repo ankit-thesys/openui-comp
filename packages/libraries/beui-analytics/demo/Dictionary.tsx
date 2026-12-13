@@ -4,6 +4,7 @@ import { Button } from "../src/vendor/components/motion/button";
 import { catalog } from "./catalog";
 import { findBlocks, findComponents, uses } from "./component-guide";
 import entries from "./dictionary.json";
+import { examplePrompts } from "./examples";
 export function ComponentSamples({ slugs }: { slugs: string[] }) {
   const [page, setPage] = useState(0);
   return (
@@ -183,6 +184,15 @@ export function Dictionary({
                           {e.integration.dashboard.length > 0 &&
                             " · Dashboard: " + e.integration.dashboard.join(", ")}
                         </p>
+                        {examplePrompts[e.slug] && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => onDraft(examplePrompts[e.slug])}
+                          >
+                            Try example
+                          </Button>
+                        )}
                         {e.integration.chat.length > 0 && (
                           <details>
                             <summary className="cursor-pointer text-sm">Schema and example</summary>

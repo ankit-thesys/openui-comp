@@ -46,6 +46,105 @@ try {
     await root.locator(":scope > *").first().waitFor();
     return root;
   }
+  let reads = 0;
+  await page.route("**/api/artifacts/saved", (route) => {
+    reads++;
+    if (reads === 2) return route.fulfill({ status: 503, json: { error: "List unavailable" } });
+    return route.fulfill({
+      json: [{ id: "art_test", name: reads === 1 ? "Initial list" : "Refreshed list" }],
+    });
+  });
+  await page.goto(new URL("?page=Dashboard", url).href);
+  const saved = page.getByRole("combobox", { name: "Saved dashboards" });
+  await saved.locator("option", { hasText: "Initial list" }).waitFor({ state: "attached" });
+  const refresh = page.getByRole("button", { name: "Refresh saved dashboards" });
+  await refresh.click();
+  await page.getByText("List unavailable").waitFor();
+  assert.match(await saved.textContent(), /Initial list/);
+  await refresh.click();
+  await saved.locator("option", { hasText: "Refreshed list" }).waitFor({ state: "attached" });
+  assert.equal(await page.getByText("List unavailable").count(), 0);
+  console.log("Verified saved dashboard list refresh, error recovery and retry.");
+  for (const workspace of ["Chat", "Travel"]) {
+    await page.goto(new URL("?page=" + workspace, url).href);
+    await page.getByRole("button", { name: "Try photo carousel" }).click();
+    assert.match(
+      await page.getByPlaceholder("Message Claude…").inputValue(),
+      /Howrah Bridge.*swipeable photo carousel/i,
+    );
+  }
+  await page.goto(new URL("?page=Chat&example=carousel", url).href);
+  assert.match(
+    await page.getByPlaceholder("Message Claude…").inputValue(),
+    /swipeable photo carousel/i,
+  );
+  const planner =
+    "CostPlanner(" + examples.CostPlanner.map((v) => JSON.stringify(v)).join(",") + ")";
+  const quote = await show("Estimate", {
+    chatProgram: "root = Conversation([cost])\ncost = " + planner,
+    program: 'root = Dashboard("Budget", [cost])\ncost = ' + planner,
+  });
+  const amount = quote.getByRole("button", { name: "Use estimate" });
+  const draft = page.getByPlaceholder("Message Claude…");
+  await quote.getByRole("button", { name: "Lock quantity for Adult entry" }).click();
+  assert(await quote.getByRole("button", { name: "Add one Adult entry" }).isDisabled());
+  await quote.getByRole("button", { name: "Add", exact: true }).click();
+  await quote.getByRole("button", { name: "Add one Audio guide" }).click();
+  await amount.click();
+  assert.match(await draft.inputValue(), /Total INR 420.00/);
+  await quote.getByRole("button", { name: "Clear unlocked quantities" }).click();
+  await quote.getByRole("button", { name: "Confirm clear" }).click();
+  await quote.getByRole("button", { name: "Add", exact: true }).waitFor();
+  await amount.click();
+  assert.match(await draft.inputValue(), /Adult entry × 2.*Audio guide × 0.*Total INR 300.00/);
+  await page
+    .getByRole("region", { name: "Budget", exact: true })
+    .getByRole("button", { name: "Use estimate" })
+    .waitFor();
+  for (const style of ["sidebar", "dock"]) {
+    const guide = await show(style, {
+      chatProgram:
+        'root = Conversation([g])\ng = TabbedNotes("Route",[{label:"River",body:"First"},{label:"Hill",body:"**Second**"}],"' +
+        style +
+        '")',
+    });
+    await guide.getByRole("button", { name: "Hill", exact: true }).click();
+    await guide.locator("strong").getByText("Second").waitFor();
+  }
+  const rows = await show("Next", {
+    chatProgram:
+      'root = Conversation([n])\nn = NextStepsMenu("Stops",[{label:"Ferry",question:"See the ferry"},{label:"Palace",question:"See the palace"}],"rows")',
+  });
+  await rows.getByRole("button", { name: "Palace" }).click();
+  assert.equal(await draft.inputValue(), "See the palace");
+  const tasks = await show("Pack", {
+    chatProgram:
+      'root = Conversation([p])\np = TaskChecklist("Bags",[{id:"s",label:"Shoes",done:false}],"swipe")',
+  });
+  await tasks.getByRole("button", { name: "Actions for Shoes" }).press("Enter");
+  await tasks.getByRole("button", { name: "Complete Shoes" }).click();
+  await tasks.getByText("1 of 1 complete").waitFor();
+  await tasks.getByRole("checkbox").click();
+  await tasks.getByText("0 of 1 complete").waitFor();
+  const alerts = await show("Updates", {
+    chatProgram:
+      'root = Conversation([u])\nu = UpdateStack("Inbox",[{title:"Platform",detail:"Gate 2"},{title:"Departure",detail:"12:30"}],"inbox")',
+  });
+  await alerts.getByRole("button", { name: "Mark 2 alerts as read" }).click();
+  await alerts.getByText("All caught up").waitFor();
+  await alerts.getByRole("button", { name: "Dismiss toast" }).first().click();
+  await alerts.getByRole("button", { name: "Restore dismissed" }).click();
+  const status = await show("Status", {
+    chatProgram:
+      'root = Conversation([s])\ns = StatusSummary("Service",[{label:"Ferry",status:"warning",detail:"Late"},{label:"Train",status:"success"}],"ticker")',
+  });
+  await status.getByRole("button", { name: "Show ticker" }).click();
+  await status.getByRole("button", { name: "Show full list" }).click();
+  await status.getByText("Late", { exact: true }).waitFor();
+  assert.deepEqual(errors, []);
+  console.log(
+    "Verified carousel starters, estimates, guides, swipe tasks, inbox, ticker and drafts.",
+  );
   // A stale lookup payload must never create a second conversation region.
   const location =
     'root = Conversation([map,weather])\nmap = Destination("Kolkata","West Bengal, India",22.57,88.36)\nweather = Forecast("Kolkata",[{date:"2026-12-13",low:20,high:28}])';
@@ -215,6 +314,20 @@ try {
         }),
   );
   const [title, photos] = examples.ImageGallery;
+  const pair = await show("Pair", {
+    chatProgram:
+      'root = Conversation([pair])\npair = ImageGallery("Day and night",' +
+      JSON.stringify(photos.slice(0, 2)) +
+      ',"carousel")',
+  });
+  await pair.getByRole("button", { name: "Next photo" }).click();
+  await pair.getByText("2 / 2").waitFor();
+  await pair.getByRole("button", { name: "Open Garden study" }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "View all photos" }).click();
+  await pair.locator("figure").first().waitFor();
+  await pair.getByRole("button", { name: "Open Garden study" }).press("Shift+F10");
+  await page.getByRole("menuitem", { name: "Start carousel here" }).click();
+  await pair.getByText("2 / 2").waitFor();
   const tour = await show("Browse images", {
     chatProgram:
       "root = Conversation([tour])\ntour = ImageGallery(" +

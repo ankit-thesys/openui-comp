@@ -26,7 +26,7 @@ export const ImageGallerySchema = z.object({
     .enum(["carousel", "grid"])
     .optional()
     .describe(
-      "Carousel for a photo tour with swipe, arrows and zoom. Grid for comparing images side by side. Defaults to carousel for three or more photos.",
+      "Choose carousel for a requested slideshow of at least two photos with swipe, arrows and zoom. Grid for comparing images side by side. Defaults to carousel for three or more photos.",
     ),
 });
 export type ImageGalleryProps = z.infer<typeof ImageGallerySchema>;

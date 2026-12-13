@@ -39,10 +39,10 @@ RecordBrowser(title: string, records: {label: string, detail: string}[]) — Bro
 title — Short visible heading for this block.
 records — Actual records with a short title and the detail to display when selected.
 records[].label — Short visible heading for this block.
-Dashboard(title: string, children: (Section | Markdown | Timeline | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
+Dashboard(title: string, children: (Section | Markdown | Timeline | Form | FollowUp | PathLinks | CostPlanner | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Root of the artifact. Arrange related beUI metrics, charts and tables in reading order.
 title — Name of the dashboard.
 children — Lead with the answer, then supporting panels or labeled sections.
-Section(heading: string, panels: (Markdown | Timeline | Form | FollowUp | PathLinks | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Group related dashboard panels under a question or topic.
+Section(heading: string, panels: (Markdown | Timeline | Form | FollowUp | PathLinks | CostPlanner | ContextUsage | MediaBoard | FileBrowser | TournamentBracket | RecordBrowser | StatusSummary | TeamRoster | Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | Sparkline | BumpChart | CandlestickChart | HeatCalendar | LiquidityHeatmap | OrderBook | PriceTargetFan | ReturnsCalendar | StatusBar | VolumeProfile | DetailList | TaskChecklist | FilterBar | SegmentFilter)[]) — Group related dashboard panels under a question or topic.
 heading — Short heading that relates these panels.
 panels — Related cards in reading order.
 Lead with the answer, then place supporting blocks in the order the reader needs them.
@@ -155,6 +155,14 @@ title — Visible name for this group of inputs.
 fields — Ordered fields with name, label and type (text, number, select, date, checkbox). Select needs options. Date inputs take ISO YYYY-MM-DD values. Omit unknown defaults.
 submitLabel — Button text describing what submitting all fields will do.
 intent — reply sends all values to the agent. updateDashboard applies them to the attached artifact in one edit.
+CostPlanner(title: string, currency: string, items: {label: string, unitPrice: number, quantity: number, limit?: number}[]) — Estimate a cost from known unit prices. Let the reader adjust quantities, lock items, clear unlocked quantities and draft a follow-up. No checkout, booking or payment.
+title — Short visible heading for this block.
+currency — Currency code or unit supplied by the user. Use the same unit for all rows.
+items — One line per priced item. The component computes totals and allows quantity changes locally.
+items[].label — Unique item name. Keep the supplied order and wording.
+items[].unitPrice — Price of one unit, with at most two decimal places. Never use a line total here.
+items[].quantity — Initial quantity. Use zero for an unselected extra.
+items[].limit — Optional maximum number available for this item.
 FilterBar() — Host-owned date range and category controls.
 SegmentFilter(label: string, value: $binding<string>, options: string[]) — A single-choice filter backed by OpenUI state. Pass its $variable to the relevant queries so changing the selection updates all related panels.
 label — Visible name of the dimension, such as Channel.
@@ -200,13 +208,15 @@ items — Expandable headings and their full Markdown explanations, for example 
 Present supporting material in reading order. Use labeled details when the reader may want to inspect individual items.
 
 ### Tasks and feedback
-StatusSummary(title: string, items: {label: string, status: "neutral" | "info" | "success" | "warning" | "danger" | "loading", detail?: string}[]) — Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.
+StatusSummary(title: string, items: {label: string, status: "neutral" | "info" | "success" | "warning" | "danger" | "loading", detail?: string}[], style?: "list" | "ticker") — Show the reported condition of named services or work items. Color and icon reflect each supplied status; preserve the person's wording.
 title — Short visible heading for this block.
 items — Each label and its factual status, with optional supporting text.
 items[].label — Short visible heading for this block.
-TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[]) — Track concrete tasks, tick off completed work, and use the current selection in a follow-up.
+style — Use ticker for a compact scrolling strip of several short statuses. Readers can switch to the full list for details.
+TaskChecklist(title: string, items: {id: string, label: string, done: boolean}[], style?: "list" | "swipe") — Track concrete tasks, tick off completed work, and use the current selection in a follow-up.
 title — Heading that identifies the measure or dataset.
 items — Actionable tasks with stable unique IDs, visible labels and initial completion state. Keep IDs on edits.
+style — Use swipe for a mobile packing list or errands with reversible complete and reopen actions. Default list.
 Use a checklist when the reader can mark tasks complete. Preserve the supplied labels and completion state.
 
 ### Games and guided activities
@@ -351,6 +361,13 @@ view2 = DataTable("Walk lengths", ["Walk","km"], [["North",3],["Park",5]])
 root = Dashboard("Operations review", [view0])
 view0 = StatusBar("Service availability", [{"label":"Monday","status":"operational"},{"label":"Tuesday","status":"degraded","description":"Search delay"}])
 
+root = Dashboard("Operations review", [view0])
+view0 = CostPlanner("Museum visit", "INR", [{"label":"Adult entry","unitPrice":150,"quantity":2},{"label":"Audio guide","unitPrice":60,"quantity":0,"limit":2}])
+
+root = Dashboard("Operations review", [departures, packing])
+departures = StatusSummary("Transit", [{label:"Ferry",status:"warning",detail:"15 minute delay"},{label:"Tram",status:"success",detail:"On schedule"}], "ticker")
+packing = TaskChecklist("Packing", [{id:"pass",label:"Pack the **rail pass**",done:false},{id:"charger",label:"Charge phone",done:true}], "swipe")
+
 root = Dashboard("Operations review", [view0, view1])
 view0 = CandlestickChart("Daily prices", [{"label":"Monday","open":3,"close":4,"low":2,"high":5,"volume":45}])
 view1 = VolumeProfile("Volume by price", "units", [{"priceLow":90,"priceHigh":95,"volume":40},{"priceLow":95,"priceHigh":100,"volume":60}])
@@ -405,6 +422,7 @@ Before finishing, walk your output and verify:
 3. Every $binding appears in at least one component or expression.
 
 - Use SegmentFilter for an immediate local filter, FollowUp with @ApplyChoice for a single saved change, and Form with updateDashboard for several edits at once. Keep the form when updating its summary. Use @ValueForChoice to read a labeled observation.
+- Use CostPlanner for an adjustable estimate with supplied unit prices and currency. Ask for any missing price. Preserve zero quantities for optional items. Use StatusSummary ticker for a compact status strip, and TaskChecklist swipe for a mobile packing list.
 - Use Markdown for prose, instructions and short reports. Write each point once. Use **bold** for a key result and *emphasis* or inline code sparingly in headings, labels, comparisons and cells. Put each list item on a separate line in a body field. Keep links outside controls. Preserve field names, choice values, identifiers, URLs, code and raw data exactly. Use Form or TaskChecklist for interactive inputs.
 - Use Timeline for a chronology, dated itinerary or release plan. Keep exact dates, stable IDs and the other milestones when editing. If only event names are known, use those names as details. Separate events on the same day keep their order.
 - Use Form for several named inputs that must be submitted together. Input changes are drafts. Use intent reply for an answer in chat and updateDashboard for an explicit edit of the active artifact. Keep stable distinct field names and use exact supplied select options.

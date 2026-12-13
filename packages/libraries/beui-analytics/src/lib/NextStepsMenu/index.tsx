@@ -17,6 +17,7 @@ import {
 import { ExpandableActionBar } from "../../vendor/components/motion/expandable-action-bar";
 import { ExpandableChip } from "../../vendor/components/motion/expandable-control";
 import { OverflowActions } from "../../vendor/components/motion/overflow-actions";
+import { SharedLayoutBg } from "../../vendor/components/motion/shared-layout-bg";
 import { NextStepsMenuSchema } from "./schema";
 export const NextStepsMenu = defineComponent({
   name: "NextStepsMenu",
@@ -38,7 +39,21 @@ export const NextStepsMenu = defineComponent({
     }));
     return (
       <Panel title={p.title}>
-        {p.style === "chips" ? (
+        {p.style === "rows" ? (
+          <SharedLayoutBg inset={0} className="space-y-1">
+            {items.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                className="flex w-full items-center justify-between gap-2 rounded-xl p-3 text-left text-sm"
+                onClick={item.onClick}
+              >
+                {item.label}
+                <ArrowRight size={16} aria-hidden />
+              </button>
+            ))}
+          </SharedLayoutBg>
+        ) : p.style === "chips" ? (
           <div className="flex flex-wrap gap-2">
             {items.map((item) => (
               <ExpandableChip

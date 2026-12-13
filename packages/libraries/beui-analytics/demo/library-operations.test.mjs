@@ -191,3 +191,49 @@ test("only a requested gallery gets the current search results, with exact credi
     ]);
   }
 });
+
+test("cost planners validate money, quantities and caps in both kits", async () => {
+  const { CostPlannerSchema } = await server.ssrLoadModule("/src/lib/CostPlanner/schema.ts");
+  const base = { title: "Trip", currency: "INR" };
+  const entry = { label: "Entry", unitPrice: 149.5, quantity: 2, limit: 2 };
+  assert(
+    CostPlannerSchema.safeParse({
+      ...base,
+      items: [entry, { ...entry, label: "Guide", quantity: 0 }],
+    }).success,
+  );
+  for (const items of [
+    [entry, entry],
+    [{ ...entry, unitPrice: -1 }],
+    [{ ...entry, quantity: 3 }],
+    [{ ...entry, unitPrice: 2.321 }],
+    [{ ...entry, quantity: 0.5 }],
+  ]) {
+    assert(!CostPlannerSchema.safeParse({ ...base, items }).success);
+  }
+  const dash = await server.ssrLoadModule("/src/generated/dashboard.spec.json");
+  assert.equal(
+    dash.default.components.CostPlanner.signature,
+    spec.components.CostPlanner.signature,
+  );
+});
+test("each preview's try example resolves to its registered block", async () => {
+  const { examplePrompts } = await server.ssrLoadModule("/demo/examples.ts");
+  const { dictionary } = await server.ssrLoadModule("/demo/component-guide.ts");
+  const parser = createParser(spec.schema, spec.root);
+  for (const [slug, question] of Object.entries(examplePrompts)) {
+    const entry = dictionary.find((item) => item.slug === slug);
+    assert(entry && question.trim(), slug);
+    const { examples, chat } = entry.integration;
+    const parsed = parser.parse("root = Conversation([demo])\ndemo = " + examples[0]);
+    assert.deepEqual(parsed.meta.errors, [], slug);
+    const block = parsed.root.props.blocks[0];
+    assert.equal(block.typeName, chat[0]);
+    const { dataSchemas } = await server.ssrLoadModule("/src/lib/schemas.ts");
+    const { chatSchemas } = await server.ssrLoadModule("/src/lib/chat/schemas.ts");
+    assert(
+      (chatSchemas[block.typeName] ?? dataSchemas[block.typeName]).safeParse(block.props).success,
+      slug,
+    );
+  }
+});

@@ -11,10 +11,10 @@ export const TabbedNotesSchema = z.object({
       "Ordered, named panels containing the person’s actual information. Labels support inline emphasis. Use Markdown with line breaks in each body for paragraphs and lists.",
     ),
   style: z
-    .enum(["tabs", "reorder", "compact", "rail"])
+    .enum(["tabs", "reorder", "compact", "rail", "sidebar", "dock"])
     .optional()
     .describe(
-      "Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence.",
+      "Use reorder for movable tabs, compact for icon tabs or rail for a navigable sequence. Use sidebar for named chapters and dock for a numbered day-by-day guide.",
     ),
 });
 export type TabbedNotesProps = z.infer<typeof TabbedNotesSchema>;

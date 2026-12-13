@@ -103,6 +103,43 @@ async function research() {
   assert.equal(await figures.getByRole("link").count(), 2);
   assert((await blocks.locator('a[href^="http"]').count()) >= 2);
 }
+async function variants() {
+  const checks = [
+    ["Chat", "Swipe through packing", "TaskChecklist", "swipe", "passport"],
+    ["Chat", "Review travel alerts", "UpdateStack", "inbox", "09:15"],
+    ["Chat", "View status ticker", "StatusSummary", "ticker", "email"],
+    ["Travel", "Three-day guide", "TabbedNotes", "dock", "College Street"],
+    ["Travel", "Field trip chapters", "TabbedNotes", "sidebar", "Gate 4"],
+  ];
+  for (const [workspace, label, type, style, word] of checks) {
+    await page.goto(new URL("?page=" + workspace, base).href);
+    await page.getByRole("button", { name: label, exact: true }).click();
+    const { program } = await turn(() => page.getByPlaceholder("Message Claude…").press("Enter"));
+    assert(program.includes(type + "("), label);
+    assert(program.includes('"' + style + '"'), label + " needs " + style);
+    assert(program.toLowerCase().includes(word.toLowerCase()), label + " missing " + word);
+    await blocks.locator(":scope > *").first().waitFor();
+    console.log("Verified", label, style);
+  }
+}
+async function estimate() {
+  await page.goto(new URL("?page=Chat", base).href);
+  await page.getByRole("button", { name: "Plan a visit budget" }).click();
+  const input = page.getByPlaceholder("Message Claude…");
+  const { program } = await turn(() => input.press("Enter"));
+  assert.match(program, /CostPlanner\(/);
+  await blocks.getByRole("button", { name: "Add", exact: true }).click();
+  await blocks.getByRole("button", { name: "Use estimate" }).click();
+  assert.match(await input.inputValue(), /360\.00/);
+  await input.fill(
+    "Use the quantities I just picked and show my current total in a metric card. Keep the currency.",
+  );
+  const followUp = await turn(() => input.press("Enter"));
+  assert.match(followUp.program, /Metric\(/);
+  assert.match(followUp.program, /360/);
+  await blocks.getByText(/360/).first().waitFor();
+  console.log("Confirmed the clicked estimate reached the next model turn.");
+}
 async function howrah() {
   await page.goto(new URL("?page=Chat", base).href);
   const { results, program } = await ask(
@@ -163,7 +200,8 @@ async function howrah() {
 }
 try {
   const chosen = process.argv.slice(2);
-  for (const test of [kolkata, research, howrah])
+  if (chosen.includes("variants")) await variants();
+  for (const test of [kolkata, research, howrah, estimate])
     if (!chosen.length || chosen.includes(test.name)) await test();
   assert.deepEqual(errors, []);
 } finally {

@@ -6,6 +6,8 @@ import { InlineMarkdownRenderer } from "../../components/InlineMarkdownRenderer"
 import { markdownText } from "../../components/InlineMarkdownRenderer/markdownText";
 import { MarkDownRenderer } from "../../components/MarkDownRenderer";
 import { Panel } from "../../components/Panel";
+import { BounceSidebar } from "../../vendor/components/motion/bounce-sidebar";
+import { Dock, DockItem } from "../../vendor/components/motion/dock";
 import { ExpandableTabs } from "../../vendor/components/motion/expandable-tabs";
 import { MorphingTabs } from "../../vendor/components/motion/morphing-tabs";
 import { PreviewRail } from "../../vendor/components/motion/preview-rail";
@@ -28,6 +30,44 @@ export const TabbedNotes = defineComponent({
       content: <MarkDownRenderer textMarkdown={item.body} />,
       icon: <FileText />,
     }));
+    if (p.style === "sidebar" || p.style === "dock") {
+      const current = items[Number(active)] ?? items[0];
+      const sidebar = p.style === "sidebar";
+      return (
+        <Panel title={p.title}>
+          <div className={sidebar ? "flex flex-wrap items-start gap-4" : "space-y-3"}>
+            {sidebar ? (
+              <BounceSidebar
+                ariaLabel={markdownText(p.title)}
+                className="min-w-0 flex-[1_1_10rem]"
+                items={items.map((item) => ({ id: item.id, label: item.displayLabel }))}
+                value={current.id}
+                onValueChange={setActive}
+              />
+            ) : (
+              <div className="max-w-full overflow-x-auto py-1">
+                <Dock className="shadow-none" size={36}>
+                  {items.map((item, i) => (
+                    <DockItem
+                      key={item.id}
+                      aria-label={item.label}
+                      active={current.id === item.id}
+                      onClick={() => setActive(item.id)}
+                    >
+                      <span className="text-sm tabular-nums">{i + 1}</span>
+                    </DockItem>
+                  ))}
+                </Dock>
+              </div>
+            )}
+            <div className="min-w-0 flex-[3_1_18rem] space-y-2" aria-live="polite">
+              <h4 className="font-semibold">{current.displayLabel}</h4>
+              {current.content}
+            </div>
+          </div>
+        </Panel>
+      );
+    }
     if (p.style === "rail")
       return (
         <Panel title={p.title}>
