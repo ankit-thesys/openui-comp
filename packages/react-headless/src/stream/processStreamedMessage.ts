@@ -1,305 +1,200 @@
-import { AssistantMessage, EventType, Message, StreamProtocolAdapter, ToolMessage } from "../types";
+import {
+  type AssistantMessage,
+  EventType,
+  type StreamProtocolAdapter,
+  type ToolCall,
+} from "../types";
 import { agUIAdapter } from "./adapters";
+import { type AgentStateCallbacks, createAgentState } from "./aguiState";
+import { createTranscript, type TranscriptCallbacks } from "./transcript";
 
-/**
- * @inline
- */
-interface Parameters {
+/** @inline */
+interface Parameters extends TranscriptCallbacks, AgentStateCallbacks {
   response: Response;
-  /** A function that creates a new message in the thread (assistant or tool). */
-  createMessage: (message: Message) => void;
-  /** A function that updates an existing message in the thread (matched by id). */
-  updateMessage: (message: Message) => void;
-  /**
-   * Marks a tool call as executing (args closed, awaiting result). Wired to the
-   * store's `executingToolCallIds` set so `pairToolActivity` can report the
-   * `"executing"` status. Optional — defaults to a no-op for standalone use.
-   */
   markToolExecuting?: (toolCallId: string) => void;
-  /** Clears a tool call from the executing set (result landed or errored). */
   clearToolExecuting?: (toolCallId: string) => void;
-  /** The adapter to use for parsing the stream */
   adapter?: StreamProtocolAdapter;
 }
 
-/**
- * @category Utilities
- */
-export const processStreamedMessage = async ({
-  response,
-  createMessage,
-  updateMessage,
-  markToolExecuting = () => {},
-  clearToolExecuting = () => {},
-  adapter = agUIAdapter(),
-}: Parameters): Promise<AssistantMessage | void> => {
-  let currentMessage: AssistantMessage = {
-    id: crypto.randomUUID(),
-    role: "assistant",
-    content: "",
-    toolCalls: [],
-  };
+/** @category Utilities */
+export const processStreamedMessage = async (
+  params: Parameters,
+): Promise<AssistantMessage | void> => {
+  const { response, adapter = agUIAdapter(), markToolExecuting, clearToolExecuting } = params;
+  const transcript = createTranscript(params);
+  const { byId, put } = transcript;
+  const applyAgentEvent = createAgentState(params, transcript);
 
-  let isFirst = true;
+  let textId: string | undefined;
+  let textRole: "assistant" | "user" | "developer" | "system" = "assistant";
+  let assistantId: string | undefined;
+  let chunkCallId: string | undefined;
+  const calls = new Map<string, string>();
+  const results = new Map<string, string>();
+  const inFlight = new Set<string>();
 
-  // The wire message-item id whose text currently streams into currentMessage.
-  let currentTextItemId: string | null = null;
+  // Some adapters use step-local ids (for example "vercel-ai-message-1").
+  // A new run must not append its answer to an earlier turn with the same id.
+  const priorIds = new Set(byId.keys());
+  const localIds = new Map<string, string>();
+  function localId(id: string) {
+    if (!priorIds.has(id)) return id;
+    if (!localIds.has(id)) localIds.set(id, crypto.randomUUID());
+    return localIds.get(id)!;
+  }
 
-  // Tool messages by toolCallId, so repeated TOOL_CALL_RESULTs for the same
-  // call UPDATE one message in place instead of duplicating it.
-  const toolMessagesByCallId = new Map<string, ToolMessage>();
-
-  // Tool calls that have started but not yet received a result. On RUN_ERROR
-  // these are surfaced as errored tool messages instead of being left hanging.
-  const inFlightToolCallIds = new Set<string>();
-
-  let rafId: number | null = null;
-  const debouncedUpdate = (msg: AssistantMessage) => {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(() => {
-      updateMessage(msg);
-      rafId = null;
-    });
-  };
-
-  /** Flush the open assistant and start a fresh one (interleaved segments). */
-  const startNewAssistantSegment = () => {
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-      if (!isFirst) updateMessage(currentMessage);
+  function indexHistory() {
+    calls.clear();
+    results.clear();
+    for (const message of byId.values()) {
+      if (message.role === "tool") results.set(message.toolCallId, message.id);
+      if (message.role === "assistant")
+        message.toolCalls?.forEach((tc) => calls.set(tc.id, message.id));
     }
-    currentMessage = {
-      id: crypto.randomUUID(),
-      role: "assistant",
-      content: "",
-      toolCalls: [],
+  }
+  function assistant(id = assistantId): AssistantMessage {
+    const existing = id && byId.get(id);
+    if (existing && existing.role === "assistant") return existing;
+    return { id: id ?? crypto.randomUUID(), role: "assistant", content: "", toolCalls: [] };
+  }
+
+  function beginText(id: string | undefined, role: typeof textRole = "assistant") {
+    if (id !== textId || role !== textRole) {
+      textId = id;
+      textRole = role;
+      assistantId = role === "assistant" && id ? localId(id) : undefined;
+    }
+  }
+
+  function appendText(delta: string) {
+    if (!delta) return;
+    if (textRole !== "assistant") {
+      textId ??= crypto.randomUUID();
+      const id = localId(textId);
+      const previous = byId.get(id);
+      const content = typeof previous?.content === "string" ? previous.content : "";
+      put({ id, role: textRole, content: content + delta });
+      return;
+    }
+    let message = assistant();
+    // Some providers reuse one wire id for prose on both sides of a tool call.
+    if (message.toolCalls?.length) message = assistant(crypto.randomUUID());
+    assistantId = message.id;
+    put({ ...message, content: (message.content ?? "") + delta });
+  }
+
+  function appendCall(id: string, name: string | undefined, delta: string, parent?: string) {
+    const existing = calls.get(id);
+    const message = assistant(existing ?? (parent ? localId(parent) : assistantId));
+    const toolCalls = [...(message.toolCalls ?? [])];
+    const index = toolCalls.findIndex((tc) => tc.id === id);
+    const previous = toolCalls[index];
+    const call: ToolCall = {
+      ...previous,
+      id,
+      type: "function",
+      function: {
+        name: previous?.function.name || name || "",
+        arguments: (previous?.function.arguments ?? "") + delta,
+      },
     };
-    isFirst = true;
-    currentTextItemId = null;
-  };
-
-  const messageHasBody = (msg: AssistantMessage) =>
-    (msg.content?.length ?? 0) > 0 || (msg.toolCalls?.length ?? 0) > 0;
-
-  /** Publish the open assistant only once it has text or tool calls — never an empty shell. */
-  const commitCurrentMessage = () => {
-    if (isFirst) {
-      if (!messageHasBody(currentMessage)) return;
-      createMessage(currentMessage);
-      isFirst = false;
+    if (index === -1) {
+      calls.set(id, message.id);
+      inFlight.add(id);
+      assistantId = message.id;
+      toolCalls.push(call);
     } else {
-      debouncedUpdate(currentMessage);
+      toolCalls[index] = call;
     }
-  };
+    put({ ...message, toolCalls });
+  }
 
-  for await (const event of adapter.parse(response)) {
-    switch (event.type) {
-      // TEXT_MESSAGE_CHUNK and TEXT_MESSAGE_CONTENT are very similar events but TEXT_MESSAGE_CHUNK
-      // optionally allows for a role change. Since we don't support role changes in processMessage
-      // right now, we treat both the same.
-      case EventType.TEXT_MESSAGE_CHUNK:
-      case EventType.TEXT_MESSAGE_CONTENT: {
-        // Ignore empty deltas — a zero-length content event after tools would
-        // otherwise open a blank assistant segment that shadows the real answer
-        // (common around parallel tool calls when a new message item is opened).
-        if (!event.delta) break;
-        // Some adapters (LangGraph / ChatOpenAI Responses) keep one wire
-        // messageId for a whole model step even when Responses interleaved
-        // several message items. Text after tools means a new segment — same
-        // split Responses adapters express via a new TEXT_MESSAGE_START id.
-        if ((currentMessage.toolCalls?.length ?? 0) > 0) {
-          startNewAssistantSegment();
-        }
-        currentMessage = {
-          ...currentMessage,
-          content: (currentMessage.content || "") + event.delta,
-        };
-        break;
-      }
+  function closeChunkCall() {
+    if (chunkCallId && inFlight.has(chunkCallId)) markToolExecuting?.(chunkCallId);
+    chunkCallId = undefined;
+  }
 
-      case EventType.TOOL_CALL_START:
-        inFlightToolCallIds.add(event.toolCallId);
-        currentMessage = {
-          ...currentMessage,
-          toolCalls: [
-            ...(currentMessage.toolCalls || []),
-            {
-              id: event.toolCallId,
-              type: "function",
-              function: {
-                name: event.toolCallName,
-                arguments: "",
-              },
-            },
-          ],
-        };
-        break;
-
-      case EventType.TOOL_CALL_END:
-        // Args have finished arriving → the call is now executing (awaiting its
-        // result), not "streaming". Previously this event was dropped and
-        // completion was faked from "did assistant text start".
-        markToolExecuting(event.toolCallId);
-        break;
-
-      case EventType.TOOL_CALL_ARGS:
-        if (currentMessage.toolCalls) {
-          const toolCalls = [...currentMessage.toolCalls];
-          const toolCallIndex = toolCalls.findIndex((tc) => tc.id === event.toolCallId);
-          if (toolCallIndex !== -1) {
-            const currentToolCall = toolCalls[toolCallIndex];
-            if (currentToolCall) {
-              toolCalls[toolCallIndex] = {
-                id: currentToolCall.id,
-                type: "function",
-                function: {
-                  name: currentToolCall.function.name,
-                  arguments: currentToolCall.function.arguments + event.delta,
-                },
-              };
-              currentMessage = { ...currentMessage, toolCalls };
-            }
+  try {
+    for await (const event of adapter.parse(response)) {
+      switch (event.type) {
+        case EventType.TEXT_MESSAGE_START:
+          beginText(event.messageId, event.role);
+          break;
+        case EventType.TEXT_MESSAGE_CHUNK:
+          if (event.messageId !== undefined || event.role !== undefined) {
+            beginText(
+              event.messageId ?? textId,
+              event.role ?? (event.messageId === textId ? textRole : "assistant"),
+            );
           }
+          appendText(event.delta ?? "");
+          break;
+        case EventType.TEXT_MESSAGE_CONTENT:
+          if (event.messageId && event.messageId !== textId) beginText(event.messageId);
+          appendText(event.delta);
+          break;
+        case EventType.TEXT_MESSAGE_END:
+          textRole = "assistant";
+          break;
+        case EventType.TOOL_CALL_START:
+          closeChunkCall();
+          appendCall(event.toolCallId, event.toolCallName, "", event.parentMessageId);
+          break;
+        case EventType.TOOL_CALL_ARGS:
+          if (calls.has(event.toolCallId)) appendCall(event.toolCallId, undefined, event.delta);
+          break;
+        case EventType.TOOL_CALL_END:
+          if (chunkCallId === event.toolCallId) chunkCallId = undefined;
+          markToolExecuting?.(event.toolCallId);
+          break;
+        case EventType.TOOL_CALL_CHUNK: {
+          const id = event.toolCallId ?? chunkCallId;
+          if (!id) throw new Error("First AG-UI tool chunk requires a toolCallId");
+          if (id !== chunkCallId) closeChunkCall();
+          chunkCallId = id;
+          appendCall(id, event.toolCallName, event.delta ?? "", event.parentMessageId);
+          break;
         }
-        break;
-
-      case EventType.TOOL_CALL_CHUNK: {
-        // Combined convenience form of START + ARGS (AG-UI). Some servers emit
-        // only chunks instead of the explicit START/ARGS/END triad; without
-        // this case their tool calls would be silently dropped. Lazily START on
-        // the first chunk carrying an id, fill the name if it arrives on a later
-        // chunk, and append any `delta` as ARGS. (No END is implied — a
-        // chunk-only call stays "streaming" until its result lands.)
-        const id = event.toolCallId;
-        if (!id) break;
-        const toolCalls = [...(currentMessage.toolCalls || [])];
-        let index = toolCalls.findIndex((tc) => tc.id === id);
-        if (index === -1) {
-          inFlightToolCallIds.add(id);
-          toolCalls.push({
-            id,
-            type: "function",
-            function: { name: event.toolCallName ?? "", arguments: "" },
-          });
-          index = toolCalls.length - 1;
+        case EventType.TOOL_CALL_RESULT: {
+          const { toolCallId, content } = event;
+          if (chunkCallId === toolCallId) closeChunkCall();
+          clearToolExecuting?.(toolCallId);
+          inFlight.delete(toolCallId);
+          const failure = event as { isError?: boolean; error?: string };
+          const error = failure.error || (failure.isError ? content : undefined);
+          const id =
+            results.get(toolCallId) ??
+            (event.messageId ? localId(event.messageId) : crypto.randomUUID());
+          results.set(toolCallId, id);
+          put({ id, role: "tool", toolCallId, content, ...(error && { error }) });
+          break;
         }
-        const existing = toolCalls[index];
-        if (existing) {
-          toolCalls[index] = {
-            id: existing.id,
-            type: "function",
-            function: {
-              name: existing.function.name || event.toolCallName || "",
-              arguments: existing.function.arguments + (event.delta ?? ""),
-            },
-          };
-          currentMessage = { ...currentMessage, toolCalls };
+        case EventType.MESSAGES_SNAPSHOT:
+          transcript.snapshot(event.messages);
+          priorIds.clear();
+          localIds.clear();
+          indexHistory();
+          inFlight.forEach((id) => clearToolExecuting?.(id));
+          inFlight.clear();
+          textRole = "assistant";
+          assistantId = textId = chunkCallId = undefined;
+          applyAgentEvent(event);
+          break;
+        case EventType.RUN_ERROR: {
+          const raw = event.message || event["error"] || "Stream error";
+          throw new Error(typeof raw === "string" ? raw : JSON.stringify(raw));
         }
-        break;
-      }
-
-      case EventType.TEXT_MESSAGE_START: {
-        // A DIFFERENT item id after content/tool calls have accumulated means
-        // the model opened a new output message item — interleaving prose with
-        // tool calls (several sections in one run). Split into a fresh assistant
-        // message so the live structure matches what reload reconstructs from
-        // storage
-        const startId = (event as { messageId?: string }).messageId ?? null;
-        const hasBody =
-          (currentMessage.content?.length ?? 0) > 0 || (currentMessage.toolCalls?.length ?? 0) > 0;
-        if (hasBody && startId !== currentTextItemId) {
-          startNewAssistantSegment();
-        }
-        currentTextItemId = startId;
-        break;
-      }
-
-      case EventType.TOOL_CALL_RESULT: {
-        // Result landed → no longer executing / in flight.
-        clearToolExecuting(event.toolCallId);
-        inFlightToolCallIds.delete(event.toolCallId);
-
-        // The call this result answers may still be waiting on the debounced
-        // assistant update (server-side tools stream their call and result
-        // back to back). Publish it first, or the result briefly pairs with no
-        // call and renders as a nameless tool — for as long as the frame is
-        // deferred, which in a background tab is until it's shown again.
-        if (rafId !== null) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-          updateMessage(currentMessage);
-        }
-
-        // Surface a failure onto the @ag-ui/core ToolMessage.error field. The
-        // TOOL_CALL_RESULT schema is `passthrough`, so adapters may carry an
-        // `isError` flag and/or `error` string; map either onto `error` so the
-        // selector can emit `status:"error"` (the previously-dead error branch
-        // in ToolResult lights up). Absent any failure signal it stays a
-        // success — no regression vs. today.
-        const failed = event as unknown as { isError?: boolean; error?: string };
-        const errorText =
-          failed.isError === true || (typeof failed.error === "string" && failed.error.length > 0)
-            ? (failed.error ?? event.content)
-            : undefined;
-
-        // Upsert the tool message for this toolCallId. First result → create;
-        // any subsequent result for the same call → update the same message in
-        // place (no duplicates).
-        const existing = toolMessagesByCallId.get(event.toolCallId);
-        if (existing) {
-          const updated: ToolMessage = {
-            ...existing,
-            content: event.content,
-            ...(errorText ? { error: errorText } : {}),
-          };
-          toolMessagesByCallId.set(event.toolCallId, updated);
-          updateMessage(updated);
-        } else {
-          const toolMessage: ToolMessage = {
-            id: crypto.randomUUID(),
-            role: "tool",
-            toolCallId: event.toolCallId,
-            content: event.content,
-            ...(errorText ? { error: errorText } : {}),
-          };
-          toolMessagesByCallId.set(event.toolCallId, toolMessage);
-          createMessage(toolMessage);
-        }
-        continue; // skip the trailing isFirst/update logic — this event doesn't touch currentMessage
-      }
-
-      case EventType.RUN_ERROR: {
-        const raw = (event as any).message || (event as any).error || "Stream error";
-        const errorText = typeof raw === "string" ? raw : JSON.stringify(raw);
-
-        // RUN_ERROR carries no toolCallId. Clear the executing flag for any
-        // tool call still in flight (started, no result yet) so it doesn't spin
-        // forever, but do NOT synthesize an empty-content tool message for it —
-        // an empty result would blank an in-flight renderer (e.g. an artifact
-        // skeleton). A call that already streamed a result was removed from the
-        // in-flight set on TOOL_CALL_RESULT, so it keeps its delivered content.
-        // The failure surfaces as the thread-level error thrown below.
-        for (const toolCallId of inFlightToolCallIds) {
-          clearToolExecuting(toolCallId);
-        }
-        inFlightToolCallIds.clear();
-
-        throw new Error(errorText);
+        default:
+          applyAgentEvent(event);
       }
     }
-
-    commitCurrentMessage();
+    closeChunkCall();
+    const last = assistantId ? byId.get(assistantId) : undefined;
+    return last?.role === "assistant" ? last : undefined;
+  } catch (error) {
+    inFlight.forEach((id) => clearToolExecuting?.(id));
+    throw error;
+  } finally {
+    transcript.flush();
   }
-
-  if (rafId !== null) {
-    // flush any update
-    cancelAnimationFrame(rafId);
-    updateMessage(currentMessage);
-  } else if (isFirst && messageHasBody(currentMessage)) {
-    // Last event was a no-op (e.g. empty delta) after body landed in memory only.
-    createMessage(currentMessage);
-  }
-
-  return currentMessage;
 };

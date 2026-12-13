@@ -91,6 +91,7 @@
   },
   "dependencies": {
     "@ag-ui/core": "^0.0.53",
-    "@openuidev/observability": "workspace:^"
+    "@openuidev/observability": "workspace:^",
+    "fast-json-patch": "^3.1.3"
   }
 }
