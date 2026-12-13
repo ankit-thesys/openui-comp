@@ -1,6 +1,7 @@
 // One real development artifact, created and then edited through the running app.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+const formId = process.env.BEUI_TEST_FORM_ID;
 const base = process.env.BEUI_DEMO_URL || "http://127.0.0.1:4389/";
 const browser = await chromium.launch({ channel: "chrome" });
 const recording = process.env.BEUI_RECORD_DIR;
@@ -24,6 +25,7 @@ async function turn(start) {
   assert(res.ok(), await res.text());
   const events = (await res.text()).trim().split("\n").map(JSON.parse);
   assert.equal(events.at(-1).type, "run.completed", JSON.stringify(events.at(-1)));
+  console.log("Model", events.find((e) => e.type === "run.model")?.model);
   const writes = events.filter((e) => e.type === "tool.result" && e.artifact);
   console.log(
     "tools",
@@ -43,28 +45,48 @@ const identifier = (r) => {
   assert.equal(r.writes.length, 1);
   return r.writes[0].artifact;
 };
+async function checkMetric(board, site, percent) {
+  const metric = board
+    .locator(".ba-panel")
+    .filter({ hasText: /Active site/i })
+    .filter({ hasText: site })
+    .locator(".ba-number")
+    .first();
+  // beUI starts counting only once this metric is visible, which can be below the form.
+  await metric.scrollIntoViewIfNeeded();
+  await metric.filter({ hasText: new RegExp("^" + percent + "$") }).waitFor();
+}
 async function load(id, site, percent) {
   await check.goto(new URL("?page=Dashboard&artifact=" + encodeURIComponent(id), base).href);
   const board = check.locator(".ba-board");
   await board.getByText("Nia Vale", { exact: false }).first().waitFor();
-  if (site)
-    await board
-      .locator(".ba-panel")
-      .filter({ hasText: new RegExp("Active site", "i") })
-      .filter({ hasText: site })
-      .filter({ hasText: percent })
-      .first()
-      .waitFor();
+  if (site) await checkMetric(board, site, percent);
   await check.getByText("Saved in Thesys Cloud", { exact: true }).waitFor();
+  if (formId) {
+    assert.equal(id, formId);
+    await board.getByRole("form").first().waitFor();
+    const saved = await board.innerText();
+    for (const label of ["Ember Pier", "Taro Reed", "17", "East", "checked"])
+      assert(
+        saved.toLowerCase().includes(label.toLowerCase()),
+        "Missing " + label + " in " + saved,
+      );
+  }
   console.log("Reopened stored dashboard", id, site || "baseline", percent || "");
 }
 try {
-  await page.goto(new URL("?page=Chat", base).href);
+  const url = new URL("?page=Chat", base);
+  if (formId) url.searchParams.set("artifact", formId);
+  await page.goto(url.href);
   const created = identifier(
     await ask(
-      'Create and save a dashboard titled "Dispatch choice board". Use these exact observations: Alder completed 8 of 32, Birch completed 21 of 28. Show both in a small table. Include a separate handoff note naming the coordinator Nia Vale.',
+      (formId
+        ? "Update the attached Dispatch form test dashboard in place. Keep the dispatch form, summary with Taro Reed and Ember Pier note intact. Add or refresh a single site performance section. Remove any previous active site metric and site buttons until I choose a site."
+        : 'Create and save a dashboard titled "Dispatch choice board".') +
+        " Use these exact observations: Alder completed 8 of 32, Birch completed 21 of 28. Show both in a small table. Include a separate handoff note naming the coordinator Nia Vale.",
     ),
   );
+  if (formId) assert.equal(created.id, formId);
   await load(created.id);
   assert.equal(new URL(page.url()).searchParams.get("page"), "Chat");
   const picker = await ask(
@@ -82,7 +104,7 @@ try {
   assert.notEqual(revised.version, created.version);
   await load(created.id, "Birch", "75%");
   await page.getByRole("button", { name: "View saved dashboard" }).last().click();
-  await page.locator(".ba-board").getByText("75%", { exact: true }).first().waitFor();
+  await checkMetric(page.locator(".ba-board"), "Birch", "75%");
   await page.getByText("Saved in Thesys Cloud", { exact: true }).waitFor();
   const applied = await turn(() =>
     page
@@ -115,7 +137,7 @@ try {
   assert.notEqual(chatRevision.version, last.version);
   await load(created.id, "Birch", "75%");
   await page.getByRole("button", { name: "View saved dashboard" }).last().click();
-  await page.locator(".ba-board").getByText("75%", { exact: true }).first().waitFor();
+  await checkMetric(page.locator(".ba-board"), "Birch", "75%");
   console.log(
     "Verified",
     created.id,

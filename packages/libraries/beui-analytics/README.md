@@ -40,7 +40,7 @@ Chat and Travel default to Claude Sonnet 5.5. A live reply reports the provider 
 
 Both kits expose `Form(title, fields, submitLabel, intent)`. Give each text, number, select, date or checkbox field its own stable name and visible label. Selects take an options list. Fields can be required and can have an initial value. Submitting dispatches the OpenUI continue-conversation action with the named form’s state. Text stays text, numbers stay numeric and checkboxes stay boolean. An empty optional number is null.
 
-Use `reply` to continue in chat and `updateDashboard` to apply all values in one edit to the attached dashboard. Run `pnpm test:live-form` with the local server running to exercise both submissions and read back the saved revisions from Thesys development.
+Use `reply` to continue in chat and `updateDashboard` to apply all values in one edit to the attached dashboard. Run `pnpm test:live-form` with the local server running to exercise both submissions and read back the saved revisions from Thesys development. To test choices on that same development artifact, copy its reported ID into `BEUI_TEST_FORM_ID=<artifact-id> pnpm test:live-artifact-choice`. The choice test checks the dispatch form and summary after each saved revision.
 
 ## Choices and saved dashboards
 
