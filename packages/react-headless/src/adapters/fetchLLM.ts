@@ -41,9 +41,9 @@ export function fetchLLM({
           ...headers,
         },
         body: JSON.stringify({
-          ...body,
           tools: [],
           context: [],
+          ...body,
           threadId,
           runId,
           messages: messageFormat.toApi(messages),
