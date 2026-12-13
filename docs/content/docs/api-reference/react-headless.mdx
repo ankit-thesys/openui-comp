@@ -99,9 +99,12 @@ type ThreadState = {
   isRunning: boolean;
   isLoadingMessages: boolean;
   threadError: Error | null;
+  agentState: unknown;
+  interrupts: AGUIInterrupt[];
 };
 
 type ThreadActions = {
+  resumeRun: (responses: AGUIResume[]) => Promise<void>;
   processMessage: (message: CreateMessage) => Promise<void>;
   appendMessages: (...messages: Message[]) => void;
   updateMessage: (message: Message) => void;
@@ -139,7 +142,7 @@ function openAIAdapter(): StreamProtocolAdapter; // OpenAI Chat Completions stre
 function openAIResponsesAdapter(): StreamProtocolAdapter; // OpenAI Responses stream
 function openAIReadableStreamAdapter(): StreamProtocolAdapter; // OpenAI ReadableStream
 function vercelAIAdapter(): StreamProtocolAdapter; // Vercel AI SDK v6 or v7 UIMessage stream
-function agUIAdapter(): StreamProtocolAdapter; // AG-UI protocol stream
+function agUIAdapter(options?: AGUIAdapterOptions): StreamProtocolAdapter; // AG-UI protocol stream
 function langGraphAdapter(options?: LangGraphAdapterOptions): StreamProtocolAdapter; // LangGraph named-event SSE
 function eveAdapter(options?: EveAdapterOptions): StreamProtocolAdapter; // Vercel Eve NDJSON session stream
 ```

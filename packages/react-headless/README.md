@@ -113,6 +113,9 @@ function ChatMessages() {
 | `isRunning` | `boolean` | Whether the model is currently streaming |
 | `isLoadingMessages` | `boolean` | Whether messages are being fetched |
 | `threadError` | `Error \| null` | Error from the last operation |
+| `agentState` | `unknown` | Shared AG-UI state after snapshots and JSON Patch updates |
+| `interrupts` | `AGUIInterrupt[]` | Pending requests for input on this thread |
+| `resumeRun(responses)` | `(AGUIResume[]) => Promise<void>` | Answer all pending interrupts in one new run |
 | `processMessage(msg)` | `(msg) => Promise<void>` | Send a message and stream the response |
 | `cancelMessage()` | `() => void` | Abort the current stream |
 | `appendMessages(...msgs)` | `(...msgs) => void` | Append messages locally |
@@ -186,7 +189,7 @@ const llm = fetchLLM({ url: "/api/chat", streamAdapter: openAIAdapter() });
 
 | Adapter | Description |
 | :--- | :--- |
-| `agUIAdapter()` | Parses AG-UI SSE events (`data: {json}\n`) |
+| `agUIAdapter()` | Parses AG-UI SSE events and accepts an optional `{ onEvent }` callback |
 | `openAIAdapter()` | Parses OpenAI Chat Completions streaming (`ChatCompletionChunk`) |
 | `openAIResponsesAdapter()` | Parses OpenAI Responses API streaming (`ResponseStreamEvent`) |
 | `openAIReadableStreamAdapter()` | Parses OpenAI SDK's `Stream.toReadableStream()` NDJSON output |

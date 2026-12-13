@@ -71,7 +71,14 @@ The object `AgentInterface` calls when the user sends a message.
 
 ```ts
 interface ChatLLM {
-  send(params: { threadId: string; messages: Message[]; signal: AbortSignal }): Promise<Response>;
+  initialState?: unknown;
+  send(params: {
+    threadId: string;
+    messages: Message[];
+    signal: AbortSignal;
+    state?: unknown;
+    resume?: AGUIResume[];
+  }): Promise<Response>;
   streamProtocol: StreamProtocolAdapter;
 }
 ```
@@ -113,12 +120,16 @@ fetch(url, {
   method: "POST",
   headers: { "Content-Type": "application/json", ...headers },
   body: JSON.stringify({
-    ...body,
     tools: [],
     context: [],
+    ...body,
+    ...(state !== undefined && { state }),
+    ...(resume && { resume }),
     threadId,
     runId,
-    messages: messageFormat.toApi(messages),
+    messages: messageFormat.toApi(
+      messages.filter((m) => m.role !== "activity" && m.role !== "reasoning"),
+    ),
   }),
   signal, // wired to the UI's cancel/stop control
 });
@@ -355,7 +366,7 @@ interface StreamProtocolAdapter {
 }
 ```
 
-`fetchLLM` calls `parse` on the `Response` your route returns and consumes the yielded AG-UI events. All seven bundled adapters are factories you call to get an instance — `agUIAdapter()`, `openAIAdapter()`, `openAIReadableStreamAdapter()`, `openAIResponsesAdapter()`, `vercelAIAdapter()`, `langGraphAdapter()`, `eveAdapter()`; only `langGraphAdapter()` and `eveAdapter()` accept options.
+`fetchLLM` calls `parse` on the `Response` your route returns and consumes the yielded AG-UI events. All seven bundled adapters are factories you call to get an instance — `agUIAdapter()`, `openAIAdapter()`, `openAIReadableStreamAdapter()`, `openAIResponsesAdapter()`, `vercelAIAdapter()`, `langGraphAdapter()`, `eveAdapter()`. `agUIAdapter()`, `langGraphAdapter()` and `eveAdapter()` accept options.
 
 <Callout type="info">
   The line-oriented adapters log and skip malformed lines. `vercelAIAdapter()` delegates validation
@@ -388,8 +399,60 @@ import { agUIAdapter, fetchLLM } from "@openuidev/react-ui";
 const llm = fetchLLM({ url: "/api/chat", streamAdapter: agUIAdapter() });
 ```
 
-- **Wire shape:** Server-Sent Events whose `data:` payload is already a serialized AG-UI event (`data: {"type":"TEXT_MESSAGE_CONTENT",…}`). `[DONE]` sentinels and blank lines are ignored.
+- **Wire shape:** Server-Sent Events whose `data:` payload is already a serialized AG-UI event (`data: {"type":"TEXT_MESSAGE_CONTENT",…}`). The space after `data:` is optional. Multiple data fields in one event are joined with newlines. `[DONE]` ends the stream.
 - **When to use:** Your route does the provider translation itself and emits AG-UI events directly. This is the lowest-overhead option when you control the backend — no per-provider parsing in the browser. It pairs naturally with `identityMessageFormat`, since both sides already speak AG-UI.
+
+Pass `onEvent` to observe the original events, including custom events and step progress.
+
+```tsx
+import { agUIAdapter, EventType, fetchLLM } from "@openuidev/react-ui";
+
+const llm = fetchLLM({
+  url: "/api/chat",
+  body: { state: { page: 1 }, context: [{ description: "Locale", value: "en-IN" }] },
+  streamAdapter: agUIAdapter({
+    onEvent(event) {
+      if (event.type === EventType.STEP_STARTED) console.log(event.stepName);
+      if (event.type === EventType.CUSTOM) console.log(event.name);
+    },
+  }),
+});
+```
+
+`useThread().agentState` tracks shared state. A state snapshot replaces the value, and each delta applies a JSON Patch. `fetchLLM` sends the latest state with the next request and honors `body.tools` and `body.context`.
+
+Message snapshots replace the transcript. If a snapshot omits all messages of the `activity` or `reasoning` role, the thread retains existing messages of that role. Read them from `useThread().messages` to render progress or a reasoning summary in your app. `fetchLLM` excludes both roles from outgoing history.
+
+#### Resume an interrupted run
+
+A `RUN_FINISHED` event with an interrupt outcome populates `useThread().interrupts`. Collect one response per interrupt and call `resumeRun` once for the whole group. This example handles a single approval request for a backend expecting `{ approved: boolean }`.
+
+```tsx
+import { useThread } from "@openuidev/react-ui";
+
+function Approval() {
+  const { interrupts, resumeRun, isRunning } = useThread();
+  const request = interrupts[0];
+  if (interrupts.length !== 1 || request?.reason !== "approval") return null;
+
+  const respond = (approved: boolean) =>
+    resumeRun([{ interruptId: request.id, status: "resolved", payload: { approved } }]);
+
+  return (
+    <div>
+      <p>{request.message}</p>
+      <button disabled={isRunning} onClick={() => respond(true)}>
+        Approve
+      </button>
+      <button disabled={isRunning} onClick={() => respond(false)}>
+        Decline
+      </button>
+    </div>
+  );
+}
+```
+
+Use `status: "cancelled"` without a payload when the user abandons a request. While interrupts are pending, `processMessage` sets `threadError` and sends nothing. Resuming starts a new run on the same thread without appending a user message. Shared state and pending interrupts live in memory for the lifetime of the provider. Your app supplies the controls and validates answers against the backend's schema.
 
 ### `openAIAdapter`
 
