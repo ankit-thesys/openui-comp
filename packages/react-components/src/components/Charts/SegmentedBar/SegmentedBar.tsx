@@ -4,7 +4,6 @@ import clsx from "clsx";
 import type { CSSProperties } from "react";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { Separator } from "../../Separator";
-import { useTheme } from "../../ThemeProvider";
 import { useChartShell } from "../hooks/core/useChartShell";
 import { ChartShell } from "../shared/core/ChartShell";
 import { DefaultLegend } from "../shared/core/DefaultLegend/DefaultLegend";
@@ -13,7 +12,7 @@ import { ChartTooltip } from "../shared/core/PortalTooltip/ChartTooltip";
 import { StackedLegend } from "../shared/core/StackedLegend";
 import type { LegendItem } from "../types";
 import { MISSING_VALUE_LABEL, toChartNumber } from "../utils/chartValue";
-import { resolvePalette } from "../utils/paletteUtils";
+import { useChartPalette } from "../utils/paletteUtils";
 import { numberTickFormatter } from "../utils/styleUtils";
 import { segmentShare, segmentValue } from "./parts/segmentedBarGeometry";
 import { names, segmentedBarStyles } from "./segmentedBar.styles";
@@ -25,7 +24,7 @@ import type { SegmentedBarData, SegmentedBarProps } from "./types";
  * OF TOTAL (value / Σ), the compact `DefaultLegend` by default. Hovering a segment (or a
  * legend row) highlights it, dims the rest, and shows a value/percentage
  * tooltip. Adapted to viz conventions: no named-palette `theme` prop (colors
- * come from the react-ui `ThemeProvider` via `resolvePalette`), no in-track
+ * come from the react-ui `ThemeProvider` via `useChartPalette`), no in-track
  * labels, no legend visibility toggle (openui only hover-highlights).
  */
 export function SegmentedBar<T extends SegmentedBarData>({
@@ -61,14 +60,12 @@ export function SegmentedBar<T extends SegmentedBarData>({
   // Entrance/width tween gate: printing always snaps to the settled frame.
   const animate = isAnimationActive && !isPrinting;
 
-  const { theme } = useTheme();
-
-  // Ordered ramp, one hue per segment by INPUT order — matches openui's
-  // `themePaletteName: 'barChartPalette'`.
-  const ramp = useMemo(
-    () => resolvePalette(theme, "barChartPalette", customPalette),
-    [theme, customPalette],
-  );
+  const colors = useChartPalette({
+    customPalette,
+    themePaletteName: "barChartPalette",
+    dataLength: data?.length ?? 0,
+    order: "input",
+  });
 
   // Segments sized by share of the total (value / Σ), computed inline like
   // openui. Keys disambiguate duplicate categories (LLMs re-emit them).
@@ -86,12 +83,12 @@ export function SegmentedBar<T extends SegmentedBarData>({
         value: values[index] ?? 0,
         share,
         percentage: share * 100,
-        color: ramp[index % ramp.length] ?? "#000000",
+        color: colors[index] ?? "#000000",
         // No data: no segment, and the legend says "No data" (not 0%).
         missing: toChartNumber(row[valKey]) === null,
       };
     });
-  }, [data, categoryKey, dataKey, ramp]);
+  }, [data, categoryKey, dataKey, colors]);
 
   const stackedLegendItems = useMemo<StackedLegendItem[]>(
     () =>

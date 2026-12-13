@@ -95,6 +95,15 @@ export const getDistributedColors = (colors: string[], dataLength: number): stri
   return result;
 };
 
+function chartOverride(
+  theme: ChartColorPalette,
+  name: keyof ChartColorPalette,
+  customPalette?: string[],
+) {
+  if (customPalette?.length) return customPalette;
+  return name !== "defaultChartPalette" && theme[name]?.length ? theme[name] : undefined;
+}
+
 /**
  * Resolve the color ramp for a chart, in priority order:
  *   1. `customPalette`            — explicit per-call override (a raw array)
@@ -111,12 +120,15 @@ export const resolvePalette = (
 ): string[] => {
   // An empty array can't color anything — treat it as "not provided" and fall
   // through to the next layer instead of propagating [] into every series.
-  const candidates = [customPalette, theme[themePaletteName], theme.defaultChartPalette];
-  return candidates.find((p) => p && p.length > 0) ?? OCEAN_DEFAULT;
+  return (
+    chartOverride(theme, themePaletteName, customPalette) ??
+    (theme.defaultChartPalette?.length ? theme.defaultChartPalette : OCEAN_DEFAULT)
+  );
 };
 
 /**
- * Distributed series colors for a chart, themed via the react-ui ThemeProvider.
+ * The provider's ordered colors override the general fallback only. Custom and
+ * chart-specific palettes keep their original selection rules.
  * `themePaletteName` is the per-type token the chart asks for (callers pass
  * `"barChartPalette"`, `"lineChartPalette"`, … or `"defaultChartPalette"`).
  */
@@ -124,17 +136,27 @@ export const useChartPalette = ({
   customPalette,
   themePaletteName,
   dataLength,
+  order = "distributed",
 }: {
   customPalette?: string[];
   themePaletteName: keyof ChartColorPalette;
   dataLength: number;
+  /** Funnels and segmented bars already consume their ramp in input order. */
+  order?: "distributed" | "input";
 }) => {
-  const { theme } = useTheme();
-  const palette = resolvePalette(theme, themePaletteName, customPalette);
+  const { theme, seriesColorAt } = useTheme();
+  const override = chartOverride(theme, themePaletteName, customPalette);
+  const palette = override ?? resolvePalette(theme, "defaultChartPalette");
+  const colorAt = override ? undefined : seriesColorAt;
 
   return useMemo(() => {
-    return getDistributedColors(palette, dataLength);
-  }, [palette, dataLength]);
+    const colors =
+      order === "input"
+        ? Array.from({ length: dataLength }, (_, i) => palette[i % palette.length]!)
+        : getDistributedColors(palette, dataLength);
+    // Compute the fallback for the full series count: distribution depends on it.
+    return colorAt ? colors.map((color, i) => colorAt(i) ?? color) : colors;
+  }, [palette, dataLength, order, colorAt]);
 };
 
 /**

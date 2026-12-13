@@ -177,14 +177,7 @@ export function useHorizontalBarChartOrchestrator<T extends BarChartData>(
     [allDataKeys, hiddenSeries],
   );
 
-  // --- Colors: DISTRIBUTED (middle-out) across the series, keyed to the
-  // ORIGINAL index so a legend toggle never recolors the rest. This is the
-  // SAME resolution the vertical BarChart uses — useChartData →
-  // useChartPalette → getDistributedColors(resolvePalette(theme,
-  // 'barChartPalette', customPalette), allDataKeys.length) — so a horizontal
-  // and a vertical BarChart on the same data color identically (and match
-  // openui, which also distributes rather than reading the raw ordered ramp).
-  // ---
+  // Match vertical bars and preserve the original indices across legend toggles.
   const ramp = useChartPalette({
     customPalette,
     themePaletteName: "barChartPalette",

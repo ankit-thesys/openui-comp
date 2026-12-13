@@ -1,6 +1,5 @@
 import { useMemo, useRef } from "react";
 import type { ChartColorPalette } from "../../../ThemeProvider";
-import { useTheme } from "../../../ThemeProvider";
 
 import type { FunnelOrientation } from "../../FunnelChart/parts/funnelGeometry";
 import {
@@ -15,7 +14,7 @@ import { MISSING_VALUE_LABEL, toChartNumber } from "../../utils/chartValue";
 import { DEFAULT_CHART_HEIGHT } from "../../utils/constants";
 import { buildColumnKeys } from "../../utils/heatmapUtils";
 import { parseLineHeight } from "../../utils/labelWrap";
-import { resolvePalette } from "../../utils/paletteUtils";
+import { useChartPalette } from "../../utils/paletteUtils";
 import { MAX_X_AXIS_HEIGHT_SHARE } from "../../utils/xAxisLabelLayout";
 import { useCanvasContextForLabelSize } from "../core/useCanvasContextForLabelSize";
 import { useChartShell } from "../core/useChartShell";
@@ -75,7 +74,7 @@ export interface UseFunnelChartOrchestratorParams<T extends ChartData> {
  * Orchestrator for the funnel: a single-series chart of stacked tapering
  * stages. Standalone fit-only layout (heatmap/scatter precedent) — no axes, so
  * the plot is simply the container minus the legend. The palette is consumed
- * as an ORDERED ramp via resolvePalette (one hue per stage, by INPUT order —
+ * as an ORDERED ramp via useChartPalette (one hue per stage, by INPUT order —
  * never getDistributedColors, which value-sorts + center-out picks). Stage
  * colors are keyed to the ORIGINAL data index so toggling a stage in the
  * legend never recolors the others. Hover is per-stage (the painter owns the
@@ -125,15 +124,15 @@ export function useFunnelChartOrchestrator<T extends ChartData>({
   // For the label line-height (sizing the reserved band). Hydration-safe (SSR
   // stub through the hydration render), so no server/client mismatch.
   const context = useCanvasContextForLabelSize(containerRef);
-  const { theme } = useTheme();
   const catKey = String(categoryKey);
   const valKey = String(dataKey);
 
-  // Ordered ramp, one hue per stage by INPUT order.
-  const ramp = useMemo(
-    () => resolvePalette(theme, themePaletteName, customPalette),
-    [theme, themePaletteName, customPalette],
-  );
+  const colors = useChartPalette({
+    customPalette,
+    themePaletteName,
+    dataLength: data.length,
+    order: "input",
+  });
 
   // Every stage with its stable color (keyed to original index so a legend
   // toggle never recolors the rest).
@@ -142,9 +141,9 @@ export function useFunnelChartOrchestrator<T extends ChartData>({
       data.map((row, i) => ({
         label: String(row[catKey]),
         value: funnelStageValue(row[valKey]),
-        color: ramp[i % ramp.length] ?? "#000000",
+        color: colors[i] ?? "#000000",
       })),
-    [data, catKey, valKey, ramp],
+    [data, catKey, valKey, colors],
   );
 
   const stageLabels = useMemo(() => allStages.map((s) => s.label), [allStages]);

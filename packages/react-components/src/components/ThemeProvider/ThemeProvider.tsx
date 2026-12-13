@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useId, useInsertionEffect, useMemo } from "react";
 import { createStyleTag } from "../../styles/styleTag";
 import { defaultDarkTheme, defaultLightTheme } from "./defaultTheme";
-import { Theme, ThemeMode } from "./types";
+import type { SeriesPalette, Theme, ThemeMode } from "./types";
 import { KNOWN_THEME_KEYS, themeToCssVars } from "./utils";
 
 /**
@@ -14,6 +14,8 @@ export type ThemeProps = {
   mode?: ThemeMode;
   /** Application content rendered inside the theme context. */
   children?: React.ReactNode;
+  /** Ordered colors for categorical series, after chart-specific overrides. */
+  seriesPalette?: SeriesPalette;
   /**
    * Partial overrides for **light** mode, merged onto the built-in light
    * defaults.  Omitted keys fall back to the built-in defaults.
@@ -41,6 +43,8 @@ export type ThemeProps = {
 };
 
 type ThemeContextType = {
+  /** Returns undefined for positions that should keep the chart's own color. */
+  seriesColorAt?: (index: number) => string | undefined;
   theme: Theme;
   mode: ThemeMode;
   portalThemeClassName: string;
@@ -150,6 +154,7 @@ function validateThemeObject(themeObj: Theme, propName: string) {
 
 export const ThemeProvider = ({
   mode: modeProp,
+  seriesPalette,
   children,
   lightTheme,
   darkTheme,
@@ -217,10 +222,19 @@ export const ThemeProvider = ({
   const portalClassName = `openui-theme-portal-${id}`;
   const scopedClassName = `openui-theme-${id}`;
 
-  const contextValue = useMemo<ThemeContextType>(
-    () => ({ theme: activeTheme, mode, portalThemeClassName: portalClassName }),
-    [activeTheme, mode, portalClassName],
-  );
+  const contextValue = useMemo<ThemeContextType>(() => {
+    const value = { theme: activeTheme, mode, portalThemeClassName: portalClassName };
+    if (!seriesPalette) return value;
+
+    const { colors, darkColors, overflow } =
+      "colors" in seriesPalette ? seriesPalette : { colors: seriesPalette };
+    const active = mode === "dark" && darkColors?.length ? darkColors : colors;
+    if (!active.length) return value;
+    return {
+      ...value,
+      seriesColorAt: (index) => active[overflow === "fallback" ? index : index % active.length],
+    };
+  }, [activeTheme, mode, portalClassName, seriesPalette]);
 
   const internalValue = useMemo<InternalContextType>(
     () => ({
