@@ -61,6 +61,31 @@ body {
 `useTheme()` reads the current theme and mode, and `useSystemThemeMode()` follows the user's
 system setting.
 
+### Chart series colors
+
+Pass `seriesPalette={["#4f46e5", "#f97316"]}` to `ThemeProvider` to alternate indigo and
+orange in series order. To change colors in dark mode and keep the usual colors for
+later series, use the object form.
+
+```tsx
+<ThemeProvider
+  mode={mode}
+  seriesPalette={{
+    colors: ["#4f46e5", "#f97316"],
+    darkColors: ["#a5b4fc", "#fdba74"],
+    overflow: "fallback",
+  }}
+>
+  <YourApp />
+</ThemeProvider>
+```
+
+The default overflow is `"cycle"`. Missing or empty `darkColors` reuse `colors`.
+Omit the prop or pass an empty array to keep existing colors.
+A chart's `customPalette` and chart-specific theme palettes take priority over
+`seriesPalette`, which takes priority over `defaultChartPalette` for categorical colors.
+Heatmap scales are unchanged.
+
 ## Styling
 
 Component styles are added to the page in the browser, in one `<style id="openui-styles">` tag.

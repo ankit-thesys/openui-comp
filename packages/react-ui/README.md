@@ -136,6 +136,31 @@ function App() {
 | `defaultDarkTheme`       | Built-in dark theme                         |
 | `swatchTokens`           | Token palette for use in theme builders     |
 
+### Chart series colors
+
+Pass `seriesPalette={["#4f46e5", "#f97316"]}` to `ThemeProvider` to alternate indigo and
+orange in series order. To change colors in dark mode and keep the usual colors for
+later series, use the object form.
+
+```tsx
+<ThemeProvider
+  mode={mode}
+  seriesPalette={{
+    colors: ["#4f46e5", "#f97316"],
+    darkColors: ["#a5b4fc", "#fdba74"],
+    overflow: "fallback",
+  }}
+>
+  <YourApp />
+</ThemeProvider>
+```
+
+The default overflow is `"cycle"`. Missing or empty `darkColors` reuse `colors`.
+Omit the prop or pass an empty array to keep existing colors.
+A chart's `customPalette` and chart-specific theme palettes take priority over
+`seriesPalette`, which takes priority over `defaultChartPalette` for categorical colors.
+Heatmap scales are unchanged.
+
 ## Styling integration
 
 OpenUI ships its component styles in two variants:

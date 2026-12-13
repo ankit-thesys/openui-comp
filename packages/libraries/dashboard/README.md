@@ -43,6 +43,30 @@ and `darkTheme` overrides.
 `promptOptions` holds the generation rules and examples. To build your own options, spread its
 `examples` and `additionalRules`, which are also exported on their own.
 
+### Chart series colors
+
+Pass `seriesPalette={["#4f46e5", "#f97316"]}` to `ThemeProvider` to alternate indigo and
+orange in series order. To change colors in dark mode and keep the usual colors for
+later series, use the object form.
+
+```tsx
+<ThemeProvider
+  mode={mode}
+  seriesPalette={{
+    colors: ["#4f46e5", "#f97316"],
+    darkColors: ["#a5b4fc", "#fdba74"],
+    overflow: "fallback",
+  }}
+>
+  <Renderer response={response} library={library} />
+</ThemeProvider>
+```
+
+The default overflow is `"cycle"`. Missing or empty `darkColors` reuse `colors`.
+Omit the prop or pass an empty array to keep existing colors.
+The palette fills the eight dashboard series slots. Explicit theme overrides for
+`series1` through `series8` win. Later series keep their muted color.
+
 ## Components
 
 `Dashboard` is the root. 45 components in 10 groups:

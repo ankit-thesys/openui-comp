@@ -5,6 +5,7 @@ export type {
   ColorTheme,
   EffectTheme,
   LayoutTheme,
+  SeriesPalette,
   Theme,
   ThemeMode,
   TypographyTheme,

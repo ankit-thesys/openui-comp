@@ -1,6 +1,17 @@
 /** The active color scheme — determines which set of default tokens is used. */
 export type ThemeMode = "light" | "dark";
 
+/** Ordered categorical colors. An array is shorthand for cycling colors in both modes. */
+export type SeriesPalette =
+  | readonly string[]
+  | {
+      colors: readonly string[];
+      /** An omitted or empty dark palette reuses colors. */
+      darkColors?: readonly string[];
+      /** Keep the chart's usual colors for positions past the list with "fallback". */
+      overflow?: "cycle" | "fallback";
+    };
+
 /**
  * Optional color arrays used by chart components.
  * Each palette overrides the default for its specific chart type.
