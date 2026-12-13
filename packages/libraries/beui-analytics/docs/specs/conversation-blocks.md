@@ -8,15 +8,15 @@
 | Explore the component dictionary | Search field, Tabs, live previews | Search the pinned upstream catalog by name or purpose. Each entry links to its upstream documentation and can open a working example in chat. |
 | Investigate acquisition | Dashboard, Metric, charts, DataTable, FilterBar | A follow-up can query the filtered data or edit the current dashboard. |
 
-The demo has 205 upstream dictionary entries and one additional approval-card variant. Gallery samples use upstream example data. The activity blocks use local sample flights, original magazine excerpts and a server-drawn card game. Flight selection saves a pass only in the current conversation. Refreshing clears the conversation. The analytics dashboard keeps its existing per-tab storage.
+The demo has 205 upstream dictionary entries and one additional approval-card variant. Gallery samples use upstream example data. Practice flights use the supplied route and departure options or illustrative departures generated for the current simulation. The host validates availability, calculates seat fees and enforces review before confirmation. It also draws the cards for higher or lower. Refreshing clears the conversation. Saved dashboards live in Thesys development.
 
-The conversation library registers Conversation, Activity and ComponentExamples. A host supplies the preview catalog and handles each choice. Completed earlier cards show their state while the current card accepts input. Tool results carry validated state back to the browser. Button selections advance directly. Free-form turns use Claude, which can answer in text, search the dictionary, open previews, start an activity or use its tools to advance a choice.
+Buttons send the chosen action back through Claude with the updated state. Typed choices use the same transition checks. Claude can combine an activity, timeline or explicit preview with other blocks through compose_reply. The server binds only the references used in the program, checks activity state against the current simulation and checks preview names against the catalog lookup. Earlier activity cards remain visible but inactive.
 
 ## Timeline in Chat
 
 Use `Timeline(title, events)` inside `Conversation` for dated milestones. Each event has a stable ID, ISO calendar date, short title, one-sentence detail, and optional label. Multiple milestones may share a date. On revision, return the complete sequence with the original IDs for retained events. Use an undated Brief or ask for dates when the chronology is unknown.
 
-The `render_timeline` tool validates the same exported `timelineSchema` as the chat renderer. The beUI timeline supports drag, click, and arrow-key navigation. Changing the focused milestone supplies its ID, date, and details to the next chat turn. In the local demo, choose **Plan a launch timeline**, select **Pilot**, then ask “Move only the selected milestone two days later.”
+The reply validator uses the same exported `timelineSchema` as the chat renderer. The beUI timeline supports drag, click, and arrow-key navigation. Changing the focused milestone supplies its ID, date, and details to the next chat turn. In the local demo, choose **Plan a launch timeline**, select **Pilot**, then ask “Move only the selected milestone two days later.”
 
 
 ## Reading material in chat

@@ -2,29 +2,40 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   advance,
-  flights,
+  experienceSchema,
   itinerary,
   startFlight,
   suggestedSeats,
 } from "../src/experience-state.ts";
 
+const flights = [
+  { id: "BI201", departure: "09:00", arrival: "10:30", fare: 3400, taken: ["1A"] },
+  { id: "BI207", departure: "15:00", arrival: "16:30", fare: 2950, taken: ["1F"] },
+];
+const trip = { route: { from: "Nagpur", to: "Pune" }, options: flights };
 const play = (state, choice, rank = 8) => advance(state, choice, () => rank);
 test("a flight choice carries date, availability and price into the pass", () => {
-  const cabin = play({ step: "flights" }, { kind: "flight", flight: "BI201", date: "2026-12-18" });
+  const cabin = play(startFlight(trip), { kind: "flight", flight: "BI201", date: "2026-12-18" });
   assert.throws(() => play(cabin, { kind: "seat", seat: "1A" }));
   const review = play(cabin, { kind: "seat", seat: "1B" });
   assert.equal(itinerary(review).total, 3850);
   assert.deepEqual(play(review, { kind: "change_seat" }), cabin);
   assert.deepEqual(play(review, { kind: "confirm" }), { ...review, step: "pass" });
 });
-test("a rating belongs to the issue the reader chose", () => {
-  const issue = play({ step: "shelf" }, { kind: "read", issue: "quiet-type" });
-  assert.deepEqual(play(issue, { kind: "rate", stars: 4 }), {
-    step: "rated",
-    issue: "quiet-type",
-    stars: 4,
-  });
-  assert.throws(() => play(issue, { kind: "confirm" }));
+test("flight IDs, fares and availability belong to the selected trip", () => {
+  const options = [{ id: "QZ98", departure: "19:45", arrival: "21:12", fare: 2317, taken: ["5F"] }];
+  const state = startFlight({ ...trip, options, flight: "QZ98", date: "2027-03-09" });
+  assert.equal(itinerary(play(state, { kind: "seat", seat: "4F" })).total, 2317);
+  assert.throws(() => startFlight({ ...trip, options, flight: "BI201" }));
+  assert.throws(() => startFlight({ ...trip, options: [...options, ...options] }));
+  assert.throws(() =>
+    play(startFlight({ ...trip, options }), {
+      kind: "flight",
+      flight: "wrong",
+      date: "2027-03-09",
+    }),
+  );
+  assert.throws(() => experienceSchema.parse({ ...state, step: "review", seat: "5F" }));
 });
 test("five guesses end the round and replay clears the score", () => {
   let game = { step: "game", cards: [4], score: 0, last: "" };
@@ -42,7 +53,7 @@ test("five guesses end the round and replay clears the score", () => {
 test("seat suggestions respect the chosen cabin and retain the route on changes", () => {
   const route = { from: "Kochi", to: "Pune" };
   const state = startFlight({
-    activity: "flight",
+    ...trip,
     route,
     flight: "BI207",
     date: "2027-01-17",
@@ -66,5 +77,5 @@ test("seat suggestions respect the chosen cabin and retain the route on changes"
   assert.deepEqual(change.route, route);
   assert.equal(change.date, state.date);
   assert.equal(play(change, { kind: "flight", flight: "BI201", date: state.date }).flight, "BI201");
-  assert.equal(startFlight({ activity: "flight", flight: "BI207" }).step, "flights");
+  assert.equal(startFlight({ ...trip, flight: "BI207" }).step, "flights");
 });

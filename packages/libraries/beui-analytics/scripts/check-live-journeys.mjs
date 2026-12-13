@@ -37,7 +37,7 @@ async function turn(start) {
     tools.map((e) => e.experience || e.chatProgram?.slice(0, 380)),
   );
   assert.equal(events.at(-1).type, "run.completed", JSON.stringify(events.at(-1)));
-  if (!res.request().postDataJSON().choice) assert(models.includes("claude-sonnet-5-5"));
+  assert(models.includes("claude-sonnet-5-5"));
   await page.getByRole("button", { name: "Stop generating" }).waitFor({ state: "hidden" });
   await pause();
   return tools;
@@ -52,11 +52,13 @@ const click = (name) => turn(() => button(name).click());
 async function flight() {
   await page.goto(new URL("?page=Travel", base).href);
   const result = await ask(
-    "Help me pick a window seat on the afternoon demo flight from Bengaluru to Goa on January 17, 2027.",
+    "I want to practice picking a window seat on the afternoon flight from Indore to Kochi on January 17, 2027. My two options are IX19 at 08:10 for INR 2400 and MX38 at 15:10 for INR 2950. All seats are free except 2B.",
   );
   const state = result.find((t) => t.experience)?.experience;
   assert.equal(state?.step, "cabin");
-  assert.equal(state.flight, "BI207");
+  assert.equal(state.flight, "MX38");
+  assert.deepEqual(state.route, { from: "Indore", to: "Kochi" });
+  assert(result.some((t) => t.name === "compose_reply" && t.chatProgram?.includes("Activity(")));
   assert.equal(state.date, "2027-01-17");
   assert.equal(state.preference, "window");
   await button("3A").click();
@@ -82,14 +84,14 @@ async function flight() {
   assert.equal(again[0].experience.date, state.date);
   await click("Choose 08:10");
   await page
-    .getByText(/BI201 · 2027-01-17/)
+    .getByText(/IX19 · 2027-01-17/)
     .last()
     .waitFor();
 }
 async function timeline() {
   await page.goto(new URL("?page=Chat", base).href);
   const plan = await ask(
-    "Show our launch timeline: design review January 6, 2027, pilot January 18, and public launch February 2.",
+    "I need to see our milestones in date order and move them around. Site survey January 6, 2027, pilot January 18, and handover February 2.",
   );
   const original = plan.find((t) => t.chatProgram?.includes("Timeline("))?.chatProgram;
   assert(original);

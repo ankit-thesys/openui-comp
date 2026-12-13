@@ -36,13 +36,15 @@ const starters = [
       "Track North and South with a bump chart. In May North ranked first and South second. In June South ranked first and North second. Add a checklist to review the route change.",
   },
   {
-    label: "Explore signup conversion",
+    label: "Explore sample signup conversion",
+    sample: true,
     title: "Signup conversion",
     prompt:
       "Show signup conversion and the funnel for December 1–8, 2026. Let me switch acquisition channels on the dashboard.",
   },
   {
-    label: "Compare acquisition channels",
+    label: "Compare sample acquisition channels",
+    sample: true,
     title: "Acquisition by channel",
     prompt:
       "Compare signups by acquisition channel for December 1–8, 2026. Show the counts and a table so I can inspect them.",
@@ -104,10 +106,12 @@ function Status({ onStatus }: { onStatus: (id: string | undefined, busy: boolean
 }
 export function ArtifactWorkspace({
   seed,
+  sample = false,
   response,
   onContinue,
 }: {
   seed?: string;
+  sample?: boolean;
   response?: string;
   onContinue: (
     id: string,
@@ -121,6 +125,7 @@ export function ArtifactWorkspace({
   );
   const [id, setId] = useState<string | undefined>(initial ?? undefined);
   const [saved, setSaved] = useState<{ id: string; name?: string }[]>([]);
+  const [useSampleSignups, setSample] = useState(sample);
   const [draft, setDraft] = useState(seed ?? "");
   const composer = useRef<HTMLDivElement>(null);
   function draftAction(text: string) {
@@ -180,6 +185,7 @@ export function ArtifactWorkspace({
     setEntries([]);
     setDraft("");
     setTitle("");
+    setSample(false);
     setId(next);
     setSource(next ? { id: next } : undefined);
     const u = new URL(location.href);
@@ -204,7 +210,12 @@ export function ArtifactWorkspace({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ id, prompt, title: !id && title.trim() ? title.trim() : undefined }),
+        body: JSON.stringify({
+          id,
+          prompt,
+          useSampleSignups,
+          title: !id && title.trim() ? title.trim() : undefined,
+        }),
       });
       setGenerating(true);
       setSource({ response });
@@ -318,6 +329,7 @@ export function ArtifactWorkspace({
                     disabled={sending || generating}
                     onClick={() => {
                       draftAction(option.prompt);
+                      if (!id) setSample("sample" in option && !!option.sample);
                       if ("title" in option) setTitle(String(option.title));
                     }}
                   >
@@ -342,6 +354,15 @@ export function ArtifactWorkspace({
               disabled={sending}
             />
           )}
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={useSampleSignups}
+              disabled={generating || sending}
+              onChange={(e) => setSample(e.target.checked)}
+            />
+            Use sample signup data
+          </label>
           <div ref={composer}>
             <PromptInput
               value={draft}

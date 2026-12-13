@@ -8,7 +8,7 @@ import { ActivitySchema } from "./schema";
 export const Activity = defineComponent({
   name: "Activity",
   description:
-    "Host-rendered flight, seat map, boarding pass, reading or game step. Start with open_experience and use continue_experience for a typed choice.",
+    "Interactive practice booking or game. Pass the current validated activityState reference to let the reader act.",
   props: ActivitySchema,
   component: ({ props }) => {
     const host = useContext(Host);

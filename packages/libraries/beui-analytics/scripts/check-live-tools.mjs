@@ -140,6 +140,35 @@ async function estimate() {
   await blocks.getByText(/360/).first().waitFor();
   console.log("Confirmed the clicked estimate reached the next model turn.");
 }
+async function natural() {
+  await page.goto(new URL("?page=Chat", base).href);
+  const tour = await ask(
+    "I'd like to flip through pictures of the blue streets of Chefchaouen. Show me six with credits.",
+  );
+  assert(tour.results.some((r) => r.name === "search_images" && !r.failed));
+  assert.equal(tour.program.split("ImageGallery(").length, 2);
+  await blocks.locator('[aria-roledescription="carousel"] img').first().waitFor();
+  await page.goto(new URL("?page=Chat", base).href);
+  const custom = await ask(
+    "Help me compare bike hires visually by branch. Oak Road rented 37, High Street rented 18, Quay rented 62.",
+  );
+  assert(!custom.results.some((r) => r.name === "query_signups"));
+  for (const value of ["Oak Road", "High Street", "Quay", "37", "18", "62"])
+    assert(custom.program.includes(value));
+  await blocks.waitFor();
+  await page.goto(new URL("?page=Chat", base).href);
+  await page.getByLabel("Use sample signup data").check();
+  const sample = await ask(
+    "Using the sample signup data for November 11 to 14, 2026, help me see how daily conversion changed for Referral. Make the pattern visible.",
+  );
+  const query = sample.results.find((r) => r.name === "query_signups");
+  assert.deepEqual(query?.filters, {
+    range: { from: "2026-11-11", to: "2026-11-14" },
+    category: "Referral",
+  });
+  assert(!query.views && !query.board);
+  await blocks.waitFor();
+}
 async function howrah() {
   await page.goto(new URL("?page=Chat", base).href);
   const { results, program } = await ask(
@@ -200,6 +229,7 @@ async function howrah() {
 }
 try {
   const chosen = process.argv.slice(2);
+  if (chosen.includes("natural")) await natural();
   if (chosen.includes("variants")) await variants();
   for (const test of [kolkata, research, howrah, estimate])
     if (!chosen.length || chosen.includes(test.name)) await test();

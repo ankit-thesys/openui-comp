@@ -1,5 +1,4 @@
 import { Button } from "../src/vendor/components/motion/button";
-import type { View } from "./data";
 import { inbox, packing, photoTour, ticker, visitBudget } from "./examples";
 
 const starters = [
@@ -34,54 +33,27 @@ const starters = [
   [
     "Sample signup dashboard",
     "Using the sample signup dataset, build a conversion dashboard. Where are we losing people?",
+    true,
   ],
 ] as const;
 export function PromptOptions({
   onAsk,
   onSample,
-  previous,
   disabled = false,
 }: {
   onAsk: (prompt: string) => void;
   onSample?: (prompt: string) => void;
-  previous?: View[];
   disabled?: boolean;
 }) {
-  const options = previous
-    ? [
-        previous.includes("channels")
-          ? [
-              "Inspect the daily mix",
-              "Show how the signup mix shifted day by day for that same selection.",
-            ]
-          : [
-              "Compare channels",
-              "Which acquisition channel drove the change? Show the channel breakdown for the same selection.",
-            ],
-        [
-          "Add activation flow",
-          "Add a signup-to-activation flow chart to my dashboard. Keep its existing charts and filters.",
-        ],
-        [
-          "Focus on Paid search",
-          "Update my dashboard to focus on Paid search. Keep its current views and show how that channel performed.",
-        ],
-      ]
-    : starters;
   return (
-    <div
-      aria-label={previous ? "Follow-up prompts" : "Suggested prompts"}
-      className="flex flex-wrap gap-2"
-    >
-      {options.map(([label, prompt]) => (
+    <div aria-label="Suggested prompts" className="flex flex-wrap gap-2">
+      {starters.map(([label, prompt, sample]) => (
         <Button
           key={label}
           type="button"
           size="sm"
           variant="outline"
-          onClick={() =>
-            label === "Sample signup dashboard" && onSample ? onSample(prompt) : onAsk(prompt)
-          }
+          onClick={() => (sample && onSample ? onSample(prompt) : onAsk(prompt))}
           disabled={disabled}
         >
           {label}

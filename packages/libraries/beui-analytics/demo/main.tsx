@@ -26,7 +26,7 @@ import { AnimatedSidebarTrigger } from "../src/vendor/components/motion/animated
 import { BackToTop } from "../src/vendor/components/motion/back-to-top";
 import { Button } from "../src/vendor/components/motion/button";
 import { ThemeToggle } from "../src/vendor/components/motion/theme-toggle";
-import { toolLabels, type AgentEvent, type Board, type ToolName } from "./agent-events";
+import { toolLabels, type AgentEvent, type ToolName } from "./agent-events";
 import {
   artifactIdSchema,
   rememberChoice,
@@ -35,8 +35,7 @@ import {
   type SelectedValue,
 } from "./artifact-turn";
 import { ArtifactWorkspace } from "./ArtifactWorkspace";
-import { loadBoard, saveBoard } from "./board";
-import { type View } from "./data";
+import { defaults } from "./data";
 import { chapters, guide, photoTour, photoWalk } from "./examples";
 import { readForm } from "./form-submission";
 import { Gallery } from "./Gallery";
@@ -64,19 +63,17 @@ async function loadBookPage(id: number, page: number, signal: AbortSignal): Prom
 type Turn = {
   id: number;
   question: string;
-  views: View[];
   insight: string;
   filters: AnalyticsFilters;
   status: "running" | "complete" | "stopped" | "error";
   error?: string;
   experience?: Experience;
   choice?: Choice;
-  components?: string[];
   activity: AgentActivityItem[];
   toolResults?: { id: string; name: ToolName; summary: string; failed?: boolean }[];
   phase: string;
-  program?: string;
   usedSignupTool?: boolean;
+  program?: string;
   chatProgram?: string;
   markdown?: string;
   readingPosition?: ReadingPosition;
@@ -87,7 +84,6 @@ type Turn = {
   form?: SubmittedForm;
   submittedTo?: DashboardReference;
   artifact?: DashboardReference;
-  board?: Board;
 };
 function App() {
   const [page, setPage] = useState<Page>(() => {
@@ -100,6 +96,7 @@ function App() {
   });
   const [studio, setStudio] = useState<{
     seed?: string;
+    sample?: boolean;
     response?: string;
     origin?: "Chat" | "Travel";
   }>({});
@@ -153,9 +150,8 @@ function App() {
     new URLSearchParams(location.search).get("example") === "carousel" ? photoTour : "",
   );
   const [choiceNotice, setChoiceNotice] = useState("");
-  const [board, setBoard] = useState(loadBoard);
-  const filters = board.filters;
-  useEffect(() => saveBoard(board), [board]);
+  const filters =
+    turns.filter((t) => t.status === "complete" && t.usedSignupTool).at(-1)?.filters ?? defaults;
   const active = useRef<AbortController | null>(null);
   const serial = useRef(0);
   const busy = turns.some((t) => t.status === "running");
@@ -206,7 +202,7 @@ function App() {
         question: t.question,
         answer:
           [
-            t.experience && "Activity: " + JSON.stringify(t.experience),
+            t.experience && !t.chatProgram && "Activity: " + JSON.stringify(t.experience),
             t.form && "Submitted form: " + JSON.stringify(t.form),
             t.artifact && "Already saved dashboard: " + JSON.stringify(t.artifact),
             t.selections && "Selected choices: " + JSON.stringify(t.selections),
@@ -233,7 +229,6 @@ function App() {
         form,
         submittedTo: form ? attached : undefined,
         choice,
-        views: [],
         insight: "",
         status: "running",
         filters,
@@ -258,7 +253,6 @@ function App() {
           form,
           selections: selected,
           applySelection: !!apply,
-          board: { title: board.title, views: board.views },
         }),
       });
       if (!res.ok || !res.body)
@@ -267,7 +261,6 @@ function App() {
       let buffer = "",
         complete = false;
       let insight = "";
-      let pendingBoard: Board | undefined;
       const activity: AgentActivityItem[] = [];
       const toolResults: NonNullable<Turn["toolResults"]> = [];
       for (;;) {
@@ -318,7 +311,6 @@ function App() {
                 summary: packet.summary,
                 failed: packet.failed,
               });
-              if (packet.board) pendingBoard = packet.board;
               if (packet.artifact) bindDashboard(packet.artifact);
               activity.push({
                 id: packet.id + "-result",
@@ -330,21 +322,19 @@ function App() {
               update(id, {
                 activity: [...activity],
                 toolResults: [...toolResults],
-                ...(packet.name === "query_signups" || packet.name === "update_dashboard"
-                  ? { usedSignupTool: true, views: packet.views, filters: packet.filters }
+                ...(packet.name === "query_signups"
+                  ? { usedSignupTool: true, filters: packet.filters }
+                  : {}),
+                ...(packet.name === "compose_reply" && packet.chatProgram
+                  ? { chatProgram: packet.chatProgram, markdown: packet.markdown }
                   : {}),
                 ...(packet.name === "compose_reply" && packet.program
                   ? { program: packet.program }
-                  : {}),
-                ...(packet.chatProgram &&
-                (packet.name === "compose_reply" || packet.name === "render_timeline")
-                  ? { chatProgram: packet.chatProgram, markdown: packet.markdown }
                   : {}),
                 ...(packet.artifactResponse
                   ? { artifactResponse: packet.artifactResponse, artifact: packet.artifact }
                   : {}),
                 ...(packet.experience ? { experience: packet.experience } : {}),
-                ...(packet.components ? { components: packet.components } : {}),
                 phase: "Waiting for Claude’s answer",
               });
               break;
@@ -353,9 +343,11 @@ function App() {
               update(id, { insight, phase: "Writing the answer" });
               break;
             case "run.completed":
+              update(id, {
+                status: "complete",
+                ...(packet.experience ? { experience: packet.experience } : {}),
+              });
               complete = true;
-              if (pendingBoard) setBoard(pendingBoard);
-              update(id, { status: "complete", board: pendingBoard });
               break;
           }
         }
@@ -416,7 +408,10 @@ function App() {
     setStudio(
       t.artifactResponse
         ? { response: t.artifactResponse }
-        : { seed: t.question + " Use the current data scope " + JSON.stringify(t.filters) },
+        : {
+            sample: t.usedSignupTool,
+            seed: t.question + " Use the current data scope " + JSON.stringify(t.filters),
+          },
     );
     const url = new URL(location.href);
     url.searchParams.delete("artifact");
@@ -465,6 +460,7 @@ function App() {
         ) : page === "Dashboard" ? (
           <ArtifactWorkspace
             seed={studio.seed}
+            sample={studio.sample}
             response={studio.response}
             onContinue={(id, choice, form) => {
               const attached = { id };
@@ -612,7 +608,7 @@ function App() {
                                 ? "Run failed"
                                 : t.status === "stopped"
                                   ? "Run stopped"
-                                  : t.board
+                                  : t.artifactResponse
                                     ? "Dashboard updated · View activity"
                                     : "View agent activity"
                             }
@@ -653,7 +649,7 @@ function App() {
                                 ))}
                             </StreamingResponse>
                           )}
-                          {(t.experience || t.components || t.chatProgram) && (
+                          {t.chatProgram && (
                             <SelectionContext.Provider
                               value={(title, value, intent) => {
                                 if (intent === "submit") {
@@ -740,19 +736,6 @@ function App() {
                                           response={t.chatProgram}
                                         />
                                       )}
-                                      {(t.experience || t.components) && (
-                                        <Renderer
-                                          library={conversationLibrary}
-                                          response={
-                                            "root = Conversation([block])\nblock = " +
-                                            (t.experience
-                                              ? "Activity(" + JSON.stringify(t.experience) + ")"
-                                              : "ComponentExamples(" +
-                                                JSON.stringify(t.components) +
-                                                ")")
-                                          }
-                                        />
-                                      )}
                                     </ConversationHost>
                                   </ChecklistHost.Provider>
                                 </TimelineSelectionProvider>
@@ -785,27 +768,17 @@ function App() {
                               {null}
                             </StreamingResponse>
                           )}
-                          {t.status === "complete" &&
-                            (t.views.length > 0 || t.artifactResponse) && (
-                              <Button
-                                className="self-start"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => openTurn(t)}
-                              >
-                                {t.artifactResponse
-                                  ? "View saved dashboard"
-                                  : t.board
-                                    ? "View updated dashboard"
-                                    : "Open as dashboard"}
-                                <ArrowUpRight size={14} />
-                              </Button>
-                            )}
-                          {t.status === "complete" &&
-                            t.views.length > 0 &&
-                            t.id === turns.at(-1)?.id && (
-                              <PromptOptions onAsk={ask} previous={t.views} disabled={busy} />
-                            )}
+                          {t.status === "complete" && (t.usedSignupTool || t.artifactResponse) && (
+                            <Button
+                              className="self-start"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openTurn(t)}
+                            >
+                              {t.artifactResponse ? "View saved dashboard" : "Open as dashboard"}
+                              <ArrowUpRight size={14} />
+                            </Button>
+                          )}
                           {(t.status === "error" || t.status === "stopped") && (
                             <Button
                               className="self-start"

@@ -75,7 +75,9 @@ scripts/keys.sh run openui-comp -- pnpm --dir "$BEUI_WORKTREE" --filter @openuid
 
 **Dashboard** creates a saved Thesys development artifact. Ask a follow-up in the left pane to edit the selected artifact. The right pane streams its OpenUI program and resolves its queries with the SDK interpreter. Reopen it from the saved list or its URL. Each browser in this local demo shares the user `beui-artifact-studio`.
 
-**Travel** resolves destinations and three-day forecasts through Open-Meteo and displays the location on OpenStreetMap. Try “Map Porto and check its forecast,” then ask for a weekend itinerary. Flight selection and seat reservations use sample inventory. **Chat** can build a reading shelf from the Project Gutenberg catalog, open its plain-text editions, or turn supplied text and original writing into readable books. **Components** shows the installed beUI dictionary and interactive examples.
+**Travel** resolves destinations and three-day forecasts through Open-Meteo and displays the location on OpenStreetMap. Try “Map Porto and check its forecast,” then ask for a weekend itinerary. Practice bookings use your supplied departures or illustrative options generated for that trip. They cannot reserve real seats. **Chat** can build a reading shelf from the Project Gutenberg catalog, open its plain-text editions, or turn supplied text and original writing into readable books. **Components** shows the installed beUI dictionary and interactive examples.
+
+Chat and Dashboard expose synthetic signup observations only when **Use sample signup data** is enabled. Suggested prompts fill the composer for review. Tools return data and Claude selects the blocks for each reply. Run `pnpm test:live-tools natural` with the local server running to check photo browsing, supplied counts and filtered sample data without naming components in the requests.
 
 ## Use the library
 

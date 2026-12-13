@@ -539,7 +539,10 @@ try {
   console.log(
     "Verified eight shared blocks in Dashboard, file contents, written feedback, draft actions and calculated metrics.",
   );
-  const root = await show("Catalog", { name: "show_components", components: slugs });
+  const root = await show("Catalog", {
+    chatProgram:
+      "root = Conversation([items])\nitems = ComponentExamples(" + JSON.stringify(slugs) + ")",
+  });
   for (let i = 0; i < slugs.length; i += 4) {
     const group = slugs.slice(i, i + 4);
     try {

@@ -2,20 +2,15 @@
 import { useState } from "react";
 import {
   ApprovalCard,
-  Bookshelf,
   CardDealer,
   CardFolder,
   DateRangePickerDropdown,
   FlightSeatMap,
-  StarRating,
 } from "./blocks";
 import { InlineMarkdownRenderer } from "./components/InlineMarkdownRenderer";
 import { markdownText } from "./components/InlineMarkdownRenderer/markdownText";
-import { MarkDownRenderer } from "./components/MarkDownRenderer";
 import {
   cabin,
-  flights,
-  issues,
   itinerary,
   rank,
   suggestedSeats,
@@ -41,9 +36,7 @@ export function ExperienceBlock({
         day: "2-digit",
       }).format(new Date()),
   );
-  const [seat, setSeat] = useState<string | null>(null),
-    [book, setBook] = useState<string | null>(null),
-    [stars, setStars] = useState(0);
+  const [seat, setSeat] = useState<string | null>(null);
   const action = (a: Choice, label: string, message = label) => (
     <Button size="sm" disabled={!onChoice} onClick={() => onChoice?.(a, message)}>
       <InlineMarkdownRenderer content={label} links={false} />
@@ -61,7 +54,7 @@ export function ExperienceBlock({
               closeOnSelect
             />
             <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
-              {flights
+              {s.options
                 .toSorted((a, b) => Number(b.id === s.flight) - Number(a.id === s.flight))
                 .map((f) => (
                   <div key={f.id} className="space-y-2 rounded-xl border border-border p-3">
@@ -82,8 +75,8 @@ export function ExperienceBlock({
           </>
         );
       case "cabin": {
-        const flight = flights.find((f) => f.id === s.flight)!;
-        const route = s.route ?? flight;
+        const flight = s.options.find((f) => f.id === s.flight)!;
+        const route = s.route;
         const fee = seat ? itinerary({ ...s, step: "review", seat }).total - flight.fare : 0;
         return (
           <>
@@ -105,7 +98,9 @@ export function ExperienceBlock({
                   ? "Aisle seats"
                   : s.preference === "extra-legroom"
                     ? "Extra legroom"
-                    : "Window seats"}
+                    : s.preference === "window"
+                      ? "Window seats"
+                      : "Available seats"}
               </span>
               {suggestedSeats(flight, s.preference).map((id) => (
                 <Button
@@ -218,53 +213,6 @@ export function ExperienceBlock({
           </>
         );
       }
-      case "shelf":
-        return (
-          <>
-            <Bookshelf books={issues} value={book} onValueChange={setBook} height={180} />
-            {issues.map(
-              (i) =>
-                i.id === book && (
-                  <span key={i.id}>
-                    {action(
-                      { kind: "read", issue: i.id as Extract<Choice, { kind: "read" }>["issue"] },
-                      "Read " + i.title,
-                    )}
-                  </span>
-                ),
-            )}
-          </>
-        );
-      case "issue": {
-        const i = issues.find((i) => i.id === s.issue)!;
-        return (
-          <>
-            <p className="text-sm text-muted-foreground">
-              <InlineMarkdownRenderer content={i.author} links={false} />
-            </p>
-            <MarkDownRenderer
-              textMarkdown={i.intro}
-              className="max-w-prose text-lg leading-relaxed"
-            />
-            <StarRating value={stars} onValueChange={setStars} />
-            {stars > 0 &&
-              action(
-                { kind: "rate", stars },
-                "Save rating",
-                "I'd give " + i.title + " " + stars + " out of 5.",
-              )}
-          </>
-        );
-      }
-      case "rated":
-        return (
-          <>
-            <p>
-              {issues.find((i) => i.id === s.issue)?.title} · {s.stars} out of 5 stars
-            </p>
-            {action({ kind: "browse" }, "Pick another issue")}
-          </>
-        );
       case "game": {
         const over = s.cards.length === 6;
         return (
@@ -308,13 +256,10 @@ export function ExperienceBlock({
     flights:
       s.step === "flights" && s.route
         ? s.route.from + " → " + s.route.to + " · Demo flights"
-        : "Bengaluru → Goa · Demo flights",
+        : "Demo flights",
     cabin: "Choose your seat",
     review: "Review your trip",
     pass: "Your demo boarding pass",
-    shelf: "The reading shelf",
-    issue: s.step === "issue" ? issues.find((i) => i.id === s.issue)!.title : "",
-    rated: "Your reading log",
     game: "Higher or lower",
   }[s.step];
   return (

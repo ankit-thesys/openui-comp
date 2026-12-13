@@ -26,16 +26,27 @@ const runtimeFunctions = Object.fromEntries(
 // Resolve only references chosen by the agent, scoped to this turn. Keep the
 // published program self-contained so replay never needs a second lookup.
 const photoResults = z.object({ results: chatSchemas.ImageGallery.shape.images });
-export function bindSearchPhotos(
+export function bindReplyData(
   parser: ReturnType<typeof createParser>,
   program: string,
-  evidence: unknown,
+  {
+    imageResults,
+    activityState,
+    previewSlugs,
+  }: {
+    imageResults?: unknown;
+    activityState?: import("../src/experience-state").Experience;
+    previewSlugs?: string[];
+  },
 ) {
   const parsed = parser.parse(program);
-  const photos = photoResults.safeParse(evidence);
-  if (!photos.success || !parsed.meta.unresolved.includes("searchPhotos"))
-    return { chatProgram: program, parsedReply: parsed };
-  const chatProgram = program + "\nsearchPhotos = " + JSON.stringify(photos.data.results);
+  const photos = photoResults.safeParse(imageResults);
+  const refs = { searchPhotos: photos.data?.results, activityState, previewSlugs };
+  const bindings = Object.entries(refs)
+    .filter(([key, value]) => value !== undefined && parsed.meta.unresolved.includes(key))
+    .map(([key, value]) => key + " = " + JSON.stringify(value));
+  if (!bindings.length) return { chatProgram: program, parsedReply: parsed };
+  const chatProgram = [program, ...bindings].join("\n");
   return { chatProgram, parsedReply: parser.parse(chatProgram) };
 }
 

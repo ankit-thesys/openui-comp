@@ -258,8 +258,8 @@
       "description": "Collect a vote on the given choices. Only include earlier vote totals supplied by the person.\ntitle — Short visible heading for this block.\nchoices — Labels and existing counts. Start each at zero for a new poll."
     },
     "Activity": {
-      "signature": "Activity(state: {step: \"flights\", route?: {from: string, to: string}, preference?: \"window\" | \"aisle\" | \"extra-legroom\", date?: string, flight?: \"BI201\" | \"BI207\"} | {step: \"cabin\", route?: {from: string, to: string}, preference?: \"window\" | \"aisle\" | \"extra-legroom\", flight: \"BI201\" | \"BI207\", date: string} | {step: \"review\", route?: {from: string, to: string}, preference?: \"window\" | \"aisle\" | \"extra-legroom\", flight: \"BI201\" | \"BI207\", date: string, seat: string} | {step: \"pass\", route?: {from: string, to: string}, preference?: \"window\" | \"aisle\" | \"extra-legroom\", flight: \"BI201\" | \"BI207\", date: string, seat: string} | {step: \"shelf\"} | {step: \"issue\", issue: \"after-dark\" | \"quiet-type\" | \"on-paper\"} | {step: \"rated\", issue: \"after-dark\" | \"quiet-type\" | \"on-paper\", stars: number} | {step: \"game\", cards: number[], score: number, last: string})",
-      "description": "Host-rendered flight, seat map, boarding pass, reading or game step. Start with open_experience and use continue_experience for a typed choice.\nstate — Validated activity state returned by the host. Keep the chosen issue, flight, or game round."
+      "signature": "Activity(state: {step: \"flights\", route: {from: string, to: string}, options: {id: string, departure: string, arrival: string, fare: number, taken: string[]}[], preference?: \"window\" | \"aisle\" | \"extra-legroom\", date?: string, flight?: string} | {step: \"cabin\", route: {from: string, to: string}, options: {id: string, departure: string, arrival: string, fare: number, taken: string[]}[], preference?: \"window\" | \"aisle\" | \"extra-legroom\", flight: string, date: string} | {step: \"review\", route: {from: string, to: string}, options: {id: string, departure: string, arrival: string, fare: number, taken: string[]}[], preference?: \"window\" | \"aisle\" | \"extra-legroom\", flight: string, date: string, seat: string} | {step: \"pass\", route: {from: string, to: string}, options: {id: string, departure: string, arrival: string, fare: number, taken: string[]}[], preference?: \"window\" | \"aisle\" | \"extra-legroom\", flight: string, date: string, seat: string} | {step: \"game\", cards: number[], score: number, last: string})",
+      "description": "Interactive practice booking or game. Pass the current validated activityState reference to let the reader act.\nstate — Use the unquoted activityState reference returned by the host. Never invent or edit this value."
     },
     "ComponentExamples": {
       "signature": "ComponentExamples(names: string[])",
@@ -1043,6 +1043,49 @@
                     ],
                     "additionalProperties": false
                   },
+                  "options": {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "departure": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "arrival": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "fare": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "taken": {
+                          "maxItems": 29,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[1-5][A-F]$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "departure",
+                        "arrival",
+                        "fare",
+                        "taken"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
                   "preference": {
                     "type": "string",
                     "enum": [
@@ -1058,14 +1101,14 @@
                   },
                   "flight": {
                     "type": "string",
-                    "enum": [
-                      "BI201",
-                      "BI207"
-                    ]
+                    "minLength": 1,
+                    "maxLength": 20
                   }
                 },
                 "required": [
-                  "step"
+                  "step",
+                  "route",
+                  "options"
                 ],
                 "additionalProperties": false
               },
@@ -1096,6 +1139,49 @@
                     ],
                     "additionalProperties": false
                   },
+                  "options": {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "departure": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "arrival": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "fare": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "taken": {
+                          "maxItems": 29,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[1-5][A-F]$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "departure",
+                        "arrival",
+                        "fare",
+                        "taken"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
                   "preference": {
                     "type": "string",
                     "enum": [
@@ -1106,10 +1192,8 @@
                   },
                   "flight": {
                     "type": "string",
-                    "enum": [
-                      "BI201",
-                      "BI207"
-                    ]
+                    "minLength": 1,
+                    "maxLength": 20
                   },
                   "date": {
                     "type": "string",
@@ -1119,6 +1203,8 @@
                 },
                 "required": [
                   "step",
+                  "route",
+                  "options",
                   "flight",
                   "date"
                 ],
@@ -1151,6 +1237,49 @@
                     ],
                     "additionalProperties": false
                   },
+                  "options": {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "departure": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "arrival": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "fare": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "taken": {
+                          "maxItems": 29,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[1-5][A-F]$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "departure",
+                        "arrival",
+                        "fare",
+                        "taken"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
                   "preference": {
                     "type": "string",
                     "enum": [
@@ -1161,10 +1290,8 @@
                   },
                   "flight": {
                     "type": "string",
-                    "enum": [
-                      "BI201",
-                      "BI207"
-                    ]
+                    "minLength": 1,
+                    "maxLength": 20
                   },
                   "date": {
                     "type": "string",
@@ -1178,6 +1305,8 @@
                 },
                 "required": [
                   "step",
+                  "route",
+                  "options",
                   "flight",
                   "date",
                   "seat"
@@ -1211,6 +1340,49 @@
                     ],
                     "additionalProperties": false
                   },
+                  "options": {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "departure": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "arrival": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "fare": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "taken": {
+                          "maxItems": 29,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[1-5][A-F]$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "departure",
+                        "arrival",
+                        "fare",
+                        "taken"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
                   "preference": {
                     "type": "string",
                     "enum": [
@@ -1221,10 +1393,8 @@
                   },
                   "flight": {
                     "type": "string",
-                    "enum": [
-                      "BI201",
-                      "BI207"
-                    ]
+                    "minLength": 1,
+                    "maxLength": 20
                   },
                   "date": {
                     "type": "string",
@@ -1238,72 +1408,11 @@
                 },
                 "required": [
                   "step",
+                  "route",
+                  "options",
                   "flight",
                   "date",
                   "seat"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "step": {
-                    "type": "string",
-                    "const": "shelf"
-                  }
-                },
-                "required": [
-                  "step"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "step": {
-                    "type": "string",
-                    "const": "issue"
-                  },
-                  "issue": {
-                    "type": "string",
-                    "enum": [
-                      "after-dark",
-                      "quiet-type",
-                      "on-paper"
-                    ]
-                  }
-                },
-                "required": [
-                  "step",
-                  "issue"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "step": {
-                    "type": "string",
-                    "const": "rated"
-                  },
-                  "issue": {
-                    "type": "string",
-                    "enum": [
-                      "after-dark",
-                      "quiet-type",
-                      "on-paper"
-                    ]
-                  },
-                  "stars": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 5
-                  }
-                },
-                "required": [
-                  "step",
-                  "issue",
-                  "stars"
                 ],
                 "additionalProperties": false
               },
@@ -1349,7 +1458,7 @@
           "state"
         ],
         "additionalProperties": false,
-        "description": "Host-rendered flight, seat map, boarding pass, reading or game step. Start with open_experience and use continue_experience for a typed choice.\nstate — Validated activity state returned by the host. Keep the chosen issue, flight, or game round."
+        "description": "Interactive practice booking or game. Pass the current validated activityState reference to let the reader act.\nstate — Use the unquoted activityState reference returned by the host. Never invent or edit this value."
       },
       "ComponentExamples": {
         "type": "object",

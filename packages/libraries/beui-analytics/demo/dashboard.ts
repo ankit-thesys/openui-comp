@@ -30,15 +30,6 @@ export const dashboards = cloud.defineDashboard({
     preamble:
       dashboardConfig.promptOptions.preamble +
       " When the request is about demo signups, this workspace has synthetic signup activity through December 8, 2026. Use the requested dates. For the sample week, use December 1–8, 2026.",
-    examples: [
-      `root = Dashboard("Signup conversion", [channel, conversion, funnel])
-$channel = "All channels"
-channel = SegmentFilter("Channel", $channel, ["All channels","Organic","Paid search","Referral","Direct"])
-data = Query("query_signups", {range:{from:"2026-12-01",to:"2026-12-08"},category:$channel}, {rate:null,stages:[]})
-conversion = Metric("Visits that became signups", data.rate, "percent")
-funnel = FunnelChart("From visit to activation", data.stages, "people")`,
-      ...dashboardConfig.promptOptions.examples,
-    ],
   },
   model: process.env.OPENUI_DASHBOARD_MODEL || "anthropic/claude-sonnet-5.5",
   tools: {

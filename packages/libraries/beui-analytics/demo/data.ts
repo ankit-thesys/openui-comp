@@ -29,7 +29,7 @@ function samples() {
         [530, 420, 215, 170][i] * (1 + 0.14 * Math.sin(day * 0.6 + i) + day * 0.002),
       );
       const signups = Math.round(
-        visits * ([0.34, 0.3, 0.42, 0.32][i] - (i === 1 && date >= "2026-12-01" ? 0.12 : 0)),
+        visits * ([0.34, 0.3, 0.42, 0.32][i] + 0.035 * Math.cos(day * 0.31 + i)),
       );
       const activated = Math.round(
         signups * ([0.69, 0.53, 0.75, 0.68][i] + 0.025 * Math.cos(day + i)),
@@ -186,14 +186,3 @@ export function report(filters: AnalyticsFilters) {
   };
   return { rate, comparison, trend, dates, grouped, stages, channelSeries, facts, evidence };
 }
-export const views = [
-  "funnel",
-  "channels",
-  "trend",
-  "details",
-  "share",
-  "volume",
-  "flow",
-  "mix",
-] as const;
-export type View = (typeof views)[number];

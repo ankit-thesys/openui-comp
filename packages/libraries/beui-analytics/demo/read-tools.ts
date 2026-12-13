@@ -17,13 +17,6 @@ export function isLookup(name: ToolName): name is LookupName {
   return lookupNames.some((tool) => tool === name);
 }
 
-export const readNames = new Set<ToolName>([
-  ...lookupNames,
-  "list_dashboards",
-  "find_components",
-  "query_signups",
-]);
-
 // Only the summary crosses the UI event stream. The model gets the evidence.
 export async function readTool(
   name: LookupName,

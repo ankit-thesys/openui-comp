@@ -1,8 +1,9 @@
 import { OpenUIApiError, ToolExecutionError } from "@openuidev/server";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod/v4";
-import { cloud, dashboards, owner } from "./dashboard";
+import { cloud, dashboards, owner, suppliedDashboards } from "./dashboard";
 const change = z.object({
+  useSampleSignups: z.boolean().default(false),
   prompt: z.string().trim().min(1).max(3500),
   id: z.string().min(1).max(160).optional(),
   title: z.string().min(1).max(120).optional(),
@@ -54,10 +55,11 @@ export async function artifactApi(req: IncomingMessage, res: ServerResponse) {
         result: await dashboards.interpreter.execute(query.parse(data), owner, options),
       });
     if (path !== "/change") return reply(404, { error: "Unknown route." });
-    const { id, title, prompt } = change.parse(data);
+    const { id, title, prompt, useSampleSignups } = change.parse(data);
+    const studio = useSampleSignups ? dashboards : suppliedDashboards;
     const response = id
-      ? await dashboards.edit({ id, prompt }, owner, options)
-      : await dashboards.create({ title: title ?? prompt.slice(0, 64), prompt }, owner, options);
+      ? await studio.edit({ id, prompt }, owner, options)
+      : await studio.create({ title: title ?? prompt.slice(0, 64), prompt }, owner, options);
     return reply(200, { response });
   } catch (error) {
     if (res.destroyed) return;

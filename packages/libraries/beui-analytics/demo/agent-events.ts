@@ -1,8 +1,6 @@
 import type { AnalyticsFilters } from "../src";
-import type { View } from "./data";
 
 import type { Experience } from "../src/experience-state";
-export type Board = { title: string; views: View[]; filters: AnalyticsFilters };
 export const toolLabels = {
   search_web: "Thesys web search",
   search_images: "Thesys image search",
@@ -13,11 +11,9 @@ export const toolLabels = {
   query_signups: "Signup data",
   list_dashboards: "Saved dashboards",
   save_data_dashboard: "Save dashboard",
-  update_dashboard: "Update dashboard",
   compose_reply: "Compose answer",
-  render_timeline: "Build timeline",
+  lookup_previews: "Catalog lookup",
   find_components: "Component search",
-  show_components: "Component previews",
   open_experience: "Start activity",
   continue_experience: "Continue activity",
 };
@@ -33,9 +29,7 @@ export type AgentEvent =
       id: string;
       name: ToolName;
       filters: AnalyticsFilters;
-      views: View[];
       program?: string;
-      board?: Board;
       chatProgram?: string;
       markdown?: string;
       artifactResponse?: string;
@@ -43,8 +37,7 @@ export type AgentEvent =
       summary: string;
       failed?: boolean;
       experience?: Experience;
-      components?: string[];
     }
   | { type: "text.delta"; text: string }
-  | { type: "run.completed" }
+  | { type: "run.completed"; experience?: Experience }
   | { type: "run.error"; error: string };

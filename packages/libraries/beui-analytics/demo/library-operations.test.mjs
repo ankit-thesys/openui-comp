@@ -8,7 +8,7 @@ const server = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
 });
 after(() => server.close());
-const { bindSearchPhotos, evaluateReply } = await server.ssrLoadModule("/demo/evaluate-chat.ts");
+const { bindReplyData, evaluateReply } = await server.ssrLoadModule("/demo/evaluate-chat.ts");
 const { evaluatedFollowUpSchema } = await server.ssrLoadModule("/src/lib/FollowUp/schema.ts");
 function props(line) {
   const parsed = createParser(spec.schema, spec.root).parse(
@@ -174,21 +174,22 @@ test("only a requested gallery gets the current search results, with exact credi
     page: "https://example.org/credit/" + i,
     alt: 'View "' + i + '" of the river',
   }));
-  const { chatProgram, parsedReply } = bindSearchPhotos(parser, query, { results });
+  const { chatProgram, parsedReply } = bindReplyData(parser, query, { imageResults: { results } });
   assert.deepEqual(parsedReply.meta.errors, []);
   const gallery = evaluateReply(parser.parse(chatProgram)).root.props.blocks[0];
   assert.equal(gallery.props.layout, "carousel");
   assert.deepEqual(gallery.props.images, results);
   const text = 'root = Conversation([b])\nb = Markdown("searchPhotos")';
-  assert.equal(bindSearchPhotos(parser, text, { results }).chatProgram, text);
+  assert.equal(bindReplyData(parser, text, { imageResults: { results } }).chatProgram, text);
   for (const evidence of [
     undefined,
     { results: [] },
     { results: [{ src: "file:///bad", alt: "test" }] },
   ]) {
-    assert.deepEqual(bindSearchPhotos(parser, query, evidence).parsedReply.meta.unresolved, [
-      "searchPhotos",
-    ]);
+    assert.deepEqual(
+      bindReplyData(parser, query, { imageResults: evidence }).parsedReply.meta.unresolved,
+      ["searchPhotos"],
+    );
   }
 });
 
@@ -236,4 +237,25 @@ test("each preview's try example resolves to its registered block", async () => 
       slug,
     );
   }
+});
+
+test("activity and catalog evidence only populates references the agent selected", () => {
+  const parser = createParser(spec.schema, spec.root);
+  const activityState = { step: "game", score: 0, cards: [11], last: "" };
+  const previewSlugs = ["star-rating"];
+  const evidence = { activityState, previewSlugs };
+  const prose = 'root = Conversation([answer])\nanswer = Markdown("Your choice")';
+  assert.equal(bindReplyData(parser, prose, evidence).chatProgram, prose);
+  const program =
+    "root = Conversation([card,preview])\ncard = Activity(activityState)\npreview = ComponentExamples(previewSlugs)";
+  const bound = bindReplyData(parser, program, evidence);
+  assert.deepEqual(bound.parsedReply.meta.unresolved, []);
+  const { root, errors } = evaluateReply(bound.parsedReply);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(root.props.blocks[0].props.state, activityState);
+  assert.deepEqual(root.props.blocks[1].props.names, previewSlugs);
+  assert.deepEqual(bindReplyData(parser, program, {}).parsedReply.meta.unresolved.sort(), [
+    "activityState",
+    "previewSlugs",
+  ]);
 });
