@@ -184,6 +184,7 @@ test("one photo tour interleaves two requested views and deduplicates across sou
   );
   assert.deepEqual(queries, ["day", "night"]);
   assert.equal(result.data.openuiReference, "searchPhotos");
+  assert.equal(result.data.resultCount, 4);
   assert.deepEqual(
     result.data.results.map((p) => p.alt),
     ["a", "d", "b", "c"],

@@ -51,7 +51,9 @@ export async function readTool(
           data: {
             query,
             results,
-            ...(!web && results.length ? { openuiReference: "searchPhotos" } : {}),
+            ...(!web && results.length
+              ? { openuiReference: "searchPhotos", resultCount: results.length }
+              : {}),
           },
         };
       }
