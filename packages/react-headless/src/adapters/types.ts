@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Thread } from "../store/types";
+import type { AGUIResume } from "../stream/aguiState";
 import type { Message, UserMessage } from "../types/message";
 import type { StreamProtocolAdapter } from "../types/stream";
 
@@ -179,7 +180,15 @@ export interface ChatStorage {
 // ── LLM adapter interface ──
 
 export interface ChatLLM {
-  send(params: { threadId: string; messages: Message[]; signal: AbortSignal }): Promise<Response>;
+  /** Initial shared state for each new thread. */
+  initialState?: unknown;
+  send(params: {
+    threadId: string;
+    messages: Message[];
+    signal: AbortSignal;
+    state?: unknown;
+    resume?: AGUIResume[];
+  }): Promise<Response>;
   streamProtocol: StreamProtocolAdapter;
 }
 

@@ -14,6 +14,9 @@ type ThreadListSlice = ThreadListState & ThreadListActions;
 
 const threadSelector = (s: ChatStore): ThreadSlice => ({
   messages: s.messages,
+  agentState: s.agentState,
+  interrupts: s.interrupts,
+  resumeRun: s.resumeRun,
   isRunning: s.isRunning,
   isLoadingMessages: s.isLoadingMessages,
   threadError: s.threadError,

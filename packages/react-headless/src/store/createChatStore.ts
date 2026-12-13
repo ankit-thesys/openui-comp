@@ -3,9 +3,10 @@ import { createStore } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { getResponseErrorMessage } from "../adapters/httpError";
 import type { ChatLLM, ChatStorage } from "../adapters/types";
+import type { AGUIResume } from "../stream/aguiState";
 import { processStreamedMessage } from "../stream/processStreamedMessage";
 import { buildObservabilityErrorDetail, levelForStatus } from "./observability";
-import type { ChatStore, Message, Thread, UserMessage } from "./types";
+import type { ChatStore, CreateMessage, Message, Thread, UserMessage } from "./types";
 
 export interface CreateChatStoreConfig {
   storage: ChatStorage;
@@ -23,6 +24,10 @@ export const createChatStore = (configRef: React.RefObject<CreateChatStoreConfig
   const { storage } = configRef.current;
   const { thread: threadStorage } = storage;
 
+  // Persist AG-UI state across thread selection for the lifetime of this provider.
+  const sessions = new Map<string, Pick<ChatStore, "agentState" | "interrupts">>();
+  const initialSession = () => ({ agentState: configRef.current.llm.initialState, interrupts: [] });
+
   const store = createStore<ChatStore>()(
     subscribeWithSelector((set, get) => ({
       // Thread List State
@@ -34,6 +39,7 @@ export const createChatStore = (configRef: React.RefObject<CreateChatStoreConfig
       _nextCursor: undefined,
 
       // Thread State
+      ...initialSession(),
       messages: [],
       isRunning: false,
       isLoadingMessages: false,
@@ -80,7 +86,9 @@ export const createChatStore = (configRef: React.RefObject<CreateChatStoreConfig
       switchToNewThread: () => {
         get().cancelMessage();
         set({
+          ...initialSession(),
           selectedThreadId: null,
+          isLoadingMessages: false,
           messages: [],
           threadError: null,
           executingToolCallIds: new Set<string>(),
@@ -98,6 +106,7 @@ export const createChatStore = (configRef: React.RefObject<CreateChatStoreConfig
         if (get().selectedThreadId === threadId) return;
         get().cancelMessage();
         set({
+          ...(sessions.get(threadId) ?? initialSession()),
           selectedThreadId: threadId,
           messages: [],
           isLoadingMessages: true,
@@ -106,8 +115,13 @@ export const createChatStore = (configRef: React.RefObject<CreateChatStoreConfig
         });
         threadStorage
           .getMessages(threadId)
-          .then((messages) => set({ messages, isLoadingMessages: false }))
-          .catch((e) => set({ threadError: e, isLoadingMessages: false }));
+          .then((messages) => {
+            if (get().selectedThreadId === threadId) set({ messages, isLoadingMessages: false });
+          })
+          .catch((e) => {
+            if (get().selectedThreadId === threadId)
+              set({ threadError: e, isLoadingMessages: false });
+          });
       },
 
       updateThread: (thread: Thread) => {
@@ -132,6 +146,7 @@ export const createChatStore = (configRef: React.RefObject<CreateChatStoreConfig
           .deleteThread(threadId)
           .then(() => {
             const state = get();
+            sessions.delete(threadId);
             set({ threads: state.threads.filter((t) => t.id !== threadId) });
             if (state.selectedThreadId === threadId) {
               state.switchToNewThread();
@@ -142,118 +157,8 @@ export const createChatStore = (configRef: React.RefObject<CreateChatStoreConfig
 
       // ── Thread Actions ──
 
-      processMessage: async (message) => {
-        const state = get();
-        if (state.isRunning) return;
-
-        const abortController = new AbortController();
-        const optimisticMessage: UserMessage = {
-          ...message,
-          id: crypto.randomUUID(),
-          role: "user",
-        };
-
-        set({
-          _abortController: abortController,
-          isRunning: true,
-          threadError: null,
-          executingToolCallIds: new Set<string>(),
-        });
-        set((s) => ({ messages: [...s.messages, optimisticMessage] }));
-
-        abortController.signal.addEventListener("abort", () => {
-          set({ _abortController: null, isRunning: false });
-        });
-
-        try {
-          let threadId = get().selectedThreadId;
-
-          if (!threadId) {
-            const created = await get().createThread(optimisticMessage);
-            threadId = created.id;
-            set({ selectedThreadId: threadId });
-          }
-
-          const runId = crypto.randomUUID();
-
-          observability.info({
-            kind: "LLM:request",
-            threadId,
-            runId,
-            // message is a reserved keyword for the observability library expecting string
-            userMessage: optimisticMessage,
-          });
-
-          let response: Response | null = null;
-          try {
-            response = await configRef.current.llm.send({
-              threadId,
-              messages: get().messages,
-              signal: abortController.signal,
-            });
-
-            observability(levelForStatus(response.status), {
-              kind: response.ok ? "LLM:response" : "LLM:error",
-              threadId,
-              status: response.status,
-              ok: response.ok,
-              runId,
-              ...(await buildObservabilityErrorDetail(response)),
-            });
-
-            if (!response.ok) {
-              throw new Error(await getResponseErrorMessage(response));
-            }
-          } catch (e) {
-            observability.error({
-              kind: "LLM:error",
-              threadId,
-              runId,
-              error: e instanceof Error ? e : new Error(String(e)),
-            });
-            throw e;
-          }
-
-          await processStreamedMessage({
-            response,
-            createMessage: (msg) => set((s) => ({ messages: [...s.messages, msg] })),
-            updateMessage: (msg) =>
-              set((s) => ({
-                messages: s.messages.map((m) => (m.id === msg.id ? msg : m)),
-              })),
-            // A tool's args have closed (TOOL_CALL_END) → it is now executing.
-            markToolExecuting: (id) =>
-              set((s) =>
-                s.executingToolCallIds.has(id)
-                  ? s
-                  : { executingToolCallIds: new Set(s.executingToolCallIds).add(id) },
-              ),
-            // Its result landed (or it errored) → no longer executing.
-            clearToolExecuting: (id) =>
-              set((s) => {
-                if (!s.executingToolCallIds.has(id)) return s;
-                const next = new Set(s.executingToolCallIds);
-                next.delete(id);
-                return { executingToolCallIds: next };
-              }),
-            adapter: configRef.current.llm.streamProtocol,
-          });
-        } catch (e) {
-          if (!abortController.signal.aborted) {
-            set({ threadError: e instanceof Error ? e : new Error(String(e)) });
-          }
-        } finally {
-          // Clear any tool calls still flagged "executing" — adapters that emit
-          // TOOL_CALL_END without a matching TOOL_CALL_RESULT (e.g. client-side
-          // tool calls in the OpenAI adapters) would otherwise leave them stuck
-          // in the executing set after the run ends.
-          set({
-            _abortController: null,
-            isRunning: false,
-            executingToolCallIds: new Set<string>(),
-          });
-        }
-      },
+      processMessage: (message) => run({ message }),
+      resumeRun: (resume) => run({ resume }),
 
       appendMessages: (...newMessages: Message[]) => {
         set((s) => ({ messages: [...s.messages, ...newMessages] }));
@@ -278,6 +183,167 @@ export const createChatStore = (configRef: React.RefObject<CreateChatStoreConfig
       },
     })),
   );
+
+  async function run({
+    message,
+    resume,
+  }: {
+    message?: CreateMessage;
+    resume?: AGUIResume[];
+  }): Promise<void> {
+    const { getState: get, setState: set } = store;
+    const state = get();
+    if (state.isRunning) return;
+
+    if (resume) {
+      const ids = new Set(resume.map((item) => item.interruptId));
+      if (
+        !state.selectedThreadId ||
+        !resume.length ||
+        ids.size !== resume.length ||
+        ids.size !== state.interrupts.length ||
+        state.interrupts.some((item) => !ids.has(item.id))
+      ) {
+        set({ threadError: new Error("Resume must answer each pending interrupt exactly once") });
+        return;
+      }
+    } else if (state.interrupts.length) {
+      set({ threadError: new Error("Resolve pending interrupts before sending a message") });
+      return;
+    }
+    const abortController = new AbortController();
+    const { signal } = abortController;
+    const optimisticMessage: UserMessage | undefined = message && {
+      ...message,
+      id: crypto.randomUUID(),
+      role: "user",
+    };
+
+    set({
+      _abortController: abortController,
+      isRunning: true,
+      threadError: null,
+      executingToolCallIds: new Set<string>(),
+    });
+    if (optimisticMessage) set((s) => ({ messages: [...s.messages, optimisticMessage] }));
+
+    abortController.signal.addEventListener("abort", () => {
+      set({ _abortController: null, isRunning: false, executingToolCallIds: new Set() });
+    });
+
+    try {
+      let threadId = get().selectedThreadId;
+
+      if (!threadId) {
+        if (!optimisticMessage) throw new Error("Cannot resume without a thread");
+        const created = await get().createThread(optimisticMessage);
+        if (signal.aborted) return;
+        threadId = created.id;
+        set({ selectedThreadId: threadId });
+      }
+
+      const runId = crypto.randomUUID();
+      const llm = configRef.current.llm;
+
+      observability.info({
+        kind: "LLM:request",
+        threadId,
+        runId,
+        // message is a reserved keyword for the observability library expecting string
+        userMessage: optimisticMessage,
+      });
+
+      let response: Response | null = null;
+      try {
+        response = await llm.send({
+          threadId,
+          messages: get().messages,
+          signal,
+          ...(state.agentState !== undefined && { state: state.agentState }),
+          ...(resume && { resume }),
+        });
+
+        observability(levelForStatus(response.status), {
+          kind: response.ok ? "LLM:response" : "LLM:error",
+          threadId,
+          status: response.status,
+          ok: response.ok,
+          runId,
+          ...(await buildObservabilityErrorDetail(response)),
+        });
+
+        if (!response.ok) {
+          throw new Error(await getResponseErrorMessage(response));
+        }
+      } catch (e) {
+        observability.error({
+          kind: "LLM:error",
+          threadId,
+          runId,
+          error: e instanceof Error ? e : new Error(String(e)),
+        });
+        throw e;
+      }
+
+      if (signal.aborted) return;
+      const publish = (update: Partial<ChatStore> | ((s: ChatStore) => Partial<ChatStore>)) => {
+        if (!signal.aborted) set(update);
+      };
+      const updateSession = (change: Partial<Pick<ChatStore, "agentState" | "interrupts">>) => {
+        if (signal.aborted) return;
+        const { agentState, interrupts } = get();
+        const session = { agentState, interrupts, ...change };
+        if (!session.interrupts.length && session.agentState === undefined)
+          sessions.delete(threadId);
+        else sessions.set(threadId, session);
+        set(session);
+      };
+      await processStreamedMessage({
+        messages: get().messages,
+        agentState: state.agentState,
+        setAgentState: (agentState) => updateSession({ agentState }),
+        setInterrupts: (interrupts) => updateSession({ interrupts }),
+        setMessages: (messages) => publish({ messages }),
+        response,
+        createMessage: (msg) => publish((s) => ({ messages: [...s.messages, msg] })),
+        updateMessage: (msg) =>
+          publish((s) => ({
+            messages: s.messages.map((m) => (m.id === msg.id ? msg : m)),
+          })),
+        // A tool's args have closed (TOOL_CALL_END) → it is now executing.
+        markToolExecuting: (id) =>
+          publish((s) =>
+            s.executingToolCallIds.has(id)
+              ? s
+              : { executingToolCallIds: new Set(s.executingToolCallIds).add(id) },
+          ),
+        // Its result landed (or it errored) → no longer executing.
+        clearToolExecuting: (id) =>
+          publish((s) => {
+            if (!s.executingToolCallIds.has(id)) return s;
+            const next = new Set(s.executingToolCallIds);
+            next.delete(id);
+            return { executingToolCallIds: next };
+          }),
+        adapter: llm.streamProtocol,
+      });
+    } catch (e) {
+      if (!abortController.signal.aborted) {
+        set({ threadError: e instanceof Error ? e : new Error(String(e)) });
+      }
+    } finally {
+      // Clear any tool calls still flagged "executing" — adapters that emit
+      // TOOL_CALL_END without a matching TOOL_CALL_RESULT (e.g. client-side
+      // tool calls in the OpenAI adapters) would otherwise leave them stuck
+      // in the executing set after the run ends.
+      if (!signal.aborted)
+        set({
+          _abortController: null,
+          isRunning: false,
+          executingToolCallIds: new Set<string>(),
+        });
+    }
+  }
 
   return store;
 };

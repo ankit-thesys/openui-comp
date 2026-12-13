@@ -1,4 +1,5 @@
 import type { ArtifactCategory, ChatLLM, ChatStorage } from "../adapters/types";
+import type { AGUIInterrupt, AGUIResume } from "../stream/aguiState";
 import type { Message, UserMessage } from "../types/message";
 import type { ArtifactRendererConfig } from "./artifactRendererTypes";
 
@@ -35,6 +36,10 @@ export type ThreadListActions = {
 // ── Thread slice ──
 
 export type ThreadState = {
+  /** Latest AG-UI shared state for the selected thread. */
+  agentState: unknown;
+  /** All open interruptions of the selected run, resolved together by resumeRun. */
+  interrupts: AGUIInterrupt[];
   messages: Message[];
   isRunning: boolean;
   isLoadingMessages: boolean;
@@ -51,6 +56,7 @@ export type ThreadState = {
 };
 
 export type ThreadActions = {
+  resumeRun: (responses: AGUIResume[]) => Promise<void>;
   processMessage: (message: CreateMessage) => Promise<void>;
   appendMessages: (...messages: Message[]) => void;
   updateMessage: (message: Message) => void;

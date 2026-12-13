@@ -32,7 +32,8 @@ export function fetchLLM({
 }: FetchLLMOptions): ChatLLM {
   const fetchImpl = customFetch ?? globalThis.fetch.bind(globalThis);
   return {
-    send: ({ threadId, messages, signal }) => {
+    initialState: body?.["state"],
+    send: ({ threadId, messages, signal, state, resume }) => {
       const runId = crypto.randomUUID();
       return fetchImpl(url, {
         method: "POST",
@@ -44,9 +45,14 @@ export function fetchLLM({
           tools: [],
           context: [],
           ...body,
+          ...(state !== undefined && { state }),
+          ...(resume && { resume }),
           threadId,
           runId,
-          messages: messageFormat.toApi(messages),
+          // Client-side activities and reasoning are display-only.
+          messages: messageFormat.toApi(
+            messages.filter((m) => m.role !== "activity" && m.role !== "reasoning"),
+          ),
         }),
         signal,
       });

@@ -133,14 +133,15 @@ export type {
   UserMessage,
 } from "./types/message";
 
+export type { AGUIAdapterOptions } from "./stream/adapters/ag-ui";
 export type {
   EveAdapterOptions,
   EveInputOption,
   EveInputRequest,
   EveStreamEvent,
 } from "./stream/adapters/eve";
-export type { AGUIAdapterOptions } from "./stream/adapters/ag-ui";
 export type { LangGraphAdapterOptions } from "./stream/adapters/langgraph";
+export type { AGUIInterrupt, AGUIResume } from "./stream/aguiState";
 export type { LangGraphMessageFormat } from "./stream/formats/langgraph-message-format";
 export { identityMessageFormat } from "./types/messageFormat";
 export type { MessageFormat } from "./types/messageFormat";
