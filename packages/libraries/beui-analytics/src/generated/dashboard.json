@@ -1,0 +1,559 @@
+{
+  "root": "Dashboard",
+  "components": {
+    "Dashboard": {
+      "signature": "Dashboard(title: string, children: (Metric | LineChart | BarChart | CompositionChart | FunnelChart | DonutChart | Treemap | SankeyChart | DataTable | FilterBar)[])",
+      "description": "Responsive collection of metric, chart, filter and table panels."
+    },
+    "Metric": {
+      "signature": "Metric(title: string, value?: number, format: \"number\" | \"percent\", comparison?: string, trend?: number[])",
+      "description": "A headline value; percent values are fractions. Supply a comparison label and optional trend samples."
+    },
+    "LineChart": {
+      "signature": "LineChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string)",
+      "description": "Change over ordered time periods."
+    },
+    "BarChart": {
+      "signature": "BarChart(title: string, categories: string[], series: {name: string, values: number[]}[], unit: string)",
+      "description": "Compare quantities across named categories."
+    },
+    "CompositionChart": {
+      "signature": "CompositionChart(title: string, periods: string[], series: {name: string, values: number[]}[], unit: string)",
+      "description": "Compare the share of each series across ordered periods. Supply counts; the chart computes percentages within each period."
+    },
+    "FunnelChart": {
+      "signature": "FunnelChart(title: string, stages: {label: string, value: number}[], unit: string)",
+      "description": "An ordered sequence of nonnegative stage counts."
+    },
+    "DonutChart": {
+      "signature": "DonutChart(title: string, items: {label: string, value: number}[])",
+      "description": "Part-to-whole breakdown of a metric"
+    },
+    "Treemap": {
+      "signature": "Treemap(title: string, items: {label: string, value: number}[])",
+      "description": "Relative sizes of named totals as interactive tiles"
+    },
+    "SankeyChart": {
+      "signature": "SankeyChart(title: string, links: {source: string, target: string, value: number}[])",
+      "description": "Weighted flows between named nodes"
+    },
+    "DataTable": {
+      "signature": "DataTable(title: string, columns: string[], rows: (string | number)[][])",
+      "description": "Sortable read-only detail rows; supply cells in column order."
+    },
+    "FilterBar": {
+      "signature": "FilterBar()",
+      "description": "Host-owned date range and category controls."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Dashboard": {
+        "$ref": "#/$defs/Dashboard"
+      },
+      "Metric": {
+        "$ref": "#/$defs/Metric"
+      },
+      "LineChart": {
+        "$ref": "#/$defs/LineChart"
+      },
+      "BarChart": {
+        "$ref": "#/$defs/BarChart"
+      },
+      "CompositionChart": {
+        "$ref": "#/$defs/CompositionChart"
+      },
+      "FunnelChart": {
+        "$ref": "#/$defs/FunnelChart"
+      },
+      "DonutChart": {
+        "$ref": "#/$defs/DonutChart"
+      },
+      "Treemap": {
+        "$ref": "#/$defs/Treemap"
+      },
+      "SankeyChart": {
+        "$ref": "#/$defs/SankeyChart"
+      },
+      "DataTable": {
+        "$ref": "#/$defs/DataTable"
+      },
+      "FilterBar": {
+        "$ref": "#/$defs/FilterBar"
+      }
+    },
+    "required": [
+      "Dashboard",
+      "Metric",
+      "LineChart",
+      "BarChart",
+      "CompositionChart",
+      "FunnelChart",
+      "DonutChart",
+      "Treemap",
+      "SankeyChart",
+      "DataTable",
+      "FilterBar"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Metric"
+                },
+                {
+                  "$ref": "#/$defs/LineChart"
+                },
+                {
+                  "$ref": "#/$defs/BarChart"
+                },
+                {
+                  "$ref": "#/$defs/CompositionChart"
+                },
+                {
+                  "$ref": "#/$defs/FunnelChart"
+                },
+                {
+                  "$ref": "#/$defs/DonutChart"
+                },
+                {
+                  "$ref": "#/$defs/Treemap"
+                },
+                {
+                  "$ref": "#/$defs/SankeyChart"
+                },
+                {
+                  "$ref": "#/$defs/DataTable"
+                },
+                {
+                  "$ref": "#/$defs/FilterBar"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Responsive collection of metric, chart, filter and table panels."
+      },
+      "Metric": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "number",
+              "percent"
+            ]
+          },
+          "comparison": {
+            "type": "string"
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "value",
+          "format"
+        ],
+        "additionalProperties": false,
+        "description": "A headline value; percent values are fractions. Supply a comparison label and optional trend samples."
+      },
+      "LineChart": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "categories",
+          "series",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "description": "Change over ordered time periods."
+      },
+      "BarChart": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "categories",
+          "series",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "description": "Compare quantities across named categories."
+      },
+      "CompositionChart": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "periods",
+          "series",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "description": "Compare the share of each series across ordered periods. Supply counts; the chart computes percentages within each period."
+      },
+      "FunnelChart": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "stages",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "description": "An ordered sequence of nonnegative stage counts."
+      },
+      "DonutChart": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Part-to-whole breakdown of a metric"
+      },
+      "Treemap": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Relative sizes of named totals as interactive tiles"
+      },
+      "SankeyChart": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "source",
+                "target",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "links"
+        ],
+        "additionalProperties": false,
+        "description": "Weighted flows between named nodes"
+      },
+      "DataTable": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "title",
+          "columns",
+          "rows"
+        ],
+        "additionalProperties": false,
+        "description": "Sortable read-only detail rows; supply cells in column order."
+      },
+      "FilterBar": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "Host-owned date range and category controls."
+      }
+    }
+  },
+  "promptOptions": {
+    "preamble": "Build an analytics dashboard with the beUI component library. Start with the user's question and use measured data returned by the host.",
+    "additionalRules": [
+      "Dashboard takes a title and an ordered list of children. Put the primary finding first. Include FilterBar() only when the host provides AnalyticsFilterProvider.",
+      "Use FunnelChart for ordered stage counts, BarChart for category comparisons, LineChart for a rate over time, CompositionChart for changes in share, and SankeyChart for flows between groups. A simple count needs only a Metric.",
+      "Metric percent values are fractions. CompositionChart takes counts and computes each period’s shares. Align series values with the periods and preserve missing measurements as null.",
+      "Preserve existing chart selections and filters when the user asks to add a view. Use only the supplied tool results for numbers and comparisons."
+    ],
+    "examples": [
+      "root = Dashboard(\"Signup conversion\", [rate, funnel])\nrate = Metric(\"Visit to signup\", 0.25, \"percent\")\nfunnel = FunnelChart(\"Conversion by stage\", [{label:\"Visited\",value:400},{label:\"Signed up\",value:100},{label:\"Activated\",value:65}], \"people\")",
+      "root = Dashboard(\"Acquisition mix\", [mix])\nmix = CompositionChart(\"Daily signup mix\", [\"Dec 1\",\"Dec 2\"], [{name:\"Direct\",values:[30,40]},{name:\"Referral\",values:[70,60]}], \"signups\")"
+    ]
+  }
+}

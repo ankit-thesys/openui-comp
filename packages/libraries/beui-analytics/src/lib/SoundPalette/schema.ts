@@ -1,0 +1,61 @@
+import { z } from "zod/v4";
+import { heading } from "../../shared/web-fields";
+export const soundNames = [
+  "bell",
+  "bubble",
+  "burst",
+  "buzz",
+  "camera",
+  "check",
+  "chime",
+  "close",
+  "coin",
+  "collapse",
+  "connect",
+  "copy",
+  "delete",
+  "disconnect",
+  "dismiss",
+  "dock",
+  "drop",
+  "error",
+  "expand",
+  "heart",
+  "lift",
+  "lock",
+  "navigate",
+  "notify",
+  "open",
+  "ping",
+  "pop",
+  "press",
+  "receive",
+  "refresh",
+  "reveal",
+  "select",
+  "send",
+  "shutter",
+  "snap",
+  "star",
+  "success",
+  "swipe",
+  "switch",
+  "tap",
+  "tick",
+  "timer",
+  "toggle",
+  "trash",
+  "type",
+  "unlock",
+  "warning",
+  "whisper",
+] as const;
+export const SoundPaletteSchema = z.object({
+  title: heading,
+  cues: z
+    .array(z.object({ sound: z.enum(soundNames), label: z.string().min(1) }))
+    .min(1)
+    .max(50)
+    .describe("Requested sound presets and visible playback labels in order."),
+});
+export type SoundPaletteProps = z.infer<typeof SoundPaletteSchema>;

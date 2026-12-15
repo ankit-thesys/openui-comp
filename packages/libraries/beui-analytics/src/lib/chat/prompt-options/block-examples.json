@@ -1,0 +1,868 @@
+{
+  "Markdown": [
+    "### Arrival notes\n\nMeet at **Gate 3** before boarding.\n\n- Bring your pass\n- Check the platform"
+  ],
+  "BarChart": [
+    "Monthly orders",
+    [
+      "Jan",
+      "Feb"
+    ],
+    [
+      {
+        "name": "Orders",
+        "values": [
+          3,
+          8
+        ]
+      }
+    ],
+    "orders"
+  ],
+  "LineChart": [
+    "Monthly orders",
+    [
+      "Jan",
+      "Feb"
+    ],
+    [
+      {
+        "name": "Orders",
+        "values": [
+          3,
+          8
+        ]
+      }
+    ],
+    "orders"
+  ],
+  "CompositionChart": [
+    "Orders by channel",
+    [
+      "Jan",
+      "Feb"
+    ],
+    [
+      {
+        "name": "Organic",
+        "values": [
+          30,
+          42
+        ]
+      },
+      {
+        "name": "Direct",
+        "values": [
+          20,
+          18
+        ]
+      }
+    ],
+    "orders"
+  ],
+  "DonutChart": [
+    "Orders by region",
+    [
+      {
+        "label": "North",
+        "value": 2
+      },
+      {
+        "label": "South",
+        "value": 8
+      }
+    ]
+  ],
+  "Treemap": [
+    "Warehouse capacity",
+    [
+      {
+        "label": "North",
+        "value": 2
+      },
+      {
+        "label": "South",
+        "value": 8
+      }
+    ]
+  ],
+  "FunnelChart": [
+    "Registration funnel",
+    [
+      {
+        "label": "Visited",
+        "value": 120
+      },
+      {
+        "label": "Signed up",
+        "value": 45
+      },
+      {
+        "label": "Activated",
+        "value": 31
+      }
+    ],
+    "people"
+  ],
+  "SankeyChart": [
+    "Visitor journeys",
+    [
+      {
+        "source": "Start",
+        "target": "End",
+        "value": 2
+      }
+    ]
+  ],
+  "Sparkline": [
+    "Orders this week",
+    [
+      2,
+      3,
+      1
+    ],
+    [
+      "Mon",
+      "Tue",
+      "Wed"
+    ]
+  ],
+  "BumpChart": [
+    "Regional rankings",
+    [
+      "May",
+      "June"
+    ],
+    [
+      {
+        "name": "North",
+        "ranks": [
+          1,
+          2
+        ]
+      },
+      {
+        "name": "South",
+        "ranks": [
+          2,
+          1
+        ]
+      }
+    ]
+  ],
+  "CandlestickChart": [
+    "Daily prices",
+    [
+      {
+        "label": "Monday",
+        "open": 3,
+        "close": 4,
+        "low": 2,
+        "high": 5,
+        "volume": 45
+      }
+    ]
+  ],
+  "HeatCalendar": [
+    "Daily check-ins",
+    "events",
+    [
+      {
+        "date": "2026-12-07",
+        "count": 3
+      },
+      {
+        "date": "2026-12-08",
+        "count": 6
+      }
+    ]
+  ],
+  "OrderBook": [
+    "Market depth",
+    [
+      {
+        "price": 99,
+        "size": 5
+      }
+    ],
+    [
+      {
+        "price": 101,
+        "size": 4
+      }
+    ],
+    "ABC",
+    "USD"
+  ],
+  "LiquidityHeatmap": [
+    "Liquidity by price",
+    "units",
+    [
+      {
+        "label": "09:00",
+        "levels": [
+          {
+            "price": 100,
+            "size": 4
+          }
+        ],
+        "price": 100
+      }
+    ]
+  ],
+  "PriceTargetFan": [
+    "Analyst targets",
+    100,
+    [
+      {
+        "key": "High",
+        "price": 120,
+        "analysts": 2
+      },
+      {
+        "key": "Mean",
+        "price": 110,
+        "analysts": 4
+      },
+      {
+        "key": "Low",
+        "price": 90,
+        "analysts": 2
+      }
+    ],
+    [
+      {
+        "date": "2026-12-08",
+        "price": 98
+      }
+    ],
+    "Q1"
+  ],
+  "StatusBar": [
+    "Service availability",
+    [
+      {
+        "label": "Monday",
+        "status": "operational"
+      },
+      {
+        "label": "Tuesday",
+        "status": "degraded",
+        "description": "Search delay"
+      }
+    ]
+  ],
+  "ReturnsCalendar": [
+    "Monthly returns",
+    [
+      {
+        "year": 2025,
+        "months": [
+          1,
+          -3,
+          2,
+          4,
+          -2,
+          1,
+          0,
+          3,
+          4,
+          2,
+          -1,
+          5
+        ]
+      }
+    ]
+  ],
+  "VolumeProfile": [
+    "Volume by price",
+    "units",
+    [
+      {
+        "priceLow": 90,
+        "priceHigh": 95,
+        "volume": 40
+      },
+      {
+        "priceLow": 95,
+        "priceHigh": 100,
+        "volume": 60
+      }
+    ]
+  ],
+  "SourceList": [
+    "Reading material",
+    [
+      {
+        "label": "Example source",
+        "url": "https://example.org/report"
+      }
+    ]
+  ],
+  "ImageGallery": [
+    "Studio references",
+    [
+      {
+        "alt": "Window study",
+        "src": "https://example.org/window.jpg",
+        "page": "https://example.org/studio"
+      },
+      {
+        "alt": "Garden study",
+        "src": "https://example.org/garden.jpg",
+        "page": "https://example.org/garden"
+      },
+      {
+        "alt": "Portrait study",
+        "src": "https://example.org/portrait.jpg",
+        "page": "https://example.org/portrait"
+      },
+      {
+        "alt": "Light study",
+        "src": "https://example.org/light.jpg",
+        "page": "https://example.org/light"
+      }
+    ],
+    "carousel"
+  ],
+  "ImageComparison": [
+    "Restoration",
+    "https://example.org/before.jpg",
+    "https://example.org/after.jpg",
+    "Original drawing",
+    "Restored drawing"
+  ],
+  "SoundPalette": [
+    "Calendar feedback",
+    [
+      {
+        "sound": "tap",
+        "label": "Choose a date"
+      },
+      {
+        "sound": "success",
+        "label": "Confirm date"
+      }
+    ]
+  ],
+  "QuickPoll": [
+    "Meeting time",
+    [
+      {
+        "label": "Morning",
+        "votes": 0
+      },
+      {
+        "label": "Afternoon",
+        "votes": 0
+      }
+    ]
+  ],
+  "TabbedNotes": [
+    "Field notes",
+    [
+      {
+        "label": "North",
+        "body": "Wet trail"
+      },
+      {
+        "label": "South",
+        "body": "Dry trail"
+      }
+    ],
+    "rail"
+  ],
+  "WeeklyHours": [
+    "Desk hours",
+    [
+      {
+        "day": "mon",
+        "ranges": [
+          {
+            "start": "09:00",
+            "end": "12:00"
+          }
+        ]
+      }
+    ]
+  ],
+  "ShortlistDeck": [
+    "Studios",
+    [
+      {
+        "id": "north",
+        "label": "North room",
+        "detail": "Quiet morning light."
+      },
+      {
+        "id": "south",
+        "label": "Courtyard room",
+        "detail": "Step-free entrance."
+      }
+    ]
+  ],
+  "CodeSnippet": [
+    "Current directory",
+    "pwd",
+    "bash"
+  ],
+  "LinkCard": [
+    "Scan to open",
+    "https://example.org/menu"
+  ],
+  "TaskProgress": [
+    "Move-in",
+    [
+      {
+        "title": "Collect keys",
+        "status": "completed"
+      },
+      {
+        "title": "Inspect room",
+        "status": "pending"
+      }
+    ]
+  ],
+  "ChoicePicker": [
+    "Seat preference",
+    [
+      "Window",
+      "Aisle"
+    ],
+    "list"
+  ],
+  "Notice": [
+    "Desk closes early",
+    "Collect the key before 16:00.",
+    "warning"
+  ],
+  "FeedbackActions": [
+    "Print edition",
+    [
+      "bookmark",
+      "like"
+    ]
+  ],
+  "ColorChoice": [
+    "Cover color",
+    "#115577",
+    [
+      {
+        "label": "Marine",
+        "hex": "#115577"
+      },
+      {
+        "label": "Ochre",
+        "hex": "#bb7711"
+      }
+    ]
+  ],
+  "CopyText": [
+    "Booking reference",
+    "QV-741"
+  ],
+  "FileChanges": [
+    "settings.json",
+    [
+      {
+        "type": "removed",
+        "content": "false",
+        "oldLine": 2
+      },
+      {
+        "type": "added",
+        "content": "true",
+        "newLine": 2
+      }
+    ]
+  ],
+  "RankedList": [
+    "Packing priorities",
+    [
+      {
+        "id": "ticket",
+        "label": "Ticket"
+      },
+      {
+        "id": "keys",
+        "label": "Keys"
+      }
+    ]
+  ],
+  "Glossary": [
+    "Reading terms",
+    [
+      {
+        "term": "Colophon",
+        "definition": "Publication details at the end of a book.",
+        "hint": "Look after the last chapter."
+      }
+    ]
+  ],
+  "Brief": [
+    "Checkout",
+    [
+      "Return the keys"
+    ]
+  ],
+  "DataTable": [
+    "Walk lengths",
+    [
+      "Walk",
+      "km"
+    ],
+    [
+      [
+        "North",
+        3
+      ],
+      [
+        "Park",
+        5
+      ]
+    ]
+  ],
+  "Metric": [
+    "Completed",
+    8,
+    "number"
+  ],
+  "TaskChecklist": [
+    "Departure",
+    [
+      {
+        "id": "ticket",
+        "label": "Bring ticket",
+        "done": false
+      }
+    ]
+  ],
+  "DetailList": [
+    "Shift notes",
+    [
+      {
+        "title": "Friday",
+        "detail": "The desk closes at four."
+      }
+    ]
+  ],
+  "Timeline": [
+    "Release plan",
+    [
+      {
+        "id": "design",
+        "date": "2027-01-06",
+        "title": "Design review",
+        "detail": "Review the prototype."
+      },
+      {
+        "id": "pilot",
+        "date": "2027-01-18",
+        "title": "Pilot",
+        "detail": "Open the pilot to the first group."
+      }
+    ]
+  ],
+  "ReadingShelf": [
+    "Field notes",
+    [
+      {
+        "title": "Arrival",
+        "author": "Writer",
+        "source": "provided",
+        "sections": [
+          {
+            "heading": "Opening",
+            "text": "The ferry arrived at noon."
+          }
+        ]
+      }
+    ]
+  ],
+  "BookReader": [
+    {
+      "title": "Arrival",
+      "author": "Writer",
+      "source": "provided",
+      "sections": [
+        {
+          "heading": "Opening",
+          "text": "The ferry arrived at noon."
+        }
+      ]
+    }
+  ],
+  "Destination": [
+    "Porto",
+    "Portugal",
+    41.15,
+    -8.61
+  ],
+  "Forecast": [
+    "Porto",
+    [
+      {
+        "date": "2027-01-12",
+        "low": 9,
+        "high": 14
+      }
+    ]
+  ],
+  "StayComparison": [
+    "Porto",
+    [
+      {
+        "name": "Ribeira",
+        "bestFor": "Walks",
+        "tradeoff": "Busy at night"
+      }
+    ]
+  ],
+  "Activity": [
+    {
+      "step": "game", "cards": [7], "score": 0, "last": ""
+    }
+  ],
+  "ComponentExamples": [
+    [
+      "bookshelf"
+    ]
+  ],
+  "ReviewQuestions": [
+    "Trip priorities",
+    [
+      {
+        "question": "Which route?",
+        "options": [
+          "Rail",
+          "Bus"
+        ],
+        "multiple": false,
+        "allowCustom": true
+      }
+    ]
+  ],
+  "DocumentFolder": [
+    "Field notes",
+    "June visit",
+    [
+      {
+        "title": "Studio",
+        "text": "Windows face the courtyard."
+      }
+    ]
+  ],
+  "UpdateStack": [
+    "Release updates",
+    [
+      {
+        "title": "Pilot open",
+        "detail": "Invitations sent.",
+        "time": "Today"
+      },
+      {
+        "title": "Review finished",
+        "detail": "Release approved.",
+        "time": "Yesterday"
+      }
+    ]
+  ],
+  "DetailsPanel": [
+    "Cancellation terms",
+    "Changes close on Monday.",
+    "sheet"
+  ],
+  "PreferenceToggle": [
+    "Quiet hours",
+    false
+  ],
+  "CostPlanner": [
+    "Museum visit",
+    "INR",
+    [
+      { "label": "Adult entry", "unitPrice": 150, "quantity": 2 },
+      { "label": "Audio guide", "unitPrice": 60, "quantity": 0, "limit": 2 }
+    ]
+  ],
+  "AmountControl": [
+    "Guest count",
+    1,
+    8,
+    3,
+    1,
+    "guests",
+    "stepper"
+  ],
+  "DateWindow": [
+    "Stay dates",
+    "2027-02-05",
+    "2027-02-09"
+  ],
+  "GameRound": [
+    "Draw a destination",
+    "plinko",
+    [
+      "Porto",
+      "Braga",
+      "Lisbon"
+    ]
+  ],
+  "SavedDashboards": [
+    []
+  ],
+  "TeamRoster": [
+    "Launch crew",
+    [
+      {
+        "name": "Nia",
+        "role": "Design"
+      },
+      {
+        "name": "Ivo",
+        "role": "Support"
+      }
+    ]
+  ],
+  "StatusSummary": [
+    "Service check",
+    [
+      {
+        "label": "Dispatch",
+        "status": "warning",
+        "detail": "Two deliveries delayed"
+      },
+      {
+        "label": "Returns",
+        "status": "success",
+        "detail": "On schedule"
+      }
+    ]
+  ],
+  "RecordBrowser": [
+    "Venues",
+    [
+      {
+        "label": "Atrium",
+        "detail": "Seats 16"
+      },
+      {
+        "label": "Annex",
+        "detail": "Seats 22"
+      }
+    ]
+  ],
+  "TournamentBracket": [
+    "Club cup",
+    [
+      {
+        "name": "Final",
+        "matches": [
+          {
+            "home": "Amber",
+            "away": "Indigo",
+            "homeScore": 3,
+            "awayScore": 1
+          }
+        ]
+      }
+    ]
+  ],
+  "FileBrowser": [
+    "Handoff",
+    [
+      {
+        "name": "Notes",
+        "files": [
+          {
+            "name": "arrival.txt",
+            "text": "Use the East entrance."
+          }
+        ]
+      }
+    ]
+  ],
+  "MediaBoard": [
+    "Field photos",
+    [
+      {
+        "caption": "Coastline",
+        "src": "https://example.org/coast.jpg",
+        "width": 640,
+        "height": 400
+      }
+    ]
+  ],
+  "FollowUp": [
+    "Compare the two venues?"
+  ],
+  "ContextUsage": [
+    "Run budget",
+    8000,
+    [
+      {
+        "label": "Messages",
+        "tokens": 1580
+      }
+    ]
+  ],
+  "NextStepsMenu": [
+    "Investigate",
+    [
+      {
+        "label": "Costs",
+        "question": "What drove costs?"
+      },
+      {
+        "label": "Timing",
+        "question": "Which stage took longest?"
+      }
+    ],
+    "menu"
+  ],
+  "PathLinks": [
+    "Document path",
+    [
+      {
+        "label": "Docs",
+        "url": "https://example.org/docs"
+      },
+      {
+        "label": "Getting started"
+      }
+    ]
+  ],
+  "Form": [
+    "Trip details",
+    [
+      {
+        "name": "city",
+        "label": "City",
+        "type": "select",
+        "options": [
+          "Kyoto",
+          "Sendai"
+        ],
+        "required": true
+      },
+      {
+        "name": "guests",
+        "label": "Guests",
+        "type": "number",
+        "initial": 2
+      },
+      {
+        "name": "note",
+        "label": "Arrival note",
+        "type": "text"
+      },
+      {
+        "name": "quiet",
+        "label": "Quiet room",
+        "type": "checkbox",
+        "initial": false
+      }
+    ],
+    "Update dashboard",
+    "updateDashboard"
+  ]
+}
