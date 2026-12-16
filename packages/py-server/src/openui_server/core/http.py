@@ -4,6 +4,7 @@ network call is shared, so the sync and async clients send the same requests."""
 from __future__ import annotations
 
 import json
+import math
 import os
 from collections.abc import AsyncIterator, Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -77,8 +78,16 @@ def params(query: Query | None) -> list[tuple[str, str | int | float | bool | No
     return pairs
 
 
+def _reason(value: object) -> str | None:
+    """A named reason: a non-empty string that isn't only a status number."""
+    return value if isinstance(value, str) and value and not value.isdigit() else None
+
+
 def api_error(response: httpx.Response) -> OpenUIApiError:
-    """The error a failed OpenUI Cloud response describes. The body must be read."""
+    """The error a failed OpenUI Cloud response describes. The body must be read.
+
+    Its code is `code`, else `type` (some errors carry the status in `code`,
+    the reason in `type`)."""
     try:
         result = response.json()
     except ValueError:
@@ -88,12 +97,12 @@ def api_error(response: httpx.Response) -> OpenUIApiError:
     message = error.get("message") if error is not None else None
     if message is None:
         message = body.get("message")
-    code = error.get("code") if error is not None else None
+    code = (_reason(error.get("code")) or _reason(error.get("type"))) if error is not None else None
     return OpenUIApiError(
         message
         if isinstance(message, str)
         else f"OpenUI Cloud request failed: HTTP {response.status_code}",
-        code if isinstance(code, str) else "http_error",
+        code or "http_error",
         response.status_code,
     )
 
@@ -244,6 +253,38 @@ class AsyncHttp:
             await self._client.aclose()
 
 
+def _finite_floats(value: Any, seen: set[int]) -> Any:
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        key = id(value)
+        if key in seen:
+            raise ValueError("Circular reference detected")
+        seen.add(key)
+        try:
+            return {k: _finite_floats(v, seen) for k, v in value.items()}
+        finally:
+            seen.discard(key)
+    if isinstance(value, list | tuple):
+        key = id(value)
+        if key in seen:
+            raise ValueError("Circular reference detected")
+        seen.add(key)
+        try:
+            return [_finite_floats(item, seen) for item in value]
+        finally:
+            seen.discard(key)
+    return value
+
+
 def json_text(value: Any) -> str:
     """JSON as JavaScript's JSON.stringify writes it."""
-    return json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    try:
+        return json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    except ValueError:
+        return json.dumps(
+            _finite_floats(value, set()),
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        )

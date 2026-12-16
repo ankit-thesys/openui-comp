@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -11,35 +12,31 @@ import pytest
 from support import GOLDEN, FakeCloud, drain, settle, sse
 
 from openui_server import DataTool, OpenUIApiError, ToolExecutionError
+from openui_server.core.http import json_text
 
 ROUTE = "/v1/dashboard/chat/completions"
 EXECUTE = "/v1/app/execute"
 
-
-def started(text: str = "[dashboard art_1] started") -> dict[str, Any]:
-    return {"choices": [{"finish_reason": "stop", "message": {"content": text}}]}
+Reply = Callable[[httpx.Request], httpx.Response]
 
 
-def tool_calls(*calls: tuple[str, str, str]) -> dict[str, Any]:
-    return {
+def ended(text: str = "[dashboard art_1] created") -> Reply:
+    """A build's last round, streamed: its message, then the end."""
+    return lambda _: sse({"choices": [{"delta": {"content": text}, "finish_reason": "stop"}]})
+
+
+def tool_calls(*calls: tuple[str, str, str]) -> Reply:
+    """A round of tool calls, streamed."""
+    parts = [
+        {"index": index, "id": id, "function": {"name": name, "arguments": args}}
+        for index, (id, name, args) in enumerate(calls)
+    ]
+    event = {
         "artifact_id": "art_1",
         "artifact_version": "v1",
-        "choices": [
-            {
-                "finish_reason": "tool_calls",
-                "message": {
-                    "tool_calls": [
-                        {
-                            "id": id,
-                            "type": "function",
-                            "function": {"name": name, "arguments": args},
-                        }
-                        for id, name, args in calls
-                    ]
-                },
-            }
-        ],
+        "choices": [{"delta": {"tool_calls": parts}, "finish_reason": "tool_calls"}],
     }
+    return lambda _: sse(event)
 
 
 def sales_tool(kind: str) -> DataTool:
@@ -66,6 +63,26 @@ def dashboards(cloud: FakeCloud, kind: str, library: dict[str, Any], **options: 
     return openui.define_dashboard(library=library, model="anthropic/claude-sonnet-4.6", **options)
 
 
+REVENUE_ROWS: list[dict[str, Any]] = [
+    {"region": "EMEA", "revenue": 1200.5},
+    {"region": "APAC", "revenue": float("nan")},
+    {"region": "LATAM", "revenue": float("inf")},
+    {"region": "NA", "revenue": float("-inf")},
+]
+REVENUE_TEXT = (
+    '[{"region":"EMEA","revenue":1200.5},{"region":"APAC","revenue":null},'
+    '{"region":"LATAM","revenue":null},{"region":"NA","revenue":null}]'
+)
+
+
+def revenue_tool(result: Any) -> DataTool:
+    return DataTool(
+        description="Revenue by region",
+        parameters={"type": "object"},
+        execute=lambda args, context: result,
+    )
+
+
 async def test_first_request_matches_typescript(
     cloud: FakeCloud, kind: str, library: dict[str, Any]
 ) -> None:
@@ -77,7 +94,7 @@ async def test_first_request_matches_typescript(
         output={"rows": []},
         execute=get_sales if kind == "async" else lambda args, context: None,
     )
-    cloud.on("POST", ROUTE, started())
+    cloud.on("POST", ROUTE, ended())
     board = dashboards(
         cloud,
         kind,
@@ -94,7 +111,7 @@ async def test_first_request_matches_typescript(
     context = {"user_id": "u1", "group_ids": ["g1"], "team": "blue"}
     assert (
         await settle(board.create(title="Q3", prompt="Sales", context=context))
-        == "[dashboard art_1] started"
+        == "[dashboard art_1] created"
     )
     # The config block is compared as a string: it must be the bytes TypeScript sends.
     assert cloud.last.body == GOLDEN["dashboard"]["first_request"]
@@ -112,7 +129,7 @@ async def test_tool_rounds_run_tools_and_saved_scripts(
             ("t3", "nope", "{}"),
             ("t4", "get_sales", "[1]"),
         ),
-        started(),
+        ended(),
     )
     cloud.on(
         "POST",
@@ -151,10 +168,89 @@ async def test_tool_rounds_run_tools_and_saved_scripts(
     ]
 
 
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (float("nan"), "null"),
+        (float("inf"), "null"),
+        (float("-inf"), "null"),
+        ([float("nan"), float("inf")], "[null,null]"),
+        ({"revenue": float("-inf")}, '{"revenue":null}'),
+        ((float("nan"), 1), "[null,1]"),
+        ("Infinity", '"Infinity"'),
+        ([1200.5, None], "[1200.5,null]"),
+    ],
+)
+def test_json_text_writes_non_finite_floats_as_null(value: Any, expected: str) -> None:
+    assert json_text(value) == expected
+
+
+async def test_tool_round_writes_non_finite_floats_as_null(
+    cloud: FakeCloud, kind: str, library: dict[str, Any]
+) -> None:
+    cloud.on("POST", ROUTE, tool_calls(("t1", "get_revenue", "{}")), ended())
+    board = dashboards(cloud, kind, library, tools={"get_revenue": revenue_tool(REVENUE_ROWS)})
+    await settle(
+        board.create(title="Revenue", prompt="Revenue by region", context={"user_id": "u1"})
+    )
+    round_two = [s for s in cloud.sent if s.path == ROUTE][1].body
+    assert [m["content"] for m in round_two["messages"]] == [REVENUE_TEXT]
+
+
+async def test_script_run_writes_non_finite_floats_as_null(
+    cloud: FakeCloud, kind: str, library: dict[str, Any]
+) -> None:
+    cloud.on(
+        "POST",
+        EXECUTE,
+        {
+            "status": "tool_calls",
+            "state": "s1",
+            "calls": [{"call_id": "k1", "name": "get_revenue", "arguments": "{}"}],
+        },
+        {"status": "done", "result": None},
+    )
+    board = dashboards(cloud, kind, library, tools={"get_revenue": revenue_tool(REVENUE_ROWS)})
+    await settle(board.interpreter.execute({"name": "q1", "id": "art_1"}, {"user_id": "u1"}))
+    sent = [s for s in cloud.sent if s.path == EXECUTE]
+    assert sent[1].body["tool_results"] == [
+        {"type": "function_call_output", "call_id": "k1", "output": REVENUE_TEXT}
+    ]
+
+
+async def test_script_run_still_rejects_a_circular_result(
+    cloud: FakeCloud, kind: str, library: dict[str, Any]
+) -> None:
+    circular: list[Any] = []
+    circular.append(circular)
+    cloud.on(
+        "POST",
+        EXECUTE,
+        {
+            "status": "tool_calls",
+            "state": "s1",
+            "calls": [{"call_id": "k1", "name": "get_revenue", "arguments": "{}"}],
+        },
+        {"status": "done", "result": None},
+    )
+    board = dashboards(cloud, kind, library, tools={"get_revenue": revenue_tool(circular)})
+    await settle(board.interpreter.execute({"name": "q1", "id": "art_1"}, {"user_id": "u1"}))
+    sent = [s for s in cloud.sent if s.path == EXECUTE]
+    assert sent[1].body["tool_results"] == [
+        {
+            "call_id": "k1",
+            "error": {
+                "code": "bad_tool_result",
+                "message": "Tool result must be JSON serializable",
+            },
+        }
+    ]
+
+
 async def test_instructions_follow_the_config_block_on_create_and_edit(
     cloud: FakeCloud, kind: str, library: dict[str, Any]
 ) -> None:
-    cloud.on("POST", ROUTE, started())
+    cloud.on("POST", ROUTE, ended())
     board = dashboards(cloud, kind, library, instructions="Quarters start in April.")
     context = {"user_id": "u1"}
     await settle(board.create(title="Q3", prompt="Sales", context=context))
@@ -168,7 +264,7 @@ async def test_instructions_follow_the_config_block_on_create_and_edit(
 async def test_edit_sends_groups_and_a_new_build_does_not(
     cloud: FakeCloud, kind: str, library: dict[str, Any]
 ) -> None:
-    cloud.on("POST", ROUTE, started())
+    cloud.on("POST", ROUTE, ended())
     board = dashboards(cloud, kind, library)
     context = {"user_id": "u1", "group_ids": ["g1"]}
     await settle(board.create(title="Q3", prompt="Sales", context=context))
@@ -227,9 +323,35 @@ async def test_streamed_build_yields_messages_and_gathers_tool_calls(
     ]
 
 
+async def test_a_plain_build_waits_for_its_last_message(
+    cloud: FakeCloud, kind: str, library: dict[str, Any]
+) -> None:
+    cloud.on("POST", ROUTE, tool_calls(("t1", "get_sales", "{}")), ended("Created art_1"))
+    board = dashboards(cloud, kind, library)
+    assert await settle(board.create(title="Q3", prompt="Sales", context={"user_id": "u1"})) == (
+        "Created art_1"
+    )
+    assert [s.path for s in cloud.sent] == [ROUTE, ROUTE]
+
+
+async def test_a_last_round_with_no_message_fails(
+    cloud: FakeCloud, kind: str, library: dict[str, Any]
+) -> None:
+    cloud.on("POST", ROUTE, lambda _: sse({"choices": [{"delta": {}, "finish_reason": "stop"}]}))
+    board = dashboards(cloud, kind, library)
+    context = {"user_id": "u1"}
+    for build in (
+        lambda: settle(board.create(title="Q3", prompt="Sales", context=context)),
+        lambda: drain(board.create(title="Q3", prompt="Sales", context=context, stream=True)),
+    ):
+        with pytest.raises(OpenUIApiError) as error:
+            await build()
+        assert (error.value.code, error.value.status) == ("invalid_response", 502)
+
+
 async def test_a_build_needs_a_user(cloud: FakeCloud, kind: str, library: dict[str, Any]) -> None:
     board = dashboards(cloud, kind, library)
-    with pytest.raises(ToolExecutionError) as error:
+    with pytest.raises(OpenUIApiError) as error:
         await settle(board.create(title="Q3", prompt="Sales", context={"group_ids": []}))
     assert error.value.code == "invalid_input"
 
